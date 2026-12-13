@@ -76,7 +76,7 @@ async function run() {
   // generated species page — and the index meta CSP must stay
   // byte-identical to the _headers CSP.
   {
-    const cspFiles = ['index.html', 'auth.html', '404.html', 'admin.html', 'community.html', 'dashboard.html', 'guidelines.html', 'install.html', 'messages.html', 'offline.html', 'privacy.html', '_headers', 'scripts/generate_species_pages.js'];
+    const cspFiles = [...fs.readdirSync(DIR).filter((f) => f.endsWith('.html')), 'species/index.html', '_headers', 'scripts/generate_species_pages.js'];
     const bad = cspFiles.filter((f) => fs.readFileSync(path.join(DIR, f), 'utf8').includes("'unsafe-inline'"));
     c.check("no 'unsafe-inline' in any root page, _headers or the species generator", bad.length === 0, bad.join(', '));
     const speciesSample = fs.readFileSync(path.join(DIR, 'species', 'king-cobra.html'), 'utf8');

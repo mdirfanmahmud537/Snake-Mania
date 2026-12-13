@@ -71,7 +71,7 @@ async function run() {
     && !script.includes("{id:'regions'") && !script.includes("{id:'collections'")
     && !script.includes("{id:'habitats'"));
   c.check('header status stays Online while the database is loaded',
-    script.includes('const on=navigator.onLine||dbBrowse||liveSpeciesOn;'));
+    script.includes('Database unavailable') && script.includes('const dbOn=dbBrowse||liveSpeciesOn;'));
   c.check('counters paint immediately (4252+ hero, 4252/876/850/2526 strip)',
     index.includes('<span data-total>4252+</span>')
     && index.includes('data-count="4252" id="totalStat">4252<')
