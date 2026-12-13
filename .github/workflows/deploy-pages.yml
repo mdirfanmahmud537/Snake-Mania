@@ -1,7 +1,7 @@
-# Snake Menia Premium — Deploy to GitHub Pages (MANUAL ONLY, DORMANT)
+# Snake Mania Premium — Deploy to GitHub Pages (MANUAL ONLY, DORMANT)
 #
 # This workflow NEVER runs automatically, and it is DORMANT: the live
-# GitHub Pages site (https://mdirfanmahmud537.github.io/Snake-Menia/)
+# GitHub Pages site (https://mdirfanmahmud537.github.io/Snake-Mania/)
 # is served from the branch root — Settings -> Pages -> Build and
 # deployment -> Source: "Deploy from a branch", branch main, folder /.
 # It does NOT come from this workflow. Do NOT run this workflow unless
@@ -16,9 +16,9 @@
 #      Source: "GitHub Actions".
 #   2. Run this workflow. The published URL will be:
 #        https://<username>.github.io/<repo>/
-#      For the planned repo name "Snake-Menia" under user
+#      For the planned repo name "Snake-Mania" under user
 #      "mdirfanmahmud537" that is:
-#        https://mdirfanmahmud537.github.io/Snake-Menia/
+#        https://mdirfanmahmud537.github.io/Snake-Mania/
 #      That address is the workflow's site_base_url input default (passed
 #      explicitly to the generator and the build — production builds have
 #      no silent fallback). If the repository is named differently, pass
@@ -51,7 +51,7 @@ on:
       site_base_url:
         description: 'REQUIRED: production base URL for canonical links + sitemap + robots. Default is the planned GitHub Pages address; change it if the repository is named differently.'
         required: true
-        default: 'https://mdirfanmahmud537.github.io/Snake-Menia/'
+        default: 'https://mdirfanmahmud537.github.io/Snake-Mania/'
 
 permissions:
   contents: read
@@ -91,7 +91,7 @@ jobs:
         run: |
           if [ -z "${{ inputs.site_base_url }}" ]; then
             echo "::error::site_base_url is required — production builds have no default base URL."
-            echo "Enter the production address (e.g. https://mdirfanmahmud537.github.io/Snake-Menia/) when running this workflow."
+            echo "Enter the production address (e.g. https://mdirfanmahmud537.github.io/Snake-Mania/) when running this workflow."
             exit 1
           fi
 
