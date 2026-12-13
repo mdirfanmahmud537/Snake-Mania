@@ -85,7 +85,7 @@ The service worker (`sw.js`) caches only public static assets of this app. It ne
    - `supabase/seed/001_reference.sql` (18 families, 95 countries)
    - `supabase/seed/002_species.sql` (326 species, 324 images, 1660 country links — idempotent, safe to re-run)
 3. Open **Project Settings → API** → copy the Project URL and the **anon public** key into `supabase/config.js`.
-4. In **Authentication → URL Configuration**, set the **Site URL** and add your deployed origin to **Redirect URLs**. All auth redirects in the code derive from `supabase/site_config.js` → `getSiteBase()` — the deploy override (`window.SNAKE_MENIA_BASE_URL` / the `snake-menia-base-url` meta tag) if set, otherwise the origin plus the repo subpath derived from the current URL, so GitHub Pages keeps its `/Snake-Menia/` subpath instead of redirecting to the bare origin. The origin you deploy to — e.g. `https://mdirfanmahmud537.github.io` or your Cloudflare Pages URL — must be listed there, or Google sign-in, email verification and password recovery will fail. For local testing, add `http://localhost:8000` (or whatever port you serve on). Never add a URL you do not control.
+4. In **Authentication → URL Configuration**, set the **Site URL** and add your deployed origin to **Redirect URLs**. All auth redirects in the code derive from `supabase/site_config.js` → `getSiteBase()` — the deploy override (`window.SNAKE_MENIA_BASE_URL` / the `snake-menia-base-url` meta tag) if set, otherwise the origin plus the repo subpath derived from the current URL, so GitHub Pages keeps its `/Snake-Mania/` subpath instead of redirecting to the bare origin. The origin you deploy to — e.g. `https://mdirfanmahmud537.github.io` or your Cloudflare Pages URL — must be listed there, or Google sign-in, email verification and password recovery will fail. For local testing, add `http://localhost:8000` (or whatever port you serve on). Never add a URL you do not control.
 4. In **Authentication → Providers**, enable Email (on by default) and, if you want Google login, enable Google with a Google Cloud OAuth client ID/secret.
 5. Create your admin account — secure first-admin bootstrap (read this fully; there is no `role` column on profiles any more, and no user can ever grant themselves a role):
    a. Register normally on the site. Migration `005_auth.sql` creates your profile automatically with **no role row** (absence from `user_roles` means plain `user`). Signup metadata can never grant a role — nothing in the schema reads it.
@@ -155,7 +155,7 @@ static-only — see `SYNC_STRATEGY.md` for the full design:
   See `SYNC_STRATEGY.md` §8 for the exact procedure and the known gap.
   **Production builds require an explicit production URL:** the generator
   and `scripts/build_dist.js` take `SITE_BASE_URL` (e.g.
-  `SITE_BASE_URL=https://mdirfanmahmud537.github.io/Snake-Menia`), and a
+  `SITE_BASE_URL=https://mdirfanmahmud537.github.io/Snake-Mania`), and a
   production build with no `SITE_BASE_URL` fails loudly instead of
   silently falling back to a hardcoded address. The dev default is for
   local runs only (`ALLOW_DEV_DEFAULT=1` for `build_dist.js`) and must

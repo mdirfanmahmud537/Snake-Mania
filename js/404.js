@@ -9,7 +9,7 @@
   try {
     var m = location.pathname.match(/\/species\/([a-z0-9-]+)\.html$/);
     if (m) {
-      // Keep any hosting base prefix (e.g. /Snake-Menia on GitHub Pages):
+      // Keep any hosting base prefix (e.g. /Snake-Mania on GitHub Pages):
       // only the /species/<slug>.html tail is replaced.
       location.replace(location.pathname.replace(/\/species\/[a-z0-9-]+\.html$/, '/species/index.html?slug=' + encodeURIComponent(m[1])));
     }

@@ -10,7 +10,7 @@ here claims encryption the site does not have.
   `auth.html`). Email + password, or Google if the site owner enabled
   it. Email confirmation, password recovery and Google sign-in all
   return to this site — on GitHub Pages that includes the
-  `/Snake-Menia/` subpath, so the links work.
+  `/Snake-Mania/` subpath, so the links work.
 - **Dashboard** (`dashboard.html`) — your Snake Passport (species
   explored, favourites, quizzes, badges, streak, accuracy), collections,
   journal, saved species and recently viewed. When you are signed in,

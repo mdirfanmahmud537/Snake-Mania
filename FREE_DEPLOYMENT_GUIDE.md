@@ -96,12 +96,12 @@ page is https://github.com/apps/meta-muse-ai/installations/new).
 # Local commands (run from the project folder). Do NOT run these until
 # the repository exists and you have approved the push.
 cd ~/workspace/snake-mania/upgraded/snake-encyclopedia
-git remote add origin https://github.com/mdirfanmahmud537/Snake-Menia.git
+git remote add origin https://github.com/mdirfanmahmud537/Snake-Mania.git
 git branch -M main
 git push -u origin main
 ```
 
-Repository name matters: the site is built for the `/Snake-Menia/`
+Repository name matters: the site is built for the `/Snake-Mania/`
 subpath (sitemap.xml, robots.txt, manifest `start_url`/`scope`). If the
 repo is named differently, update those two files' canonical URLs first.
 
@@ -136,7 +136,7 @@ secret scan fails the build if a real key is ever committed).
    Source: **GitHub Actions**.
 2. In GitHub: Actions → "Deploy to GitHub Pages (manual)" →
    Run workflow.
-3. Published URL: `https://mdirfanmahmud537.github.io/Snake-Menia/`
+3. Published URL: `https://mdirfanmahmud537.github.io/Snake-Mania/`
 4. Limits: §2 above. Note GitHub Pages **ignores** `_headers`/
    `_redirects` — security headers there come only from the `<meta>` CSP
    in `index.html` (already present). For full header control use
@@ -287,7 +287,7 @@ atlas, and PWA all work offline and backend-free.
    production build without it fails loudly; there is no silent fallback
    to a hardcoded address):
    ```bash
-   SITE_BASE_URL=https://mdirfanmahmud537.github.io/Snake-Menia node scripts/generate_species_pages.js
+   SITE_BASE_URL=https://mdirfanmahmud537.github.io/Snake-Mania node scripts/generate_species_pages.js
    ```
    (use your Cloudflare Pages URL as the base when that is the production
    target). The deploy workflows run this step too, but committing the
@@ -300,7 +300,7 @@ atlas, and PWA all work offline and backend-free.
    species cannot linger in the generated output.
 3. Build the publish directory and verify it — with the SAME base as step 2:
    ```bash
-   SITE_BASE_URL=https://mdirfanmahmud537.github.io/Snake-Menia npm run build
+   SITE_BASE_URL=https://mdirfanmahmud537.github.io/Snake-Mania npm run build
    ```
    This copies only the public files into `dist/` (no tests, migrations,
    `.env`, reports or internal evidence), verifies the sitemap/robots/

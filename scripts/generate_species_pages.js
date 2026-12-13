@@ -16,7 +16,7 @@ const vm = require('vm');
 const ROOT = path.join(__dirname, '..');
 // Site base URL — REQUIRED for production builds (V7.0 §9).
 //   Production: set SITE_BASE_URL explicitly to the production address, e.g.
-//     SITE_BASE_URL=https://mdirfanmahmud537.github.io/Snake-Menia node scripts/generate_species_pages.js
+//     SITE_BASE_URL=https://mdirfanmahmud537.github.io/Snake-Mania node scripts/generate_species_pages.js
 //   There is NO silent fallback to a hardcoded address for production: the
 //   deploy workflows pass SITE_BASE_URL explicitly and set
 //   REQUIRE_SITE_BASE_URL=1, which makes this script FAIL LOUDLY instead of
@@ -28,7 +28,7 @@ const ROOT = path.join(__dirname, '..');
 //   vars) keeps working — it must never be used for a production build.
 //   robots.txt is written from the same BASE, so its Sitemap line can never
 //   drift from the sitemap / canonical / OG URLs.
-const DEV_DEFAULT_BASE = 'https://mdirfanmahmud537.github.io/Snake-Menia';
+const DEV_DEFAULT_BASE = 'https://mdirfanmahmud537.github.io/Snake-Mania';
 let BASE = (process.env.SITE_BASE_URL || '').trim().replace(/\/+$/, '');
 if (!BASE) {
   if (process.env.REQUIRE_SITE_BASE_URL === '1') {
@@ -36,7 +36,7 @@ if (!BASE) {
       'generate_species_pages: SITE_BASE_URL is not set.\n' +
       'Production builds REQUIRE an explicit production URL — there is no silent fallback.\n' +
       'Set it to the production address, e.g.:\n' +
-      '  SITE_BASE_URL=https://mdirfanmahmud537.github.io/Snake-Menia node scripts/generate_species_pages.js\n' +
+      '  SITE_BASE_URL=https://mdirfanmahmud537.github.io/Snake-Mania node scripts/generate_species_pages.js\n' +
       'For local development only, run without REQUIRE_SITE_BASE_URL to use the dev default (' + DEV_DEFAULT_BASE + ').'
     );
   }
@@ -47,7 +47,7 @@ if (!BASE) {
   throw new Error('generate_species_pages: SITE_BASE_URL must start with http:// or https:// — got: ' + BASE);
 }
 const LASTMOD = '2026-12-01';
-const VERSION = '21'; // asset cache-busting ?v= — must match index.html + sw.js
+const VERSION = '22'; // asset cache-busting ?v= — must match index.html + sw.js
 
 // --- Load data.js (same approach as the jsdom test suites) -----------------
 const ctx = {};

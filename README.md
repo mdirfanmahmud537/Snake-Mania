@@ -1,12 +1,12 @@
 # Snake Mania Premium — The Living Snake Encyclopedia
 
-**Developed by Md Irfan Mahmud · Version 8.0.16** (service-worker cache `v8.0.16`)
+**Developed by Md Irfan Mahmud · Version 8.0.17** (service-worker cache `v8.0.17`)
 
 ![Snake Mania](og-image.png)
 
 A responsive, animated snake encyclopedia: **4,252 recognised living snake species — 326 fully profiled** with photos, venom guide, compare, quiz, world atlas, taxonomy explorer and collections — plus a live Supabase backend (auth, dashboard, community, messaging, admin) and an installable offline PWA. Built with HTML, CSS and vanilla JavaScript; runs with no build step, no paid service to deploy it. Production publishing uses `npm run build` (public files only, verified — see [Deploy free](#deploy-free)).
 
-**Live site:** https://mdirfanmahmud537.github.io/Snake-Menia/ — deployed on GitHub Pages from this repository, with the Supabase backend connected (project `snake-menia`, 4,252 species synced — 326 fully profiled). See [Honest status](#honest-status-of-live-features) for what is live, what is still being fixed, and what is not done yet.
+**Live site:** https://mdirfanmahmud537.github.io/Snake-Mania/ — deployed on GitHub Pages from this repository, with the Supabase backend connected (project `snake-menia`, 4,252 species synced — 326 fully profiled). See [Honest status](#honest-status-of-live-features) for what is live, what is still being fixed, and what is not done yet.
 
 > The base URL is configurable: the species-page generator takes a `site_base_url` input, and `sitemap.xml`, `robots.txt` and the Open Graph tags use the same address. If your repository is named differently, pass its URL instead of editing files.
 
@@ -57,7 +57,7 @@ Opening `index.html` directly with `file://` works for browsing, but the service
 
 Both deploy workflows are **manual only** (workflow_dispatch — they never run on push; the user has not authorized automatic deployment). Both publish `dist/`, assembled by `scripts/build_dist.js` from public files only — `node_modules`, `.git`, `tests/`, migrations and reports never reach the host. The live site is deployed from this repository via the GitHub Pages workflow.
 
-- **GitHub Pages** (`.github/workflows/deploy-pages.yml`): one-time setup — repo Settings → Pages → Source: GitHub Actions → Run workflow. Free for public repos; site ≤ 1 GB. Live URL `https://mdirfanmahmud537.github.io/Snake-Menia/`.
+- **GitHub Pages** (`.github/workflows/deploy-pages.yml`): one-time setup — repo Settings → Pages → Source: GitHub Actions → Run workflow. Free for public repos; site ≤ 1 GB. Live URL `https://mdirfanmahmud537.github.io/Snake-Mania/`.
 - **Cloudflare Pages** (`.github/workflows/deploy-cloudflare.yml`): needs a free Cloudflare account + API token + account ID as repo secrets. 500 builds/month, 25 MiB/file, unlimited static bandwidth. Full security-header control (`_headers` applies here; GitHub Pages ignores it and relies on the `<meta>` CSP in `index.html`).
 
 To deploy with a different base URL, pass it as the workflow's `site_base_url` input — the generator rewrites canonical URLs, OG tags and the sitemap from it.
@@ -95,7 +95,7 @@ Every one of the 324 in-site images carries a licence field (324/324): **322 are
 
 ## Honest status of live features
 
-- **Live now:** the whole encyclopedia (library, profiles, compare, quiz practice, atlas, taxonomy, collections, PWA offline) at https://mdirfanmahmud537.github.io/Snake-Menia/, plus the Supabase backend — sign-up / sign-in, Google sign-in, dashboard sync, community, messaging, admin, private storage. Migrations 001–024 and the seed are applied to the hosted project; the live database holds 4,252 species / 3,198 images / 95 countries / 33 families (4,252 verified 2026-12-07, 14 checks passed; the 326-set distribution was verified 2026-12-03, including the corrected country distribution: 1,660 country links, Bangladesh 33). The footer badge reads "● Live database connected" when the live set is served and "○ Offline encyclopedia — static data" when it is not (a fresh cached live set also shows as Live while it is re-checked in the background — stale-while-revalidate, see `supabase/sync.js`).
+- **Live now:** the whole encyclopedia (library, profiles, compare, quiz practice, atlas, taxonomy, collections, PWA offline) at https://mdirfanmahmud537.github.io/Snake-Mania/, plus the Supabase backend — sign-up / sign-in, Google sign-in, dashboard sync, community, messaging, admin, private storage. Migrations 001–024 and the seed are applied to the hosted project; the live database holds 4,252 species / 3,198 images / 95 countries / 33 families (4,252 verified 2026-12-07, 14 checks passed; the 326-set distribution was verified 2026-12-03, including the corrected country distribution: 1,660 country links, Bangladesh 33). The footer badge reads "● Live database connected" when the live set is served and "○ Offline encyclopedia — static data" when it is not (a fresh cached live set also shows as Live while it is re-checked in the background — stale-while-revalidate, see `supabase/sync.js`).
 - **Google sign-in is enabled but in Testing mode:** the OAuth app is unpublished, so only the test user (mdirfanmahmud537@gmail.com) can sign in with Google until the app is published (publishing needs a homepage + privacy-policy URL). The site owner is an admin on the site.
 - **Account deletion is deployed:** the `delete-account` Edge Function is live on the Supabase project; deletion runs through the confirmed-request state machine (purge → storage cleanup → auth deletion → `completed`, written only after the Auth account is actually gone).
 - **Live-site bugs fixed 2026-12-03 (commit `84885213`, verified live):** the community-feed embed error, the composer photo preview stuck on "Uploading…", the service-worker stale cache (bumped to `v8.0.1`), the dashboard Sign-out button not ending the session, and the stacked sign-in / create-account / forgot-password forms.

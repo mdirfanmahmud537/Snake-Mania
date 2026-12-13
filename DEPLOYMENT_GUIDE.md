@@ -23,7 +23,7 @@ quota-exhaustion behaviour, update procedure, and rollback — is in:
   root (Cloudflare Pages reads them from the publish-directory root).
 - Target URLs (planned, not live):
   - Cloudflare Pages: `https://snakemenia.pages.dev`
-  - GitHub Pages: `https://mdirfanmahmud537.github.io/Snake-Menia/`
+  - GitHub Pages: `https://mdirfanmahmud537.github.io/Snake-Mania/`
 - Target architecture: static frontend on Cloudflare Pages or GitHub
   Pages + Supabase (PostgreSQL + Auth + Storage) free tier + PWA.
 

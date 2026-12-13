@@ -41,7 +41,7 @@ import { SplashScreen } from '@capacitor/splash-screen';
   }
 
   var LIVE_HOSTS = ['mdirfanmahmud537.github.io', 'snake-menia.pages.dev'];
-  var REPO_PREFIX = '/Snake-Menia';
+  var REPO_PREFIX = '/Snake-Mania';
 
   function stripRepoPrefix(pathname) {
     if (pathname === REPO_PREFIX) return '/';

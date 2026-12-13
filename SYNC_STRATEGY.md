@@ -287,7 +287,7 @@ documented as separate, and the site never claims otherwise.
 
 - **`/tmp/test_v6_frontend.js`** — V6.0 Phase B frontend integration
   (jsdom): `getSiteBase` subpath derivation (GitHub Pages keeps
-  `/Snake-Menia`, localhost/Cloudflare root resolve to origin), CSP meta
+  `/Snake-Mania`, localhost/Cloudflare root resolve to origin), CSP meta
   includes the `wss://` allowlist, sync accepts a legitimately small
   versioned set (250 species after archival) and rejects a corrupted
   one (missing slug), a stale cache never overwrites newer live data,

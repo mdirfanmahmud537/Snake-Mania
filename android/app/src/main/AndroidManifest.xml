@@ -32,7 +32,7 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="https" android:host="mdirfanmahmud537.github.io" android:pathPrefix="/Snake-Menia/" />
+                <data android:scheme="https" android:host="mdirfanmahmud537.github.io" android:pathPrefix="/Snake-Mania/" />
                 <data android:scheme="https" android:host="snake-menia.pages.dev" />
             </intent-filter>
 

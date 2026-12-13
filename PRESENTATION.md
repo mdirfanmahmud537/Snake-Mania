@@ -20,7 +20,7 @@
 - Countries are broad-range summaries, not verified per-country records
 
 ## Launch checklist
-- [ ] Repo named `Snake-Menia` on GitHub, files uploaded as repo root
+- [ ] Repo named `Snake-Mania` on GitHub, files uploaded as repo root
 - [ ] Settings → Pages → Deploy from branch → main → Save
-- [ ] Open https://mdirfanmahmud537.github.io/Snake-Menia/ and tap a photo
+- [ ] Open https://mdirfanmahmud537.github.io/Snake-Mania/ and tap a photo
 - [ ] Share the link — the share card (og-image.png) shows the Snake Menia title
