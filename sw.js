@@ -36,6 +36,11 @@
 // comment in script.js now states the post-enrichment unknown count
 // (2,526, not the pre-seed-006 3,933). A precached file changed after
 // the v8.0.13 bump, so version AND ?v= strings bump together (18 -> 19).
+// v8.0.18 (2026-12-13, cache bump): bug-hunt round — habitat/reset/atlas
+// filters, offline-state consistency, dynamic species CSP/styles, mobile
+// nav, i18n switching, quiz photo failure, privacy/dashboard copy and
+// accessibility fixes. Precached files changed, so version AND ?v=
+// strings bump together (22 -> 23).
 // v8.0.17 (2026-12-13, cache bump): GitHub repo renamed
 // Snake-Menia -> Snake-Mania; canonical/OG/sitemap/robots URLs and
 // App Links now use the /Snake-Mania/ Pages path, app display name
@@ -110,23 +115,23 @@
 // Apple/Amazon buttons) long after the fix was pushed. The worker only
 // updates when sw.js itself changes, so EVERY release that touches a
 // precached asset must bump this — no exceptions.
-const CACHE_VERSION = 'v8.0.17';
+const CACHE_VERSION = 'v8.0.18';
 const CACHE_PREFIX = 'snake-menia-';
 const STATIC_CACHE = 'snake-menia-v4-static-' + CACHE_VERSION;
 const RUNTIME_CACHE = 'snake-menia-v4-runtime-' + CACHE_VERSION;
 const RUNTIME_MAX_ENTRIES = 300;
 const MAX_CACHEABLE_BYTES = 5 * 1024 * 1024; // 5 MB — never cache anything larger
 
-// Revision-aware precache. The ?v=22 strings MUST match the HTML pages exactly.
-// All pages now load style.css/data.js with ?v=22 (V4.0 Phase I unification),
+// Revision-aware precache. The ?v=23 strings MUST match the HTML pages exactly.
+// All pages now load style.css/data.js with ?v=23 (V4.0 Phase I unification),
 // so no unversioned duplicates are precached. Species pages (species/*.html)
 // are NOT precached (326 files) — they are runtime-cached on first visit.
 const PRECACHE_URLS = [
   './',
   './index.html',
-  './style.css?v=22',
-  './script.js?v=22',
-  './data.js?v=22',
+  './style.css?v=23',
+  './script.js?v=23',
+  './data.js?v=23',
   './manifest.webmanifest',
   './offline.html',
   './404.html',
@@ -151,22 +156,22 @@ const PRECACHE_URLS = [
   // Phase 2: the vendored Supabase UMD + the Capacitor bridge are same-origin
   // public assets — precache them so auth + native wiring work offline.
   './supabase/supabase.js',
-  './js/capacitor.js',
+  './js/capacitor.js?v=23',
   // Track C: the DB-first paginated loader + the dynamic species template
   // + the offline-pack manifest, so paginated browsing and per-family
   // offline packs work without a network round-trip. The 404 redirect
   // (js/404.js) sends missing species URLs to the dynamic template.
-  './supabase/pagination.js?v=22',
+  './supabase/pagination.js?v=23',
   './species/index.html',
   './js/404.js',
   './packs/manifest.json',
   // Self-hosted atlas (V8.0): local Leaflet + atlas module + Natural Earth
   // GeoJSON. No tile server, no API key — these are same-origin public
   // assets, safe to precache for offline map use.
-  './assets/leaflet/leaflet.css?v=22',
-  './assets/leaflet/leaflet.js?v=22',
-  './js/atlas.js?v=22',
-  './data/countries-110m.geojson?v=22',
+  './assets/leaflet/leaflet.css?v=23',
+  './assets/leaflet/leaflet.js?v=23',
+  './js/atlas.js?v=23',
+  './data/countries-110m.geojson?v=23',
   // Local snake photos (V8.0 image repair): the manifest + the designed
   // no-photo placeholder are precached so the photo system works offline.
   // The 648 hosted photos themselves are runtime-cached on first view
@@ -177,8 +182,8 @@ const PRECACHE_URLS = [
   // Native i18n (V8.0): core + selector + the two complete dictionaries
   // (en + bn) are precached so language switching works offline. The other
   // 20 dictionaries are runtime-cached on first use (same-origin .json).
-  './js/i18n.js?v=22',
-  './js/language-selector.js?v=22',
+  './js/i18n.js?v=23',
+  './js/language-selector.js?v=23',
   './locales/en.json',
   './locales/bn.json',
   // Round 2 Universe pages (Phases 5-7) and the Phase 3 page scripts that
@@ -209,13 +214,14 @@ const PRECACHE_URLS = [
   './js/leaderboard.js',
   './js/font-loader.js',
   './js/auth-check.js',
-  './js/auth-page.js',
-  './js/nav-toggle.js',
-  './js/install-page.js',
+  './js/auth-page.js?v=23',
+  './js/nav-toggle.js?v=23',
+  './js/install-page.js?v=23',
   // Passport and dashboard offline auth: the Supabase sync module and the
   // site config the passport page loads (config.js and auth.js are above).
-  './supabase/sync.js?v=22',
+  './supabase/sync.js?v=23',
   './supabase/site_config.js',
+  './supabase/storage.js',
 ];
 
 const OFFLINE_URL = new URL('./offline.html', self.location.href).href;
@@ -344,9 +350,9 @@ async function handleNavigation(event, request) {
     const offline = await caches.match(OFFLINE_URL);
     if (offline) return offline;
     return new Response(
-      '<!doctype html><meta charset="utf-8"><title>Offline — Snake Menia</title>' +
+      '<!doctype html><meta charset="utf-8"><title>Offline — Snake Mania</title>' +
         '<body style="background:#171310;color:#f7ead2;font-family:Georgia,serif;text-align:center;padding:40px 20px">' +
-        '<h1>You are offline.</h1><p>Snake Menia needs an internet connection for this page. ' +
+        '<h1>You are offline.</h1><p>Snake Mania needs an internet connection for this page. ' +
         'Pages you already visited are saved on this device — please reconnect and try again.</p>' +
         '<p><a style="color:#f2d5a0" href="./">Back to Snake Menia</a></p></body>',
       { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } }

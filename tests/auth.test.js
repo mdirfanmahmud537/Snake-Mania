@@ -357,7 +357,7 @@ async function run() {
     const { window, document, errors } = bootPage('dashboard.html');
     await sleep(400);
     check('dashboard loads with no JS errors', errors.length === 0, errors.slice(0, 2).join(' ; '));
-    check('dashboard shows the sync-not-connected banner', /not connected yet/.test(document.getElementById('syncBanner').textContent));
+    check('dashboard shows honest guest-mode banner', /Guest mode/.test(document.getElementById('syncBanner').textContent) && !/not connected yet/.test(document.getElementById('syncBanner').textContent));
     check('dashboard has the deletion-request button', !!document.getElementById('deleteAccountBtn'));
   }
 
@@ -369,7 +369,7 @@ async function run() {
     // The banner keeps its "sync is browser-only" note until sign-in (account
     // sync genuinely is not connected yet); the configured state is shown via
     // syncDetails, which initSupabase updates once the client is configured.
-    check('configured: dashboard banner still honestly says sync is browser-only until sign-in', /not connected yet/.test(document.getElementById('syncBanner').textContent));
+    check('configured: dashboard banner honestly says guest data is browser-only until sign-in', /Guest mode/.test(document.getElementById('syncBanner').textContent) && /Sign in to sync/.test(document.getElementById('syncBanner').textContent));
     check('configured: dashboard says sign-in is needed to sync', /not signed in/.test(document.getElementById('syncDetails').textContent), document.getElementById('syncDetails').textContent);
     check('configured: dashboard has the deletion-request button', !!document.getElementById('deleteAccountBtn'));
   }

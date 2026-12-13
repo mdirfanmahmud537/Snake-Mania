@@ -1,0 +1,88 @@
+// Bug-hunt round guards (v8.0.18, 2026-12-13).
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const { DIR, collector, boot, sleep } = require('./helpers');
+function read(rel) { return fs.readFileSync(path.join(DIR, rel), 'utf8'); }
+async function run() {
+  const c = collector();
+  const script = read('script.js');
+  const index = read('index.html');
+  const css = read('style.css');
+  const sw = read('sw.js');
+
+  c.check('habitat cards use predicate state, not search text',
+    script.includes("habitat:'all'") && script.includes('function setHabitat') && script.includes('habOk') && index.includes('id="habitatChip"') && !script.includes("h.label.toLowerCase().split(' ')[0]"));
+  c.check('reset clears collection and habitat chips/state',
+    script.includes("state.collection='all';state.habitat='all';state.continent='all';"));
+  c.check('atlas uses real country-to-continent mapping',
+    script.includes('COUNTRY_CONTINENTS') && script.includes("'Bangladesh':['Asia']") && script.includes("'Australia':['Oceania']") && !script.includes('_ccCache'));
+  c.check('offline fallback settles badge, qualifier, totals and status',
+    script.includes('function settleOfflineFallback') && script.includes('Database unavailable') && script.includes('2,526 venom-unknown species need the live database'));
+  c.check('browse=local renders curated set immediately',
+    script.includes("get('browse')==='local'") && script.includes('Local curated browsing requested'));
+  c.check('quiz photo failure is unscored/skip, feedback uses option label',
+    script.includes('Photo unavailable') && script.includes('quizSkipPhoto') && script.includes('const answerLabel='));
+  c.check('spotlight random does not open modal',
+    script.includes('function doSpotlightRandom') && script.includes("const _rs=$('randomSpot')"));
+  c.check('dynamic species template strict CSP, no inline style',
+    !read('species/index.html').includes('unsafe-inline') && !read('species/index.html').includes('<style>') && css.includes('.sp-photo-wrap'));
+  const sp = read('js/species-page.js');
+  c.check('dynamic species page: vm class, no stray Photo caption, timeout, safe refs',
+    sp.includes("class=\"vm-'") && !sp.includes('style="width:') && sp.includes('if (photo && credit)') && sp.includes('Promise.race') && sp.includes('safeUrl(r.url)') && !sp.includes('fetch-failed'));
+  c.check('i18n reverse lookup uses stored English original',
+    read('js/i18n.js').includes('reverseMap[norm(node._i18nOrig)]') && read('js/i18n.js').includes('isReady'));
+  const rootHtml = fs.readdirSync(DIR).filter((f) => f.endsWith('.html'));
+  c.check('every root page with main-nav has menuToggle + mainNav id',
+    rootHtml.every((f) => { const h = read(f); return !h.includes('class="main-nav"') || (h.includes('id="menuToggle"') && h.includes('id="mainNav"')); }));
+  c.check('no nav-open class remains in page scripts',
+    !['js/ai-scanner.js','js/anatomy.js','js/leaderboard.js'].some((f) => read(f).includes('nav-open')));
+  c.check('previously dead mobile-nav pages load shared toggle',
+    ['museum.html','ecosystem.html','myths.html','passport.html','battle.html'].every((f) => read(f).includes('js/nav-toggle.js?v=23')));
+  c.check('privacy/dashboard/auth/leaderboard stale copy removed',
+    !read('privacy.html').includes('No Supabase backend is connected yet') && !read('privacy.html').includes('Google Translate')
+    && !read('dashboard.html').includes('Account sync is not connected yet') && !read('dashboard.html').includes('SETUP_GUIDE.md')
+    && !read('auth.html').includes('needs the Google provider enabled') && !read('leaderboard.html').includes('snake-menia-quiz-history'));
+  c.check('manifest/sw/package copy and version current',
+    read('manifest.webmanifest').includes('4,252 living snake species') && !sw.includes('Snake Menia needs')
+    && sw.includes("CACHE_VERSION = 'v8.0.18'") && JSON.parse(read('package.json')).version === '8.0.18');
+  c.check('precache exact versioned URLs + storage.js',
+    ['./js/capacitor.js?v=23','./js/auth-page.js?v=23','./js/nav-toggle.js?v=23','./js/install-page.js?v=23','./supabase/storage.js'].every((u) => sw.includes("'" + u + "'")));
+  c.check('accessibility fixes: passport label, anatomy group, contrast, h1s',
+    read('js/passport.js').includes("aria-label', 'Countries stamped'") && !read('anatomy.html').includes('role="img"')
+    && css.includes('.page-404 a.btn') && css.includes('background:#e07a4a;color:#1e1812')
+    && ['venom-lab.html','evolution.html','time-machine.html'].every((f) => read(f).includes('<h1')));
+  c.check('evolution pluralisation + flag fallback specificity',
+    read('js/evolution.js').includes("' genus'") && read('js/evolution.js').includes("' family'")
+    && css.includes('.detail-field b .flag-fallback{display:inline-flex}'));
+  c.check('footer links/version/emblem fixed',
+    index.includes('href="privacy.html">Privacy') && index.includes('v8.0.18') && !index.includes('NATRICIDAE'));
+
+  // Behavioural: habitat count equals library total; reset clears collection.
+  const { window, document } = boot('http://localhost/?browse=local');
+  await sleep(80);
+  const habitatCards = [...document.querySelectorAll('.habitat-card')];
+  let habitatOk = habitatCards.length === 8;
+  for (const card of habitatCards) {
+    const n = Number(card.querySelector('.collection-count').textContent);
+    card.click();
+    const m = document.getElementById('count').textContent.match(/of (\d+) matching/);
+    if (!m || Number(m[1]) !== n) habitatOk = false;
+    document.getElementById('reset').click();
+  }
+  c.check('habitat card count equals filtered library total (all 8)', habitatOk);
+  const cobra = [...document.querySelectorAll('.collection-card')].find((x) => x.textContent.includes('Cobras'));
+  if (cobra) cobra.click();
+  const beforeReset = document.getElementById('count').textContent;
+  document.getElementById('reset').click();
+  c.check('reset after Cobras collection returns to 326 and hides chip',
+    /of 24 matching/.test(beforeReset) && /of 326 matching/.test(document.getElementById('count').textContent)
+    && document.getElementById('collectionChip').hidden === true,
+    beforeReset + ' -> ' + document.getElementById('count').textContent);
+  window.close();
+
+  console.log(`\nBug hunt: ${c.pass} passed, ${c.fail} failed`);
+  return { pass: c.pass, fail: c.fail };
+}
+if (require.main === module) run().then(({ fail }) => process.exit(fail ? 1 : 0));
+module.exports = { run };
