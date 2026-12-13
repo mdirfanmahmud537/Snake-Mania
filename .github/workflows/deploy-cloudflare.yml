@@ -1,4 +1,4 @@
-# Snake Menia Premium — Deploy to Cloudflare Pages (MANUAL ONLY)
+# Snake Mania Premium — Deploy to Cloudflare Pages (MANUAL ONLY)
 #
 # This workflow NEVER runs automatically. It runs only when someone clicks
 # "Run workflow" in the Actions tab (workflow_dispatch). Do not add a
