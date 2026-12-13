@@ -44,7 +44,7 @@
   // supabase/site_config.js, loaded before this file):
   //   1. window.SnakeMeniaSite.getSiteBase() — deploy override, meta tag,
   //      or origin + repo subpath derived from the current URL, so GitHub
-  //      Pages keeps its /Snake-Menia/ subpath instead of redirecting to
+  //      Pages keeps its /Snake-Mania/ subpath instead of redirecting to
   //      the bare origin (which would 404 on auth.html).
   //   2. The legacy config.js `redirectBase` value (kept as a fallback;
   //      do not hardcode a production URL there).

@@ -80,7 +80,7 @@ async function run() {
 
   // 2. Android deep links open the right species page.
   const linkCases = [
-    ['GitHub Pages App Link', 'https://mdirfanmahmud537.github.io/Snake-Menia/species/king-cobra.html', 'species/king-cobra.html'],
+    ['GitHub Pages App Link', 'https://mdirfanmahmud537.github.io/Snake-Mania/species/king-cobra.html', 'species/king-cobra.html'],
     ['Cloudflare Pages App Link', 'https://snake-menia.pages.dev/species/black-mamba.html', 'species/black-mamba.html'],
     ['App Link without .html', 'https://snake-menia.pages.dev/species/inland-taipan', 'species/inland-taipan.html'],
     ['custom scheme', 'snake-menia://species/gaboon-viper', 'species/gaboon-viper.html'],

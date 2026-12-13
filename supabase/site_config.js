@@ -7,15 +7,15 @@
 //   (b) <meta name="snake-menia-base-url" content="..."> on the page.
 //   (c) Derived from the current URL: window.location.origin + the repo
 //       subpath, when the app is served from a subpath. GitHub Pages serves
-//       this project at https://mdirfanmahmud537.github.io/Snake-Menia/,
-//       so a page at /Snake-Menia/species/king-cobra.html resolves to
-//       https://mdirfanmahmud537.github.io/Snake-Menia — the /Snake-Menia
+//       this project at https://mdirfanmahmud537.github.io/Snake-Mania/,
+//       so a page at /Snake-Mania/species/king-cobra.html resolves to
+//       https://mdirfanmahmud537.github.io/Snake-Mania — the /Snake-Mania
 //       part is kept. Localhost (http://localhost:8000/...) and Cloudflare
 //       Pages (root) resolve to the bare origin.
 //       The subpath is everything BEFORE the first path segment that is a
 //       known app page/asset (species/, dashboard.html, ...). If no known
 //       segment is found and the first segment is not a filename, it is
-//       treated as the repo folder (the index page served at /Snake-Menia/).
+//       treated as the repo folder (the index page served at /Snake-Mania/).
 //   (d) window.location.origin as a last resort.
 //
 // Auth redirects (email confirmation, Google OAuth, password recovery,
@@ -58,7 +58,7 @@
         }
       }
       // No known app segment: a single non-file segment is the repo folder
-      // (index served at /Snake-Menia/). A filename at the root (e.g.
+      // (index served at /Snake-Mania/). A filename at the root (e.g.
       // /weird.html) is NOT a subpath — never guess from it.
       if (parts[0].indexOf('.') === -1) return '/' + parts[0];
       return '';
