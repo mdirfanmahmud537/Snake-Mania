@@ -1,4 +1,4 @@
-# Snake Menia Premium — Continuous Integration
+# Snake Mania Premium — Continuous Integration
 # Runs on every push and pull request to main.
 #
 # What it checks (all locally runnable, no live services needed):
@@ -69,7 +69,7 @@ jobs:
         # locale assets) and dist/ is gitignored, so a fresh checkout has
         # no dist/ until this step builds it. Must run BEFORE npm test.
         env:
-          SITE_BASE_URL: https://mdirfanmahmud537.github.io/Snake-Menia
+          SITE_BASE_URL: https://mdirfanmahmud537.github.io/Snake-Mania
         run: npm run build
 
       - name: Run jsdom test suite
@@ -168,7 +168,7 @@ jobs:
 
       - name: Build production dist (SITE_BASE_URL is required, §9)
         env:
-          SITE_BASE_URL: https://mdirfanmahmud537.github.io/Snake-Menia
+          SITE_BASE_URL: https://mdirfanmahmud537.github.io/Snake-Mania
         run: npm run build
 
       - name: Run E2E suite against the production build
