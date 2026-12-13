@@ -7,7 +7,7 @@
 <title>Leaderboard — Snake Quiz Rankings · Snake Mania Premium</title>
 <meta name="description" content="Snake quiz leaderboard: your own results from this browser, and the shared board of verified server-scored quiz runs. Practice scores never rank.">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
-<link rel="stylesheet" href="style.css?v=22">
+<link rel="stylesheet" href="style.css?v=23">
 
 </head>
 <body class="page-leaderboard">
@@ -24,7 +24,7 @@
   <h1>The <em>leaderboard.</em></h1>
   <p>Quiz rankings, honestly kept. The shared board lists only <b>verified</b> quiz runs — scores calculated by the server in competitive mode. Practice runs, however good, never rank.</p>
 
-  <div class="honesty-note"><b>How ranking works here:</b> your own results live in this browser (<code>snake-menia-quiz-history</code> / <code>snake-menia-quiz-stats</code> — the same store the quiz writes). The shared board reads the verified <code>leaderboard</code> view in the database. Names appear only for public profiles; everyone else shows as “Anonymous player”. If the shared board cannot be reached, it says so instead of showing invented rankings.</div>
+  <div class="honesty-note"><b>How ranking works here:</b> your own results live in this browser (stored locally in your browser by the quiz). The shared board reads verified leaderboard results from the database. Names appear only for public profiles; everyone else shows as “Anonymous player”. If the shared board cannot be reached, it says so instead of showing invented rankings.</div>
 
   <h2>Your quiz stats</h2>
   <div id="localStats" aria-live="polite">

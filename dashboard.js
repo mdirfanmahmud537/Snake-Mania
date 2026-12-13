@@ -431,11 +431,11 @@
     const banner = $('syncBanner');
     const details = $('syncDetails');
     const Auth = window.SnakeMeniaAuth;
-    if (!Auth || !Auth.isConfigured()) return; // banner already explains the unconfigured state
+    if (!Auth || !Auth.isConfigured()) { if (details) details.textContent = ' Account sync is unavailable in this browser right now; your local data is unaffected.'; return; }
     try {
       const sess = await Auth.getSession();
       if (!sess || !sess.session) {
-        details.textContent = ' Supabase is configured, but you are not signed in. Sign in from the encyclopedia to sync this dashboard.';
+        details.textContent = ' You are not signed in. Sign in from the encyclopedia to sync this dashboard.';
         return;
       }
       const user = sess.session.user;
@@ -492,7 +492,7 @@
       renderAll(getProfile(), { email: user.email });
       loadNotifications(user.id);
     } catch (e) {
-      details.textContent = ' Supabase is configured but could not be reached (' + (e && e.message ? e.message : 'network error') + '). Your local data is unaffected.';
+      details.textContent = ' Account sync could not be reached right now. Your local data is unaffected.';
     }
   }
 

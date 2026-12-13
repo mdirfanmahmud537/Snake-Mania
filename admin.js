@@ -6,6 +6,7 @@
 // not an admin, no data is shown at all.
 (function () {
   'use strict';
+  function safeExternalUrl(url) { try { var u = new URL(String(url || ''), location.href); return (u.protocol === 'https:' || u.protocol === 'http:') ? u.href : '#'; } catch (e) { return '#'; } }
 
   function $(id) { return document.getElementById(id); }
   function el(tag, cls, text) { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined && text !== null) n.textContent = text; return n; }
@@ -344,7 +345,7 @@
       const info = el('div', null);
       info.append(el('div', null, (img.credit || 'No credit') + ' · ' + (img.license || 'licence unknown')));
       const link = el('a', null, img.url);
-      link.href = img.url; link.target = '_blank'; link.rel = 'noopener noreferrer';
+      link.href = safeExternalUrl(img.url); link.target = '_blank'; link.rel = 'noopener noreferrer';
       link.style.cssText = 'font-size:11px;color:#c9b090;word-break:break-all';
       info.append(link);
       if (img.is_primary) info.append(el('span', null, ' ★ primary'));
@@ -420,7 +421,7 @@
       const info = el('div', null);
       info.append(el('div', null, r.title));
       if (r.source) info.append(el('div', null, 'Source: ' + r.source));
-      if (r.url) { const a = el('a', null, r.url); a.href = r.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.style.cssText = 'font-size:11px;color:#c9b090;word-break:break-all'; info.append(a); }
+      if (r.url) { const a = el('a', null, r.url); a.href = safeExternalUrl(r.url); a.target = '_blank'; a.rel = 'noopener noreferrer'; a.style.cssText = 'font-size:11px;color:#c9b090;word-break:break-all'; info.append(a); }
       if (r.verified_at) info.append(el('div', null, 'Verified: ' + String(r.verified_at).slice(0, 10)));
       row.append(info);
       const acts = el('div', 'row-actions');

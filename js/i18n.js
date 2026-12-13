@@ -68,6 +68,7 @@
   var observer = null;
   var observerTimer = null;
   var readyResolve;
+  var isReadyFlag = false;
   var readyPromise = new Promise(function (res) { readyResolve = res; });
 
   function norm(s) { return String(s).trim().replace(/\s+/g, ' ').toLowerCase(); }
@@ -119,7 +120,7 @@
     var v = d && d.keys ? d.keys[key] : undefined;
     if (v === undefined || v === '') v = enDict && enDict.keys ? enDict.keys[key] : undefined;
     if (v === undefined || v === '') {
-      if (typeof console !== 'undefined' && console.warn) console.warn('[i18n] missing key: ' + key);
+      if (enDict && typeof console !== 'undefined' && console.warn) console.warn('[i18n] missing key: ' + key);
       return '';
     }
     return interpolate(v, vars);
@@ -197,7 +198,7 @@
         if (node.nodeValue !== node._i18nOrig) node.nodeValue = node._i18nOrig;
         return;
       }
-      var key = reverseMap[norm(node.nodeValue)];
+      var key = reverseMap[norm(node._i18nOrig)];
       if (!key) return;
       var val = t(key);
       if (val && node.nodeValue !== val) node.nodeValue = val;
@@ -358,9 +359,11 @@
       return setLanguage(initial, { persist: false });
     }).then(function () {
       observe();
+      isReadyFlag = true;
       readyResolve();
     }).catch(function (err) {
       if (typeof console !== 'undefined' && console.error) console.error('[i18n] init failed', err);
+      isReadyFlag = true;
       readyResolve();
     });
   }
@@ -376,6 +379,7 @@
     supportedLanguages: SUPPORTED,
     languageMeta: LANGS,
     ready: readyPromise,
+    isReady: function () { return isReadyFlag; },
     formatNumber: fmtNum
   };
 

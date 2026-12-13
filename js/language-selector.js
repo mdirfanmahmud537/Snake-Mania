@@ -85,7 +85,8 @@
       // NOTE: the code must NOT be in parentheses — axe's label-content-name
       // check strips parentheticals before comparing, so "(EN)" is invisible
       // to it and the button would still fail. Plain word, no parens.
-      btn.setAttribute('aria-label', api.t('common.selectLanguage') + ': ' + m.nativeName + ' ' + codeEl.textContent);
+      var selectLabel = (typeof api.isReady === 'function' && !api.isReady()) ? 'Select language' : api.t('common.selectLanguage');
+      btn.setAttribute('aria-label', selectLabel + ': ' + m.nativeName + ' ' + codeEl.textContent);
     }
 
     function open() {

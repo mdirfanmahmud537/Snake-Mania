@@ -71,7 +71,7 @@
       det.id = 'fam-' + fam.family.toLowerCase().replace(/[^a-z0-9]+/g, '-');
       var sum = document.createElement('summary');
       sum.append(el('b', '', fam.family));
-      sum.append(el('span', '', fam.speciesCount + ' species · ' + fam.genera.length + ' genera · ' + fam.venomous + ' venomous'));
+      sum.append(el('span', '', fam.speciesCount + ' species · ' + fam.genera.length + (fam.genera.length === 1 ? ' genus' : ' genera') + ' · ' + fam.venomous + ' venomous'));
       det.append(sum);
       fam.genera.forEach(function (g) {
         var gdet = el('details', 'tree-genus');
@@ -103,7 +103,7 @@
       var card = el('button', 'taxonomy-card');
       card.type = 'button';
       card.append(el('b', '', fam.family));
-      card.append(el('span', '', fam.speciesCount + ' species · ' + fam.genera.length + ' genera · ' + fam.venomous + ' venomous'));
+      card.append(el('span', '', fam.speciesCount + ' species · ' + fam.genera.length + (fam.genera.length === 1 ? ' genus' : ' genera') + ' · ' + fam.venomous + ' venomous'));
       card.addEventListener('click', function () {
         var target = document.getElementById('fam-' + fam.family.toLowerCase().replace(/[^a-z0-9]+/g, '-'));
         if (target) {
@@ -144,7 +144,7 @@
       });
       if (count) {
         count.textContent = q
-          ? visibleSpecies + ' matching species in ' + visibleFamilies + ' families for "' + input.value.trim() + '".'
+          ? visibleSpecies + ' matching species in ' + visibleFamilies + (visibleFamilies === 1 ? ' family' : ' families') + ' for "' + input.value.trim() + '".'
           : '326 fully profiled species in 18 families.';
       }
     });

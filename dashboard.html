@@ -9,7 +9,7 @@
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=22">
+<link rel="stylesheet" href="style.css?v=23">
 </head>
 <body class="page-dashboard">
 <header class="site-header"><div class="container nav-wrap">
@@ -25,12 +25,11 @@
   <div class="dash-head">
     <div class="section-kicker">Your Dashboard</div>
     <h1>Your <em>Snake Passport.</em></h1>
-    <p>Everything you have explored, saved, learned and written — in one place. Guest data lives in this browser; sign in (once Supabase is connected) to carry it with you.</p>
+    <p>Everything you have explored, saved, learned and written — in one place. Guest data lives in this browser; sign in to sync it across devices.</p>
   </div>
 
   <div class="sync-banner" id="syncBanner">
-    <b>Account sync is not connected yet</b> — your dashboard data is saved in this browser only.
-    Connect Supabase to sync across devices. See <a href="SETUP_GUIDE.md">SETUP_GUIDE.md</a>.
+    <b>Guest mode</b> — your dashboard data is saved in this browser only. Sign in to sync it across devices.
     <span id="syncDetails"></span>
   </div>
 
@@ -69,7 +68,7 @@
         <div class="toggle-row"><span>Public profile (visible to the community)</span><input type="checkbox" id="publicToggle" aria-label="Public profile"></div>
         <div class="toggle-row"><span>Show my quiz results on the leaderboard</span><input type="checkbox" id="leaderboardToggle" aria-label="Show quiz results on leaderboard"></div>
         <div class="toggle-row"><span data-i18n="dashboard.language">Language</span><div data-lang-selector></div></div>
-        <p class="sub u-mt12">These settings are stored in this browser for now. When an account is connected, they sync to your profile.</p>
+        <p class="sub u-mt12">These settings are stored in this browser as a guest and sync to your profile when you sign in.</p>
         <div class="row-actions">
           <button class="btn btn-outline btn-small danger" id="clearLocalBtn" type="button">Erase local dashboard data</button>
           <button class="btn btn-outline btn-small danger" id="deleteAccountBtn" type="button">Request account deletion</button>
@@ -97,7 +96,7 @@
 
       <section class="dash-card" aria-labelledby="collectionsTitle">
         <h2 id="collectionsTitle">Personal collections</h2>
-        <p class="sub">Group species your way — e.g. “Cobras to study”, “Bangladesh trip”. Stored in this browser until sync is connected.</p>
+        <p class="sub">Group species your way — e.g. “Cobras to study”, “Bangladesh trip”. Stored in this browser as a guest and synced when you sign in.</p>
         <form id="collectionForm" class="field u-flex-gap8">
           <input id="collectionName" class="u-flex1" maxlength="60" placeholder="New collection name…" aria-label="New collection name">
           <button class="btn btn-primary btn-small" type="submit">Create</button>
@@ -151,13 +150,13 @@
 </div></footer>
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
-<script defer src="js/i18n.js?v=22"></script>
-<script defer src="js/language-selector.js?v=22"></script>
-<script defer src="data.js?v=22"></script>
+<script defer src="js/i18n.js?v=23"></script>
+<script defer src="js/language-selector.js?v=23"></script>
+<script defer src="data.js?v=23"></script>
 <script defer src="supabase/site_config.js"></script>
 <script defer src="supabase/config.js"></script>
 <script defer src="supabase/auth.js"></script>
-<script defer src="supabase/sync.js?v=22"></script>
+<script defer src="supabase/sync.js?v=23"></script>
 <script defer src="supabase/storage.js"></script>
 <script defer src="dashboard.js"></script>
 </body>

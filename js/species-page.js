@@ -26,7 +26,9 @@
     if (text !== undefined && text !== null) e.textContent = text;
     return e;
   }
-  function stars(rating) { return '★'.repeat(rating) + '☆'.repeat(5 - rating); }
+  function clampRating(rating) { var r = Math.round(Number(rating)); return isFinite(r) ? Math.min(5, Math.max(0, r)) : 0; }
+  function stars(rating) { var r = clampRating(rating); return '★'.repeat(r) + '☆'.repeat(5 - r); }
+  function safeUrl(url) { try { var u = new URL(String(url || ''), location.href); return (u.protocol === 'https:' || u.protocol === 'http:') ? u.href : '#'; } catch (e) { return '#'; } }
   function slugParam() {
     try { return (new URLSearchParams(location.search).get('slug') || '').trim().toLowerCase(); }
     catch (e) { return ''; }
@@ -49,7 +51,8 @@
     // Venom seed 006 (2026-12-08): inferred ratings (venom_basis) must read
     // as inferred, never as species-verified.
     var inferred = s.venomBasis === 'family_inferred' ? ' · inferred from family' : s.venomBasis === 'genus_inferred' ? ' · inferred from genus' : '';
-    return '<div class="venom-banner venom-' + s.rating + '"><div class="venom-banner-top"><span class="venom-label">VENOM LEVEL</span><strong class="venom-score">' + s.rating + '/5</strong></div><div class="venom-stars" aria-label="Venom level ' + s.rating + ' out of 5">' + stars(s.rating) + '</div><div class="venom-meter"><i style="width:' + (s.rating * 20) + '%"></i></div><div class="rating-caption">' + esc(s.ratingLabel || '') + esc(inferred) + '</div></div>';
+    var rating = clampRating(s.rating);
+    return '<div class="venom-banner venom-' + rating + '"><div class="venom-banner-top"><span class="venom-label">VENOM LEVEL</span><strong class="venom-score">' + rating + '/5</strong></div><div class="venom-stars" aria-label="Venom level ' + rating + ' out of 5">' + stars(rating) + '</div><div class="venom-meter"><i class="vm-' + (rating * 20) + '"></i></div><div class="rating-caption">' + esc(s.ratingLabel || '') + esc(inferred) + '</div></div>';
   }
 
   function field(label, value) {
@@ -65,19 +68,20 @@
     var photo = s.image || null;
     var credit = s.imagePhotographer
       ? 'Photo: ' + s.imagePhotographer + (s.imageLicense ? ' · Licence: ' + s.imageLicense : '')
-      : (s.imageCredit || 'Photo');
+      : (s.imageCredit || '');
     // Venom seed 006: seed 006 sets rating/status but deliberately leaves
     // venom (type) NULL, so an inferred-venomous species has no venom types
     // yet — it must say "type not yet verified", never "No venom".
     var venomTags = s.venomUnknown ? ['Venom status unknown — not yet verified'] : (s.venom.length ? s.venom : (s.rating > 0 ? ['Venom type not yet verified'] : ['No venom']));
     var countries = (s.countries || []).length
-      ? s.countries.map(esc).join(', ')
+      ? s.countries.join(', ')
       : 'Distribution not yet verified — see the Reptile Database link below.';
     var refs = (s.references || []).map(function (r) {
-      return '<a href="' + esc(r.url) + '" target="_blank" rel="noopener noreferrer">' + esc(r.title) + ' ↗</a>';
+      return '<a href="' + esc(safeUrl(r.url)) + '" target="_blank" rel="noopener noreferrer">' + esc(r.title) + ' ↗</a>';
     }).join('');
-    var note = s.note || 'No verified profile yet. This species is listed in the Reptile Database checklist (Oct 2026); its common name, distribution, venom and conservation status have not been verified yet.';
-    var title = s.name + ' (' + s.scientific + ') — Snake Mania Premium';
+    var missing = []; if (!s.commonName && s.displayNameIsScientific) missing.push('common name'); if (!(s.countries || []).length) missing.push('distribution'); if (s.rating === null || s.rating === undefined) missing.push('venom status'); if (!s.conservation) missing.push('conservation status');
+    var note = s.note || ('No verified profile yet. This species is listed in the Reptile Database checklist (Oct 2026)' + (missing.length ? '; its ' + missing.join(', ') + ' ha' + (missing.length === 1 ? 's' : 've') + ' not been verified yet.' : '.') + (s.venomBasis ? ' Its venom rating is inferred from ' + (s.venomBasis === 'genus_inferred' ? 'genus' : 'family') + ', not species-verified.' : ''));
+    var title = (s.scientific && s.scientific !== s.name ? s.name + ' (' + s.scientific + ')' : s.name) + ' — Snake Mania Premium';
 
     document.title = title;
     var desc = $('spMetaDesc');
@@ -138,13 +142,11 @@
       wrap.append(photoStatus, img, retry);
       figure.append(wrap);
     } else {
-      var ph = el('div', 'photo-placeholder');
-      ph.style.cssText = 'width:100%;max-width:420px;aspect-ratio:4/3;display:grid;place-items:center;border-radius:18px;background:#2b2118;color:#8a7458;font-size:13px';
+      var ph = el('div', 'photo-placeholder sp-photo-placeholder');
       ph.textContent = 'No verified photograph available';
       figure.append(ph);
     }
-    var cap = el('figcaption', '', credit);
-    figure.append(cap);
+    if (photo && credit) figure.append(el('figcaption', '', credit));
     left.append(figure);
     if (s.mediaType === 'illustration') {
       left.append(el('p', 'sp-media-note', '🖼 Historical scientific illustration — not a photograph.'));
@@ -206,12 +208,13 @@
       showMessage('Live database not connected', 'This species page reads from the live Snake Mania database, which is not connected in this browser right now. The <a href="../#explore">curated library</a> works without it.');
       return;
     }
-    P.fetchSpeciesById(slug).then(function (r) {
+    var timeout = new Promise(function (resolve) { setTimeout(function () { resolve({ ok: false, reason: 'timeout' }); }, 10000); });
+    Promise.race([P.fetchSpeciesById(slug), timeout]).then(function (r) {
       if (!r.ok) {
         if (String(r.reason || '').indexOf('not-found') === 0) {
           showMessage('Species not found', 'No species with the id “' + esc(slug) + '” exists in the database. It may be a mistyped link — try the <a href="../#explore">library search</a>.');
         } else {
-          showMessage('Species unavailable', 'The live database could not be reached (' + esc(r.reason || 'unknown error') + '). Please try again — the <a href="../#explore">curated library</a> is still available.');
+          showMessage('Species unavailable', 'The live database could not be reached in time. Please check your connection and try again — the <a href="../#explore">curated library</a> is still available.');
         }
         return;
       }

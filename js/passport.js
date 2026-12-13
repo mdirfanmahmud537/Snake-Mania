@@ -223,6 +223,8 @@
       });
       var bar = el('div', 'progress-track');
       bar.setAttribute('role', 'progressbar');
+      bar.setAttribute('aria-label', 'Countries stamped');
+      bar.setAttribute('aria-valuetext', stamped + ' of ' + countries.length + ' countries stamped');
       bar.setAttribute('aria-valuemin', '0');
       bar.setAttribute('aria-valuemax', String(countries.length));
       bar.setAttribute('aria-valuenow', String(stamped));
