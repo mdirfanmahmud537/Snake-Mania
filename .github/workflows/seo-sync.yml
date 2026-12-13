@@ -1,4 +1,4 @@
-# Snake Menia Premium — SEO sync check (V8.0 §9)
+# Snake Mania Premium — SEO sync check (V8.0 §9)
 #
 # Detects drift between data.js and the generated SEO files:
 #   species/*.html (326 static species pages), sitemap.xml (330 URLs),
@@ -10,7 +10,7 @@
 #
 # DETECTION ONLY. This workflow never commits, never pushes, never deploys.
 # If it fails, regenerate locally and commit the result:
-#   SITE_BASE_URL=https://mdirfanmahmud537.github.io/Snake-Menia \
+#   SITE_BASE_URL=https://mdirfanmahmud537.github.io/Snake-Mania \
 #     REQUIRE_SITE_BASE_URL=1 node scripts/generate_species_pages.js
 #   git add species/ sitemap.xml robots.txt && git commit
 #
@@ -56,7 +56,7 @@ jobs:
 
       - name: Regenerate species pages, sitemap, robots.txt
         env:
-          SITE_BASE_URL: https://mdirfanmahmud537.github.io/Snake-Menia
+          SITE_BASE_URL: https://mdirfanmahmud537.github.io/Snake-Mania
           REQUIRE_SITE_BASE_URL: '1'
         run: node scripts/generate_species_pages.js
 
@@ -68,7 +68,7 @@ jobs:
             git status --porcelain -- species/ sitemap.xml robots.txt | head -n 20
             git diff --stat -- species/ sitemap.xml robots.txt | tail -n 3
             echo 'Fix locally (do not edit generated files by hand):'
-            echo '  SITE_BASE_URL=https://mdirfanmahmud537.github.io/Snake-Menia \'
+            echo '  SITE_BASE_URL=https://mdirfanmahmud537.github.io/Snake-Mania \'
             echo '    REQUIRE_SITE_BASE_URL=1 node scripts/generate_species_pages.js'
             echo '  git add species/ sitemap.xml robots.txt && git commit'
             exit 1
