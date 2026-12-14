@@ -39,7 +39,7 @@ on:
   workflow_dispatch:
     inputs:
       site_base_url:
-        description: 'REQUIRED: production base URL for canonical links + sitemap + robots (e.g. https://snakemenia.pages.dev). Production builds have no default base URL.'
+        description: 'REQUIRED: production base URL for canonical links + sitemap + robots (e.g. https://snake-menia.pages.dev). Production builds have no default base URL.'
         required: true
         default: ''
 
@@ -69,7 +69,7 @@ jobs:
         run: |
           if [ -z "${{ inputs.site_base_url }}" ]; then
             echo "::error::site_base_url is required — production builds have no default base URL."
-            echo "Enter the production address (e.g. https://snakemenia.pages.dev) when running this workflow."
+            echo "Enter the production address (e.g. https://snake-menia.pages.dev) when running this workflow."
             exit 1
           fi
 
@@ -98,5 +98,5 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy dist --project-name=snakemenia
+          command: pages deploy dist --project-name=snake-menia
           # wrangler.toml pins the project name and output directory (dist/).
