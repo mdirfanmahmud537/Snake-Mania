@@ -94,9 +94,7 @@ here claims encryption the site does not have.
 
 ## The encyclopedia itself
 
-- 326 species, with photos (324 have a verified photo; Flowerpot Snake
-
-- 326 species, with photos (324 have a verified photo; Flowerpot Snake
+- 326 fully profiled species (324 have a verified photo; Flowerpot Snake
   and Silver Boa have none anywhere we could verify, and say so
   honestly), taxonomy, countries, habitats, diets, size, activity and
   venom information. Country lists are broad-range summaries, not

@@ -1,10 +1,10 @@
 # Snake Mania Premium — The Living Snake Encyclopedia
 
-**Developed by Md Irfan Mahmud · Version 8.0.18** (service-worker cache `v8.0.18`)
+**Developed by Md Irfan Mahmud · Version 8.0.19** (service-worker cache `v8.0.19`)
 
 ![Snake Mania](og-image.png)
 
-A responsive, animated snake encyclopedia: **4,252 recognised living snake species — 326 fully profiled** with photos, venom guide, compare, quiz, world atlas, taxonomy explorer and collections — plus a live Supabase backend (auth, dashboard, community, messaging, admin) and an installable offline PWA. Built with HTML, CSS and vanilla JavaScript; runs with no build step, no paid service to deploy it. Production publishing uses `npm run build` (public files only, verified — see [Deploy free](#deploy-free)).
+A responsive, animated snake encyclopedia: **4,252 recognised living snake species — 326 fully profiled (324 with verified photos)**, venom guide, compare, quiz, world atlas, taxonomy explorer and collections — plus a live Supabase backend (auth, dashboard, community, messaging, admin) and an installable offline PWA. Built with HTML, CSS and vanilla JavaScript; runs with no build step, no paid service to deploy it. Production publishing uses `npm run build` (public files only, verified — see [Deploy free](#deploy-free)).
 
 **Live site:** https://mdirfanmahmud537.github.io/Snake-Mania/ — deployed on GitHub Pages from this repository, with the Supabase backend connected (project `snake-menia`, 4,252 species synced — 326 fully profiled). See [Honest status](#honest-status-of-live-features) for what is live, what is still being fixed, and what is not done yet.
 
@@ -64,7 +64,7 @@ To deploy with a different base URL, pass it as the workflow's `site_base_url` i
 
 ## Release checklist
 
-Every release that changes a file the service worker precaches **MUST** bump `CACHE_VERSION` in `sw.js` (currently `v8.0.18`) — and bump the `?v=` query strings in the HTML pages to match. This rule exists because the v8.0.0 → v8.0.1 incident (2026-12-03) proved the failure mode: a fix that changed precached files (`script.js`, `auth.html`, `index.html`) shipped without a version bump, so browsers kept the old service worker and its old cache and kept serving the pre-fix pages (including a stale "Continue with Google" button) long after the fix was pushed. The worker only updates when `sw.js` itself changes, so no release that touches a precached asset may ship without a bump — no exceptions. (There is no automated test for this: a test that fails when `CACHE_VERSION` is unchanged while precached files changed cannot be written soundly — the check is a human step in this list.)
+Every release that changes a file the service worker precaches **MUST** bump `CACHE_VERSION` in `sw.js` (currently `v8.0.19`) — and bump the `?v=` query strings in the HTML pages to match. This rule exists because the v8.0.0 → v8.0.1 incident (2026-12-03) proved the failure mode: a fix that changed precached files (`script.js`, `auth.html`, `index.html`) shipped without a version bump, so browsers kept the old service worker and its old cache and kept serving the pre-fix pages (including a stale "Continue with Google" button) long after the fix was pushed. The worker only updates when `sw.js` itself changes, so no release that touches a precached asset may ship without a bump — no exceptions. (There is no automated test for this: a test that fails when `CACHE_VERSION` is unchanged while precached files changed cannot be written soundly — the check is a human step in this list.)
 
 Release steps:
 
@@ -105,12 +105,12 @@ Every one of the 324 in-site images carries a licence field (324/324): **322 are
   - **Android APK (TWA) in progress, not built yet:** the wrapper project, signing keystore and `assetlinks.json` are ready, but the Gradle build is blocked on a Muse sandbox network permission (`other_tcp` must be set to Ask). Do not claim an APK exists until the build succeeds.
   - **Realtime messaging is untested live:** it needs a second account, which has not been created yet.
   - **Home page performance is below the ≥95 target** and is being worked on (see `PERFORMANCE_REPORT.md` for the latest numbers).
-- **Known data limits:** country lists are broad-range summaries derived from each species' region, **not verified per-country occurrence records**; the 0–5 venom rating is an editorial educational guide, not an official ranking; the October 2026 Reptile Database checklist recognises 4,252 living snake species — this collection now covers all of them. 326 are fully profiled with photos and ecology notes; the rest are verified scientific records (distribution, venom and conservation not yet verified for most).
+- **Known data limits:** country lists are broad-range summaries derived from each species' region, **not verified per-country occurrence records**; the 0–5 venom rating is an editorial educational guide, not an official ranking; the October 2026 Reptile Database checklist recognises 4,252 living snake species — this collection now covers all of them. 326 are fully profiled with ecology notes (324 with verified photos); the rest are verified scientific records (distribution, venom and conservation not yet verified for most).
 
 ## Files
 
 - `index.html`, `style.css`, `script.js` — the encyclopedia (Desert Sand theme)
-- `data.js` — 326 fully profiled species (photos, references, verification status)
+- `data.js` — 326 fully profiled species (324 with verified photos, references, verification status)
 - `data/verification.json` — claim-level verification evidence (326 entries)
 - `species/` — 326 generated static pages (`scripts/generate_species_pages.js`)
 - `dashboard.html` / `community.html` / `admin.html` / `auth.html` / `messages.html` — backend pages
@@ -122,7 +122,7 @@ Every one of the 324 in-site images carries a licence field (324/324): **322 are
 
 ## Accuracy note
 
-This collection covers all 4,252 recognised living snake species (October 2026 Reptile Database checklist). 326 are fully profiled with photos and ecology notes; the rest are verified scientific records. Native ranges and ecology are broad summaries. The 0–5 star value is an editorial educational guide to potential human medical severity, not an official scientific ranking, measured venom-potency ranking or prediction of an individual bite outcome. A zero-star snake can still bite and cause injury. Never handle an unknown snake.
+This collection covers all 4,252 recognised living snake species (October 2026 Reptile Database checklist). 326 are fully profiled with ecology notes (324 with verified photos); the rest are verified scientific records. Native ranges and ecology are broad summaries. The 0–5 star value is an editorial educational guide to potential human medical severity, not an official scientific ranking, measured venom-potency ranking or prediction of an individual bite outcome. A zero-star snake can still bite and cause injury. Never handle an unknown snake.
 
 ## References
 
