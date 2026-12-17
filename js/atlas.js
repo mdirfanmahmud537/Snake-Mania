@@ -21,9 +21,9 @@
 // COUNTRY_GEO) — the documented fallback for small countries/islands.
 'use strict';
 
-const GEOJSON_URL = new URL('../data/countries-110m.geojson?v=23', import.meta.url).href;
-const LEAFLET_JS = new URL('../assets/leaflet/leaflet.js?v=23', import.meta.url).href;
-const LEAFLET_CSS = new URL('../assets/leaflet/leaflet.css?v=23', import.meta.url).href;
+const GEOJSON_URL = new URL('../data/countries-110m.geojson?v=24', import.meta.url).href;
+const LEAFLET_JS = new URL('../assets/leaflet/leaflet.js?v=24', import.meta.url).href;
+const LEAFLET_CSS = new URL('../assets/leaflet/leaflet.css?v=24', import.meta.url).href;
 
 const MODES = {
   total: { label: 'Total snake species', value: (st) => st.total },
