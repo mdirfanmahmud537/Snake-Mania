@@ -11,7 +11,7 @@
 // result. No live animal is involved; the page says so in plain text.
 //
 // Scoring model (shown in full on battle.html):
-//   Venom potency  = rating (0-5) x 8            -> 0..40 points
+//   Venom-severity rating component  = rating (0-5) x 8            -> 0..40 points
 //   Size           = length midpoint / 4.5 m x 35 -> 0..35 points
 //   Arena fit      = 25 / 15 / 5 by habitat keyword matches (2+ / 1 / 0)
 //   Neutral ground = 0 arena points each (max total 75 instead of 100)
@@ -52,7 +52,7 @@ const HISTORY_LIMIT = 10;
 const ACHIEVEMENTS = [
   { id: 'first-battle', name: 'First Bout', desc: 'Run your first battle.' },
   { id: 'battle-fan-5', name: 'Battle Fan', desc: 'Run 5 battles.' },
-  { id: 'tournament-champ', name: 'Tournament Champion', desc: 'Crown a tournament champion.' },
+  { id: 'tournament-champ', name: 'Tournament Champion', desc: 'Crown a tournament simulation champion.' },
   { id: 'daily-duelist', name: 'Daily Duelist', desc: 'Play the Daily Battle.' },
 ];
 
@@ -125,11 +125,11 @@ function runBattle(snakeA, snakeB, arenaId) {
   const maxTotal = arenaId === 'neutral' ? WEIGHTS.venom + WEIGHTS.size : WEIGHTS.venom + WEIGHTS.size + WEIGHTS.arena;
   const rounds = [
     {
-      name: 'Venom potency',
+      name: 'Venom-severity rating component',
       detail: a.name + ' is rated ' + a.venom.rating + '/5 (' + (a.venom.label || 'see encyclopedia entry') + '); ' +
         b.name + ' is rated ' + b.venom.rating + '/5 (' + (b.venom.label || 'see encyclopedia entry') + ').',
       aPoints: a.venom.points, bPoints: b.venom.points,
-      text: roundNarrative('Venom potency', a, b, a.venom.points, b.venom.points),
+      text: roundNarrative('Venom-severity rating component', a, b, a.venom.points, b.venom.points),
     },
     {
       name: 'Size',
@@ -308,7 +308,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
 
     const table = $('scoreTable');
     table.textContent = '';
-    table.appendChild(scoreBarRow('Venom potency (max ' + WEIGHTS.venom + ')', result.a.venom.points, result.b.venom.points, WEIGHTS.venom));
+    table.appendChild(scoreBarRow('Venom-severity rating component (max ' + WEIGHTS.venom + ')', result.a.venom.points, result.b.venom.points, WEIGHTS.venom));
     table.appendChild(scoreBarRow('Size (max ' + WEIGHTS.size + ')', result.a.size.points, result.b.size.points, WEIGHTS.size));
     table.appendChild(scoreBarRow('Arena fit — ' + result.a.arena.name + ' (max ' + WEIGHTS.arena + ')', result.a.arena.points, result.b.arena.points, WEIGHTS.arena));
     table.appendChild(scoreBarRow('Total (max ' + result.maxTotal + ')', result.a.total, result.b.total, result.maxTotal));
@@ -360,7 +360,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
     }
     history.forEach((h) => {
       const li = el('li');
-      li.appendChild(el('span', null, h.a + ' vs ' + h.b + ' — ' + h.winner + ' (' + h.score + ') · ' + h.arena));
+      li.appendChild(el('span', null, h.a + ' vs ' + h.b + ' — simulation: ' + h.winner + ' (' + h.score + ') · ' + h.arena));
       const btn = el('button', 'btn btn-outline mini-btn', 'Replay');
       btn.type = 'button';
       btn.addEventListener('click', () => {
@@ -431,7 +431,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
     out.appendChild(line('Semi-final 1', t.semi1));
     out.appendChild(line('Semi-final 2', t.semi2));
     out.appendChild(line('Final', t.final));
-    const champ = el('p', 'bracket-champ', '🏆 Tournament champion: ' + t.champion.name + ' (' + t.champion.scientific + ')');
+    const champ = el('p', 'bracket-champ', '🏆 Tournament simulation champion: ' + t.champion.name + ' (' + t.champion.scientific + ')');
     out.appendChild(champ);
     out.appendChild(el('p', 'muted', SIM_LABEL));
     unlockAchievement('tournament-champ');

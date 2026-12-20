@@ -114,7 +114,7 @@
     // (see supabase/migrations/005_auth.sql).
     return sb.auth.signUp({
       email: email, password: password,
-      options: { data: { display_name: displayName || '' }, emailRedirectTo: authPageUrl() }
+      options: { data: { display_name: String(displayName || '').trim().slice(0, 60) }, emailRedirectTo: authPageUrl() }
     });
   }
 
@@ -165,7 +165,13 @@
   async function signOut() {
     if (!isConfigured()) return { configured: false };
     var sb = await loadClient();
-    return sb.auth.signOut();
+    return sb.auth.signOut({ scope: 'local' });
+  }
+
+  async function resendVerification(email) {
+    if (!isConfigured()) return { configured: false };
+    var sb = await loadClient();
+    return sb.auth.resend({ type: 'signup', email: email, options: { emailRedirectTo: authPageUrl() } });
   }
 
   async function resetPassword(email) {
@@ -312,7 +318,7 @@
 
   window.SnakeMeniaAuth = {
     isConfigured, loadClient, getInitError, redirectBase, authPageUrl,
-    signUp, signIn, signInWithGoogle, signOut, resetPassword, updatePassword,
+    signUp, signIn, signInWithGoogle, signOut, resendVerification, resetPassword, updatePassword,
     getSession, restoreSession, onAuthChange, getUserRole,
     migrateGuestFavourites, migrateGuestCollections, requestAccountDeletion,
     isGoogleSignInEnabled, applyGoogleSignInVisibility

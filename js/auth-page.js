@@ -151,14 +151,14 @@
       e.preventDefault();
       var email = $('authSigninEmail').value.trim();
       var pw = $('authSigninPassword').value;
-      if (!email || pw.length < 8) { err('authSigninError', 'Enter your email and a password of at least 8 characters.'); return; }
+      if (!email || !pw) { err('authSigninError', 'Enter your email and password.'); return; }
       err('authSigninError', '');
       try {
         var res = await Auth.signIn(email, pw);
-        if (res.error) { err('authSigninError', res.error.message || 'Sign-in failed.'); return; }
+        if (res.error) { err('authSigninError', 'Sign-in failed. Check your email and password, or use Google sign-in.'); return; }
         toast('Signed in — welcome back!');
         setTimeout(function () { location.href = 'index.html'; }, 600);
-      } catch (ex) { err('authSigninError', (ex && ex.message) || 'Sign-in failed.'); }
+      } catch (ex) { err('authSigninError', 'Sign-in failed. Please try again.'); }
     });
     $('authSignupForm').addEventListener('submit', async function (e) {
       e.preventDefault();
@@ -174,7 +174,9 @@
       if (btn) btn.disabled = true;
       try {
         var res = await Auth.signUp(email, pw, name);
-        if (res.error) { err('authSignupError', res.error.message || 'Could not create the account.'); if (btn) btn.disabled = false; return; }
+        if (res.error) { err('authSignupError', 'Could not create the account. Check the details and try again.'); if (btn) btn.disabled = false; return; }
+        if (res.data && res.data.session) { toast('Account created — welcome!'); setTimeout(function () { location.href = 'index.html'; }, 600); return; }
+        window.__smPendingVerifyEmail = email;
         show($('authSignupForm'), false);
         show($('authCheckEmail'), true);
         $('authCheckEmailText').textContent = 'Check your email — we sent a verification link to ' + email + '. Open it to finish creating your account.';
@@ -192,6 +194,15 @@
         show($('authCheckEmail'), true);
         $('authCheckEmailText').textContent = 'If an account exists for ' + email + ', a password-reset link is on its way.';
       } catch (ex) { err('authForgotError', (ex && ex.message) || 'Could not send the reset link.'); }
+    });
+    var _resend = $('authResendBtn');
+    if (_resend) _resend.addEventListener('click', async function () {
+      var email = window.__smPendingVerifyEmail || ($('authSignupEmail') && $('authSignupEmail').value.trim());
+      if (!email || !Auth.resendVerification) return;
+      _resend.disabled = true;
+      try { var r = await Auth.resendVerification(email); err('authResendError', r.error ? 'Could not resend yet. Wait a minute and try again.' : 'Verification email resent to ' + email + '.'); }
+      catch (e) { err('authResendError', 'Could not resend yet. Wait a minute and try again.'); }
+      setTimeout(function () { _resend.disabled = false; }, 60000);
     });
     $('authGoogleBtn').addEventListener('click', async function () {
       err('authGoogleError', '');

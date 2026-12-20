@@ -54,42 +54,34 @@
   // suffix when present, otherwise the plain guest keys. Never merges two
   // different users' data.
   function readLocalStore(storage) {
-    var histVars = collectVariants(storage, HIST_KEY);
-    var bestHist = null, bestCount = -1;
-    histVars.forEach(function (v) {
-      var arr = safeParse(v.raw, []);
-      if (Array.isArray(arr) && arr.length > bestCount) { bestCount = arr.length; bestHist = v; }
-    });
-    var suffix = bestHist ? bestHist.suffix : '';
-    function sameSuffix(base) {
-      var vars = collectVariants(storage, base);
-      for (var i = 0; i < vars.length; i++) if (vars[i].suffix === suffix) return vars[i];
-      for (var j = 0; j < vars.length; j++) if (vars[j].suffix === '') return vars[j];
-      return null;
-    }
-    var statsVar = sameSuffix(STATS_KEY);
-    var history = bestHist ? safeParse(bestHist.raw, []) : [];
+    // Privacy: only the guest namespace is read here. Per-user namespaced
+    // variants belong to signed-in accounts and must never be scanned or
+    // shown to whoever opens this page on a shared browser.
+    function get(base) { try { return storage ? storage.getItem(base) : null; } catch (e) { return null; } }
+    var history = safeParse(get(HIST_KEY), []);
     if (!Array.isArray(history)) history = [];
-    var stats = statsVar ? safeParse(statsVar.raw, {}) : {};
-    if (!stats || typeof stats !== 'object') stats = {};
+    history = history.filter(function (h) { return h && typeof h === 'object'; }).slice(0, 100).map(function (h) {
+      var total = Math.max(0, Math.min(100, Number(h.total) || 0));
+      var score = Math.max(0, Math.min(total, Number(h.score) || 0));
+      return Object.assign({}, h, { total: total, score: score });
+    });
+    var stats = safeParse(get(STATS_KEY), {});
+    if (!stats || typeof stats !== 'object' || Array.isArray(stats)) stats = {};
     var best = {};
     DIFFS.forEach(function (d) {
-      var v = sameSuffix(BEST_KEY + '-' + d);
-      var n = v ? parseInt(v.raw, 10) : 0;
-      best[d] = isNaN(n) ? 0 : n;
+      var n = parseInt(get(BEST_KEY + '-' + d), 10);
+      best[d] = isNaN(n) ? 0 : Math.max(0, Math.min(100, n));
     });
-    var overallVar = sameSuffix(BEST_KEY);
-    var overall = overallVar ? parseInt(overallVar.raw, 10) : 0;
+    var overall = parseInt(get(BEST_KEY), 10);
     return {
       history: history,
       stats: stats,
       best: best,
-      bestOverall: isNaN(overall) ? 0 : overall,
-      sourceKey: bestHist ? bestHist.key : HIST_KEY,
+      bestOverall: isNaN(overall) ? 0 : Math.max(0, Math.min(100, overall)),
+      sourceKey: HIST_KEY,
       hasData: history.length > 0 || (stats.totalQ || 0) > 0
     };
   }
-
   function computeStreak(days, today) {
     if (!Array.isArray(days) || !days.length) return 0;
     var set = {};
@@ -110,8 +102,8 @@
   function computeLocalSummary(local) {
     var history = local.history || [];
     var stats = local.stats || {};
-    var totalQ = stats.totalQ || 0;
-    var correctQ = stats.correctQ || 0;
+    var totalQ = Math.max(0, Math.min(100000, Number(stats.totalQ) || 0));
+    var correctQ = Math.max(0, Math.min(totalQ, Number(stats.correctQ) || 0));
     var verified = 0;
     history.forEach(function (h) { if (h && h.verified) verified++; });
     return {
@@ -120,7 +112,7 @@
       questions: totalQ,
       correct: correctQ,
       accuracy: totalQ > 0 ? Math.round((correctQ / totalQ) * 100) : null,
-      badges: Array.isArray(stats.badges) ? stats.badges.length : 0,
+      badges: Array.isArray(stats.badges) ? Math.min(7, new Set(stats.badges).size) : 0,
       streak: computeStreak(stats.days || []),
       best: local.best || {},
       bestOverall: local.bestOverall || 0
@@ -156,7 +148,7 @@
   // Fetch the shared verified leaderboard from PostgREST. `fetchFn` is
   // injectable for tests. Returns a promise of
   // {status:'ok'|'empty'|'unavailable', rows, reason}.
-  function fetchShared(config, fetchFn) {
+  function fetchShared(config, fetchFn, difficulty) {
     var fetchImpl = fetchFn || (typeof fetch !== 'undefined' ? fetch : null);
     if (!config || !config.supabaseUrl || !config.supabaseAnonKey || !fetchImpl) {
       return Promise.resolve({ status: 'unavailable', rows: [], reason: 'not-configured' });
@@ -168,7 +160,7 @@
       Accept: 'application/json'
     };
     var url = base + '/rest/v1/leaderboard?select=user_id,difficulty,score,total,duration_seconds,created_at' +
-      '&order=score.desc,total.desc,created_at.asc&limit=100';
+      (difficulty && difficulty !== 'all' ? '&difficulty=eq.' + encodeURIComponent(difficulty) : '') + '&order=score.desc,total.desc,created_at.asc&limit=100';
     return fetchImpl(url, { headers: headers }).then(function (res) {
       if (!res || !res.ok) return { status: 'unavailable', rows: [], reason: 'request-failed' };
       return res.json();
@@ -232,7 +224,7 @@
     var src = document.createElement('p');
     src.className = 'lb-source';
     src.textContent = 'Read from this browser\u2019s quiz store (' + local.sourceKey + '). ' +
-      'Practice scores are not verified results and never appear on the shared board.';
+      'Local scores from this browser only. Practice scores are not verified results and never appear on the shared board.';
     root.append(grid, bestLine, src);
   }
 
@@ -252,11 +244,11 @@
     var rows = data.rows || [];
     if (difficulty && difficulty !== 'all') { rows = rows.filter(function (r) { return r.difficulty === difficulty; }); rows.forEach(function (r, i) { r.rank = i + 1; }); }
     if (!rows.length) {
-      statusEl.textContent = 'No verified results for this difficulty in the top 100 overall yet.';
+      statusEl.textContent = 'No verified results for this difficulty yet.';
       return;
     }
     statusEl.textContent = rows.length + ' verified result' + (rows.length === 1 ? '' : 's') +
-      ' — server-scored only, from the top 100 verified results overall. Practice runs never appear here.';
+      ' — server-scored only. Practice runs never appear here. Verified means server-scored, not proctored or cheat-proof.';
     rows.forEach(function (r) {
       var li = document.createElement('li');
       li.className = 'lb-row';
@@ -266,9 +258,6 @@
       var name = document.createElement('span');
       name.className = 'lb-name';
       name.textContent = displayNameFor(r, data.profiles || {});
-      var idFrag = document.createElement('span');
-      idFrag.className = 'lb-id';
-      idFrag.textContent = shortId(r.user_id);
       var score = document.createElement('span');
       score.className = 'lb-score';
       score.textContent = r.score + '/' + r.total;
@@ -278,7 +267,7 @@
       if (r.duration_seconds != null) bits.push(r.duration_seconds + 's');
       if (r.created_at) bits.push(String(r.created_at).slice(0, 10));
       meta.textContent = bits.join(' · ');
-      li.append(rank, name, idFrag, score, meta);
+      li.append(rank, name, score, meta);
       listEl.append(li);
     });
   }
@@ -316,7 +305,8 @@
           b.classList.toggle('active', b === btn);
           b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
         });
-        if (sharedData) renderShared(listEl, statusEl, sharedData, currentDiff);
+        if (statusEl) statusEl.textContent = 'Loading the shared leaderboard…';
+        fetchShared(config, null, currentDiff).then(function (data) { sharedData = data; renderShared(listEl, statusEl, data, currentDiff); });
       });
     });
   }

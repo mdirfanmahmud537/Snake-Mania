@@ -68,8 +68,9 @@
   // (see the avatar upload in init) — never a signed or public URL baked
   // in; the display URL is resolved at render time by applyAvatar().
   function getProfile() { return storeParse(keyFor(KEYS.profile), { displayName: '', bio: '', isPublic: true, showOnLeaderboard: false, avatarRef: '' }); }
-  function getFavs() { const v = storeParse(keyFor(KEYS.favs), []); return (Array.isArray(v) ? v : []).filter(function (id) { return byId[id]; }); }
-  function getRecent() { const v = storeParse(keyFor(KEYS.recent), []); return (Array.isArray(v) ? v : []).filter(function (id) { return byId[id]; }); }
+  function validSpeciesId(id) { return typeof id === 'string' && /^[a-z0-9][a-z0-9-]*$/.test(id); }
+  function getFavs() { const v = storeParse(keyFor(KEYS.favs), []); return uniq((Array.isArray(v) ? v : []).filter(validSpeciesId)); }
+  function getRecent() { const v = storeParse(keyFor(KEYS.recent), []); return uniq((Array.isArray(v) ? v : []).filter(validSpeciesId)).slice(0, 50); }
   function getQuizHistory() { const v = storeParse(keyFor(KEYS.quizHistory), []); return Array.isArray(v) ? v : []; }
   function getQuizStats() { return storeParse(keyFor(KEYS.quizStats), { totalQ: 0, correctQ: 0, cobraCorrect: 0, days: [], badges: [] }); }
   function getCollections() { const v = storeParse(keyFor(KEYS.collections), []); return Array.isArray(v) ? v : []; }
@@ -165,14 +166,14 @@
     const grid = $('savedGrid'); grid.replaceChildren();
     const favs = getFavs();
     $('savedEmpty').hidden = favs.length > 0;
-    favs.forEach(function (id) { grid.append(speciesCard(byId[id])); });
+    favs.forEach(function (id) { if (byId[id]) grid.append(speciesCard(byId[id])); else { const c = el('div', 'mini-card'); c.append(el('span', null, id), el('small', null, 'Checklist species')); grid.append(c); } });
   }
 
   function renderRecent() {
     const grid = $('recentGrid'); grid.replaceChildren();
     const recent = getRecent();
     $('recentEmpty').hidden = recent.length > 0;
-    recent.forEach(function (id) { grid.append(speciesCard(byId[id])); });
+    recent.forEach(function (id) { if (byId[id]) grid.append(speciesCard(byId[id])); else { const c = el('div', 'mini-card'); c.append(el('span', null, id), el('small', null, 'Checklist species')); grid.append(c); } });
   }
 
   function renderCollections() {
@@ -851,9 +852,70 @@
     exportDataBtn.type = 'button';
     exportDataBtn.id = 'exportDataBtn';
     $('clearLocalBtn').parentNode.insertBefore(exportDataBtn, $('clearLocalBtn'));
+    var importDataBtn = el('button', 'btn btn-outline btn-small', 'Import my data (JSON)');
+    importDataBtn.type = 'button'; importDataBtn.id = 'importDataBtn';
+    var importFile = document.createElement('input');
+    importFile.type = 'file'; importFile.accept = 'application/json,.json'; importFile.hidden = true;
+    importFile.setAttribute('aria-label', 'Choose a Snake Mania data export JSON file');
+    var importStatus = el('p', 'sub'); importStatus.id = 'importStatus'; importStatus.setAttribute('role', 'status');
+    $('clearLocalBtn').parentNode.insertBefore(importDataBtn, $('clearLocalBtn'));
+    $('clearLocalBtn').parentNode.insertBefore(importFile, $('clearLocalBtn'));
+    $('clearLocalBtn').parentNode.insertBefore(importStatus, $('clearLocalBtn'));
+    importDataBtn.addEventListener('click', function () { importFile.click(); });
+    importFile.addEventListener('change', async function () {
+      var f = importFile.files && importFile.files[0]; importFile.value = '';
+      if (!f) return;
+      if (f.size > 5 * 1024 * 1024) { importStatus.textContent = 'Import failed: file is larger than 5 MB.'; return; }
+      var data;
+      try { data = JSON.parse(await f.text()); } catch (e) { importStatus.textContent = 'Import failed: that file is not valid JSON.'; return; }
+      if (!data || typeof data !== 'object' || Array.isArray(data)) { importStatus.textContent = 'Import failed: expected a Snake Mania export object.'; return; }
+      var favs = uniq([].concat(data.favourites || [], (data.cloud && data.cloud.favourites) || []).filter(validSpeciesId)).slice(0, 5000);
+      var recent = uniq([].concat(data.recentlyViewed || [], (data.cloud && data.cloud.recentlyViewed) || []).filter(validSpeciesId)).slice(0, 50);
+      var cols = Array.isArray(data.collections) ? data.collections.slice(0, 100) : [];
+      var journal = Array.isArray(data.journal) ? data.journal.slice(0, 1000) : (Array.isArray(data.entries) ? data.entries.slice(0, 1000) : []);
+      var history = Array.isArray(data.quizHistory) ? data.quizHistory.slice(0, 100) : [];
+      var summary = 'Merge import? Favourites: ' + favs.length + ', collections: ' + cols.length + ', journal: ' + journal.length + ', quiz runs: ' + history.length + '. Existing data is kept; imported quiz runs stay local/practice and never become verified.';
+      if (!window.confirm(summary)) { importStatus.textContent = 'Import cancelled.'; return; }
+      storeSet(keyFor(KEYS.favs), JSON.stringify(uniq(getFavs().concat(favs))));
+      storeSet(keyFor(KEYS.recent), JSON.stringify(uniq(recent.concat(getRecent())).slice(0, 50)));
+      var existingCols = getCollections(); var colIds = new Set(existingCols.map(function (c) { return c.id; }));
+      cols.forEach(function (c) {
+        if (!c || typeof c.name !== 'string') return;
+        var id = typeof c.id === 'string' && c.id ? c.id : 'c' + Math.random().toString(36).slice(2, 9);
+        if (colIds.has(id)) id = id + '-import-' + Math.random().toString(36).slice(2, 6);
+        existingCols.push({ id: id, name: c.name.slice(0, 80), speciesIds: uniq((c.speciesIds || []).filter(validSpeciesId)).slice(0, 1000) });
+      });
+      storeSet(keyFor(KEYS.collections), JSON.stringify(existingCols.slice(0, 200)));
+      var existingJournal = getJournal(); var jIds = new Set(existingJournal.map(function (j) { return j.id; }));
+      journal.forEach(function (j) {
+        if (!j || typeof j !== 'object') return;
+        var id = typeof j.id === 'string' && j.id && !jIds.has(j.id) ? j.id : 'j' + Math.random().toString(36).slice(2, 10);
+        existingJournal.push({ id: id, date: String(j.date || '').slice(0, 10), speciesId: validSpeciesId(j.speciesId) ? j.speciesId : '', country: String(j.country || '').slice(0, 80), notes: String(j.notes || '').slice(0, 1000), updatedAt: j.updatedAt || new Date().toISOString() });
+      });
+      storeSet(keyFor(KEYS.journal), JSON.stringify(existingJournal.slice(-2000)));
+      var existingHist = getQuizHistory();
+      history.forEach(function (h) {
+        if (!h || typeof h !== 'object') return;
+        var total = Math.max(0, Math.min(100, Number(h.total) || 0));
+        existingHist.push({ date: String(h.date || '').slice(0, 10), diff: ['beginner','intermediate','expert','mixed'].includes(h.diff) ? h.diff : 'mixed', score: Math.max(0, Math.min(total, Number(h.score) || 0)), total: total, daily: !!h.daily, verified: false, imported: true });
+      });
+      storeSet(keyFor(KEYS.quizHistory), JSON.stringify(existingHist.slice(-100)));
+      if (data.quizStats && typeof data.quizStats === 'object') {
+        var cur = getQuizStats(); var inc = data.quizStats;
+        var badgeIds = new Set(QUIZ_BADGES.map(function (b) { return b.id; }));
+        cur.badges = uniq([].concat(cur.badges || [], (inc.badges || []).filter(function (b) { return badgeIds.has(b); })));
+        cur.days = uniq([].concat(cur.days || [], (inc.days || []).map(function (d) { return String(d).slice(0, 10); }))).slice(-366);
+        storeSet(keyFor(KEYS.quizStats), JSON.stringify(cur));
+      }
+      importStatus.textContent = 'Import merged. Favourites, collections, journal and local quiz history were restored; verified status was not imported.';
+      renderAll(getProfile(), currentAccount);
+      toast('Data import merged');
+    });
     exportDataBtn.addEventListener('click', async function () {
       var data = {
+        schemaVersion: 2,
         exportedAt: new Date().toISOString(),
+        accountId: currentAccount ? currentAccount.id : null,
         app: 'Snake Mania Premium',
         owner: getProfile().displayName || (currentAccount && currentAccount.email) || 'Guest explorer',
         source: 'local',
@@ -863,7 +925,15 @@
         journal: getJournal(),
         quizHistory: getQuizHistory(),
         quizStats: getQuizStats(),
-        recentlyViewed: getRecent()
+        recentlyViewed: getRecent(),
+        bestScores: {
+          overall: storeGet(keyFor('snake-menia-quiz-best')),
+          beginner: storeGet(keyFor('snake-menia-quiz-best-beginner')),
+          intermediate: storeGet(keyFor('snake-menia-quiz-best-intermediate')),
+          expert: storeGet(keyFor('snake-menia-quiz-best-expert')),
+          mixed: storeGet(keyFor('snake-menia-quiz-best-mixed'))
+        },
+        errors: []
       };
       if (Sync && currentAccount) {
         var cloud = {};
@@ -883,6 +953,17 @@
             else cloud[cname + 'Error'] = (r && (r.error || r.reason)) || 'unknown error';
           } catch (e) { cloud[cname + 'Error'] = (e && e.message) || String(e); }
         }
+        try {
+          var sb = await window.SnakeMeniaAuth.loadClient();
+          var ach = await sb.from('user_achievements').select('*').eq('user_id', currentAccount.id);
+          if (!ach.error) cloud.serverAchievements = ach.data || []; else data.errors.push('serverAchievements: ' + ach.error.message);
+          var qr = await sb.from('quiz_results').select('difficulty,score,total,duration_seconds,verified,created_at').eq('user_id', currentAccount.id).order('created_at', { ascending: false }).limit(200);
+          if (!qr.error) cloud.verifiedQuizResults = qr.data || []; else data.errors.push('verifiedQuizResults: ' + qr.error.message);
+        } catch (e) { data.errors.push('cloudAchievements: ' + ((e && e.message) || String(e))); }
+        Object.keys(cloud).forEach(function (k) { if (/Error$/.test(k)) data.errors.push(k + ': ' + cloud[k]); });
+        // Merged, deduped top-level views (local + cloud).
+        if (Array.isArray(cloud.favourites)) data.favourites = uniq(data.favourites.concat(cloud.favourites.filter(validSpeciesId)));
+        if (Array.isArray(cloud.recentlyViewed)) data.recentlyViewed = uniq(data.recentlyViewed.concat(cloud.recentlyViewed.filter(validSpeciesId))).slice(0, 50);
         data.cloud = cloud;
         data.source = 'local+cloud';
       }

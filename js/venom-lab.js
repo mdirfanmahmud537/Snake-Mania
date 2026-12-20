@@ -223,7 +223,7 @@
         table.append(tr);
       });
       out.replaceChildren(table);
-      var note = el('p', 'small-note', 'Comparison is educational. A higher star rating means higher potential medical severity — not a "better" or "more powerful" snake, and never a prediction of what happens after a bite.');
+      var note = el('p', 'small-note', 'Editorial severity guide, not a venom-potency score. Comparison is educational. A higher star rating means higher potential medical severity — not a "better" or "more powerful" snake, and never a prediction of what happens after a bite.');
       out.append(note);
     }
 

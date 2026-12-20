@@ -5,19 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; img-src 'self' https: data: blob:; font-src https://fonts.gstatic.com; connect-src 'self' https://wmoublutvtsfwfudvejl.supabase.co wss://wmoublutvtsfwfudvejl.supabase.co https://api.inaturalist.org https://en.wikipedia.org https://*.wikimedia.org; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'">
   <meta name="theme-color" content="#171310">
-  <meta name="description" content="Venom Lab — explore the venom data behind Snake Mania's 326 fully profiled species: venom types, fang classifications, a venom comparison tool, learning cards and WHO snakebite first aid. Developed by Md Irfan Mahmud.">
-<link rel="canonical" href="https://mdirfanmahmud537.github.io/Snake-Mania/venom-lab.html">
+  <meta name="description" content="Venom Lab — explore the venom data behind Snake Mania's 326 fully profiled species: venom types, fang classifications, a venom comparison tool, learning cards and WHO snakebite first aid.">
+<link rel="canonical" href="https://snake-menia.pages.dev/venom-lab.html">
   <title>Venom Lab — Snake Mania Premium</title>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Noto+Nastaliq+Urdu:wght@400;600;700&family=Noto+Sans+Arabic:wght@400;600;700&family=Noto+Sans+Bengali:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap">
-  <link rel="stylesheet" href="style.css?v=28">
+  <link rel="stylesheet" href="style.css?v=29">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="manifest" href="manifest.webmanifest">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Venom Lab — Snake Mania Premium">
   <meta property="og:description" content="Explore venom types, fang classifications and a venom comparison tool built on 326 real species.">
-  <meta property="og:image" content="https://mdirfanmahmud537.github.io/Snake-Mania/og-image.png">
+  <meta property="og:image" content="https://snake-menia.pages.dev/og-image.png">
   <meta name="author" content="Md Irfan Mahmud">
-  <meta property="og:url" content="https://mdirfanmahmud537.github.io/Snake-Mania/venom-lab.html">
+  <meta property="og:url" content="https://snake-menia.pages.dev/venom-lab.html">
 </head>
 <body class="page-venom-lab">
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -27,8 +27,8 @@
         <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 52 52"><path d="M39 9C26 1 9 10 13 22c2 7 13 8 22 13 9 5 2 15-9 12-5-1-8-4-9-8"/><circle cx="39" cy="9" r="4"/><circle class="eye" cx="40" cy="8" r="1.2"/></svg></span>
         <span class="brand-text">SNAKE <b>MANIA</b><small>PREMIUM · THE LIVING SNAKE ENCYCLOPEDIA</small></span>
       </a>
-      <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open navigation" aria-expanded="false"><svg class="icon icon-burger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><svg class="icon icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-      <nav class="main-nav" id="mainNav"><a href="index.html">Home</a><a href="index.html#explore">Explore</a><a href="venom-lab.html" aria-current="page">Venom Lab</a><a href="evolution.html">Evolution Tree</a><a href="time-machine.html">Time Machine</a><a class="nav-cta" href="index.html#explore"><span>Discover species</span> <span>↗</span></a></nav><div data-lang-selector></div>
+      <button class="menu-toggle" id="menuToggle" type="button" aria-controls="mainNav" aria-label="Open navigation" aria-expanded="false"><svg class="icon icon-burger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><svg class="icon icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <nav class="main-nav" id="mainNav" aria-label="Main navigation"><a href="index.html">Home</a><a href="index.html#explore">Explore</a><a href="venom-lab.html" aria-current="page">Venom Lab</a><a href="evolution.html">Evolution Tree</a><a href="time-machine.html">Time Machine</a><a class="nav-cta" href="index.html#explore"><span>Discover species</span> <span>↗</span></a></nav><div data-lang-selector></div>
     </div>
   </header>
 
@@ -63,7 +63,7 @@
         <article data-venom-type="Anticoagulant"><span class="venom-symbol">⊖</span><h3>Anticoagulant</h3><p>Interferes with normal blood clot formation.</p><small>CLOTTING PATHWAYS</small><p><b class="venom-type-count" id="count-anticoagulant">— species</b></p><button class="btn btn-outline" type="button" data-examples="Anticoagulant">Show example species</button><div class="venom-examples" id="examples-anticoagulant" hidden></div></article>
       </div>
       <p class="small-note"><b id="count-other">—</b> venomous or mildly venomous species do not fit one of the six types above: their venom is described in the dataset as mild (for example "Mild venom (Duvernoy's gland)") or as "effects not well characterized in humans". They are counted here, not hidden — but no effect is claimed for them beyond what the data says.</p>
-      <div class="rating-explainer"><div><span class="section-kicker">HOW TO READ THE STARS</span><h3>Potential medical severity<br><em>not a venom power score.</em></h3><p>Stars are an educational editorial guide to potential severity in humans. They are not an official scientific scale, a measured venom-potency ranking or a prediction of what will happen after a bite.</p></div><div class="rating-scale"><div><span>★★★★★</span><b>5 · Very high potential severity</b></div><div><span>★★★★☆</span><b>4 · High potential severity</b></div><div><span>★★★☆☆</span><b>3 · Medically significant potential</b></div><div><span>★★☆☆☆</span><b>2 · Usually limited effects</b></div><div><span>★☆☆☆☆</span><b>1 · Low / poorly characterized effects</b></div><div><span>☆☆☆☆☆</span><b>0 · Non-venomous</b></div></div></div>
+      <div class="rating-explainer"><div><span class="section-kicker">HOW TO READ THE STARS</span><h3>Potential medical severity<br><em>not a venom power score.</em></h3><p><b>Editorial severity guide, not a venom-potency score.</b> Stars are an educational editorial guide to potential severity in humans. They are not an official scientific scale, a measured venom-potency ranking or a prediction of what will happen after a bite.</p></div><div class="rating-scale"><div><span>★★★★★</span><b>5 · Very high potential severity</b></div><div><span>★★★★☆</span><b>4 · High potential severity</b></div><div><span>★★★☆☆</span><b>3 · Medically significant potential</b></div><div><span>★★☆☆☆</span><b>2 · Usually limited effects</b></div><div><span>★☆☆☆☆</span><b>1 · Low / poorly characterized effects</b></div><div><span>☆☆☆☆☆</span><b>0 · Non-venomous (only where verified or clearly labelled inferred)</b></div></div></div>
     </section>
 
     <section class="intro-section container reveal" id="fangs">
@@ -102,8 +102,15 @@
     <section class="snakebite-section container reveal" id="snakebite">
       <div class="section-kicker">SNAKEBITE AWARENESS</div>
       <div class="intro-layout"><div><h2>Respect, don't fear.<br><em>Know what to do.</em></h2></div><div class="intro-text"><p>Most snakes avoid people. A bite is a medical emergency — but panic and wrong first aid make it worse. These steps follow World Health Organization guidance.</p></div></div>
-      <div class="snakebite-grid"><article><b>1 · Stay calm, move away</b><p>Move away from the snake. Keep the bitten limb still and below heart level. Do not try to catch or kill the snake — a photo from a safe distance is enough for identification.</p></article><article><b>2 · Call for help fast</b><p>Go to the nearest hospital immediately. Note the time of the bite and any symptoms. In Bangladesh call 999 for emergency help.</p></article><article><b>3 · Do NOT do this</b><p>No tourniquets, no cutting, no sucking the wound, no ice, no herbal remedies, no alcohol. These cause harm and delay real treatment.</p></article><article><b>4 · Antivenom works</b><p>Antivenom is the only proven treatment for serious envenoming and is given in hospitals. Never buy or inject antivenom yourself.</p></article></div>
-      <p class="snakebite-note">Sources: <a href="https://www.who.int/news-room/fact-sheets/detail/snakebite-envenoming" target="_blank" rel="noopener">WHO — Snakebite envenoming ↗</a> · <a href="https://www.who.int/publications/i/item/9789241514693" target="_blank" rel="noopener">WHO — Guidelines for the management of snakebites ↗</a>. Venom ratings on this site are an educational guide, never a guarantee of safety.</p>
+      <div class="snakebite-grid">
+      <article><b data-i18n="dynamic.firstAid.step1Title">1 · Move away, keep still</b><p data-i18n="dynamic.firstAid.step1">Move away from the snake. Reassure the person and keep them calm and completely still. Immobilise the whole person and the bitten limb with a splint or sling; carry them if possible and do not let them walk. Do not try to catch or kill the snake — a photo from a safe distance only if it is safe.</p></article>
+      <article><b data-i18n="dynamic.firstAid.step2Title">2 · Hospital immediately — call 999</b><p data-i18n="dynamic.firstAid.step2">Go immediately to the nearest hospital or health facility that can give antivenom. In Bangladesh call 999. Do not wait for symptoms and do not delay for traditional treatment. Remove rings, watches, bangles and tight clothing near the bite before swelling. Note the time of the bite and symptoms.</p></article>
+      <article><b data-i18n="dynamic.firstAid.step3Title">3 · Neurotoxic bites: pressure pad only if trained</b><p data-i18n="dynamic.firstAid.step3">For a possible cobra, krait or sea-snake bite, WHO South-East Asia guidance supports pressure-pad immobilisation by a trained person, and pressure-bandage immobilisation where equipment and skills exist. Never delay transport, never improvise a tight whole-limb bandage if untrained, and do not use pressure where major swelling or local tissue damage is present or a viper bite is likely. This is not a tourniquet.</p></article>
+      <article><b data-i18n="dynamic.firstAid.step4Title">4 · Do NOT do this</b><p data-i18n="dynamic.firstAid.step4">No tourniquets, no cutting, no sucking, no burning, no ice, no herbs, chemicals or traditional remedies, and no alcohol. If a tight band or tourniquet is already tied, leave it until hospital care, resuscitation and antivenom are ready; do not release it in the field.</p></article>
+      <article><b data-i18n="dynamic.firstAid.step5Title">5 · While travelling</b><p data-i18n="dynamic.firstAid.step5">Lay the person on their left side in the recovery position because vomiting may occur. Monitor airway and breathing and be ready to resuscitate. Paracetamol may be given for pain; avoid aspirin, NSAIDs and alcohol.</p></article>
+      <article><b data-i18n="dynamic.firstAid.step6Title">6 · Antivenom is hospital treatment</b><p data-i18n="dynamic.firstAid.step6">Antivenom is the only specific treatment that can prevent or reverse most serious envenoming effects; some patients also need breathing support. It is given in hospital — never buy or inject antivenom yourself.</p></article>
+      </div>
+      <p class="snakebite-note"><span data-i18n="dynamic.firstAid.sources">Sources</span>: <a href="https://www.who.int/health-topics/snakebite" target="_blank" rel="noopener">WHO — Snakebite first aid ↗</a> · <a href="https://www.who.int/publications/i/item/9789290225300" target="_blank" rel="noopener">WHO South-East Asia — Guidelines for the management of snakebites, 2nd edition ↗</a> · <a href="https://www.who.int/news-room/fact-sheets/detail/snakebite-envenoming" target="_blank" rel="noopener">WHO — Snakebite envenoming fact sheet ↗</a>. <span data-i18n="dynamic.firstAid.reviewed">Last reviewed 20 December 2026. Snake Mania and Md Irfan Mahmud are not a medical authority; this is educational information, not medical advice. Bangla wording is agent-authored and needs human medical review.</span></p>
     </section>
 
     <section class="intro-section container reveal" id="not-included">
@@ -124,16 +131,16 @@
         <div class="section-kicker">REFERENCES</div>
         <h2>Where the venom<br><em>information comes from.</em></h2>
         <p>Venom types and severity ratings are the encyclopedia's own curated summaries for each of the 326 species; every species profile links its own scientific references. First aid follows WHO guidance.</p>
-        <div class="source-list"><a href="https://www.who.int/news-room/fact-sheets/detail/snakebite-envenoming" target="_blank" rel="noopener">World Health Organization — Snakebite envenoming ↗</a><a href="https://www.who.int/publications/i/item/9789241514693" target="_blank" rel="noopener">WHO — Guidelines for the management of snakebites ↗</a><a href="https://reptile-database.reptarium.cz/" target="_blank" rel="noopener">The Reptile Database ↗</a><a href="index.html#venom-guide">Venom guide on the home page ↗</a></div>
+        <div class="source-list"><a href="https://www.who.int/news-room/fact-sheets/detail/snakebite-envenoming" target="_blank" rel="noopener">World Health Organization — Snakebite envenoming ↗</a><a href="https://www.who.int/publications/i/item/9789290225300" target="_blank" rel="noopener">WHO — Guidelines for the management of snakebites ↗</a><a href="https://reptile-database.reptarium.cz/" target="_blank" rel="noopener">The Reptile Database ↗</a><a href="index.html#venom-guide">Venom guide on the home page ↗</a></div>
       </div>
     </section>
   </main>
 
-  <footer class="site-footer"><div class="container footer-inner"><a class="brand footer-brand" href="index.html"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 52 52"><path d="M39 9C26 1 9 10 13 22c2 7 13 8 22 13 9 5 2 15-9 12-5-1-8-4-9-8"/><circle cx="39" cy="9" r="4"/></svg></span><span class="brand-text">SNAKE <b>MANIA</b><small>THE LIVING SNAKE ENCYCLOPEDIA</small></span></a><p>Made for curious minds. Built with respect for wildlife.<br><small>Developed by <b>Md Irfan Mahmud</b> · 4,252 checklist species · 326 fully profiled · 33 families · Photos via iNaturalist &amp; Wikimedia</small><br><span class="sync-badge" role="status">○ Static encyclopedia data (326 fully profiled species)</span></p><a href="#top"><span>Back to top</span> ↑</a></div></footer>
+  <footer class="site-footer"><div class="container footer-inner"><a class="brand footer-brand" href="index.html"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 52 52"><path d="M39 9C26 1 9 10 13 22c2 7 13 8 22 13 9 5 2 15-9 12-5-1-8-4-9-8"/><circle cx="39" cy="9" r="4"/></svg></span><span class="brand-text">SNAKE <b>MANIA</b><small>THE LIVING SNAKE ENCYCLOPEDIA</small></span></a><p>Made for curious minds. Built with respect for wildlife.<br><small>Developed by <b>Md Irfan Mahmud</b> · 4,252 checklist species · 326 fully profiled · 33 families · Photos via iNaturalist &amp; Wikimedia</small><br><span class="sync-badge" role="status">○ Static encyclopedia data (326 fully profiled species)</span></p><a href="#top"><span>Back to top</span> ↑</a></div><nav class="footer-links" aria-label="Footer"><a href="privacy.html">Privacy</a> <a href="guidelines.html">Community guidelines</a> <a href="index.html">Encyclopedia</a></nav></footer>
 
-  <script defer src="data.js?v=28"></script>
-  <script defer src="js/venom-lab.js?v=1"></script>
-<script defer src="js/i18n.js?v=28"></script>
-<script defer src="js/language-selector.js?v=28"></script>
+  <script defer src="data.js?v=29"></script>
+  <script defer src="js/venom-lab.js?v=29"></script>
+<script defer src="js/i18n.js?v=29"></script>
+<script defer src="js/language-selector.js?v=29"></script>
 </body>
 </html>
