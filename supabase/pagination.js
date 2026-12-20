@@ -174,6 +174,8 @@
       verification: row.verification || 'editorial',
       genus: row.genus || row.scientific_name.split(' ')[0],
       checklistVersion: row.checklist_version || null,
+      isLegacy: !row.checklist_version,
+      isProfiled: !!(row.note && row.habitat),
       rdSpId: row.rd_sp_id || null
     };
   }
@@ -270,6 +272,7 @@
       rating: String(opts.rating || ''),
       country: String(opts.country || ''),
       venomType: String(opts.venomType || ''),
+      photo: (opts.photo === 'has' || opts.photo === 'none') ? opts.photo : '',
       sort: String(opts.sort || 'az')
     };
   }
@@ -426,6 +429,8 @@
   async function buildPageQuery(sb, o) {
     var cols = SPECIES_COLUMNS;
     if (o.country) cols += ',species_countries!inner(country_code)';
+    if (o.photo === 'has') cols += ',species_images!inner(species_id)';
+    else if (o.photo === 'none') cols += ',species_images!left(species_id)';
     var q = sb.from('species').select(cols, { count: 'exact' }).eq('archived', false).not('checklist_version', 'is', null); // checklist taxa only — the 7 legacy rows under old names are not separate taxa (see getTotalCount)
     if (o.search) q = q.ilike(SEARCH_TEXT_COL, '%' + escapeLike(o.search) + '%');
     if (o.family) {
@@ -444,6 +449,7 @@
     if (o.venomType === '__none__') q = q.eq('venom', '{}');
     else if (o.venomType) q = q.contains('venom', [o.venomType]);
     if (o.country) q = q.eq('species_countries.country_code', o.country);
+    if (o.photo === 'none') q = q.is('species_images', null);
     if (o.sort === 'low') {
       q = q.order('rating', { ascending: true, nullsFirst: false }).order('common_name', { ascending: true, nullsFirst: false });
     } else if (o.sort === 'high') {
@@ -477,7 +483,7 @@
     var cached = getCachedPage(o);
     if (cached) return cached;
     // A downloaded offline pack serves a single-family browse without network.
-    if (o.family && !o.search && !o.country && !o.category && !o.rating && !o.venomType) {
+    if (o.family && !o.search && !o.country && !o.category && !o.rating && !o.venomType && !o.photo) {
       var slug = slugifyFamily(o.family);
       var packRows = getPackRows(slug);
       if (packRows) {
@@ -609,6 +615,88 @@
     } catch (e) { return err('fetch-failed: ' + failMsg(e)); }
   }
 
+
+  async function headCount(build) {
+    var sb = await client(); if (!sb) return null;
+    try { var res = await build(sb); if (res.error) return null; return typeof res.count === 'number' ? res.count : null; }
+    catch (e) { return null; }
+  }
+  function checklistHead(sb, cols) {
+    return sb.from('species').select(cols || 'id', { count: 'exact', head: true }).eq('archived', false).not('checklist_version', 'is', null);
+  }
+  async function fetchSiteStats() {
+    var sb = await client(); if (!sb) return err('not-configured');
+    var specs = {
+      checklistSpecies: function () { return checklistHead(sb); },
+      venomous: function () { return checklistHead(sb).gt('rating', 0); },
+      nonVenomous: function () { return checklistHead(sb).eq('rating', 0); },
+      venomUnknown: function () { return checklistHead(sb).is('rating', null); },
+      familyInferredVenom: function () { return checklistHead(sb).eq('venom_basis', 'family_inferred'); },
+      genusInferredVenom: function () { return checklistHead(sb).eq('venom_basis', 'genus_inferred'); },
+      checklistNamed: function () { return checklistHead(sb).not('common_name', 'is', null); },
+      checklistConservation: function () { return checklistHead(sb).not('conservation', 'is', null); },
+      profiledChecklistSpecies: function () { return checklistHead(sb).not('note', 'is', null).not('habitat', 'is', null); },
+      checklistWithPhoto: function () { return checklistHead(sb, 'id,species_images!inner(species_id)'); },
+      checklistWithoutPhoto: function () { return checklistHead(sb, 'id,species_images!left(species_id)').is('species_images', null); }
+    };
+    var out = { ok: true, source: 'live' };
+    var keys = Object.keys(specs);
+    for (var i = 0; i < keys.length; i++) {
+      var v = await headCount(specs[keys[i]]);
+      if (v === null) return err('fetch-failed: site stats');
+      out[keys[i]] = v;
+    }
+    out.inferredVenom = out.familyInferredVenom + out.genusInferredVenom;
+    out.checklistUnnamed = out.checklistSpecies - out.checklistNamed;
+    out.checklistNoConservation = out.checklistSpecies - out.checklistConservation;
+    return out;
+  }
+  async function fetchAtlasChecklist() {
+    var sb = await client(); if (!sb) return err('not-configured');
+    var countriesRes = await getCountries(); if (!countriesRes.ok) return err(countriesRes.reason || 'countries-unavailable');
+    var byCode = {};
+    countriesRes.list.forEach(function (c) { byCode[c.code] = { code: c.code, name: c.name, continent: c.continent || '', total: 0, venomous: 0, mild: 0, non: 0, unknown: 0, inferred: 0, atRisk: 0, hasPhoto: 0, noPhoto: 0 }; });
+    var speciesCountries = {}; var seenSpecies = {};
+    try {
+      for (var from = 0; ; from += 1000) {
+        var res = await sb.from('species_countries')
+          .select('country_code,species!inner(id,rating,venom_basis,conservation,checklist_version,archived)')
+          .eq('species.archived', false).not('species.checklist_version', 'is', null)
+          .order('country_code').range(from, from + 999);
+        if (res.error) return err('fetch-failed: atlas links');
+        var rows = res.data || [];
+        rows.forEach(function (r) {
+          var sp = r.species || {}; var bucket = byCode[r.country_code];
+          if (!bucket || !sp.id) return;
+          seenSpecies[sp.id] = true;
+          (speciesCountries[sp.id] = speciesCountries[sp.id] || []).push(r.country_code);
+          bucket.total++;
+          if (sp.rating === null || sp.rating === undefined) bucket.unknown++;
+          else if (sp.rating === 0) bucket.non++;
+          else if (sp.rating <= 2) bucket.mild++;
+          else bucket.venomous++;
+          if (sp.venom_basis) bucket.inferred++;
+          if (['Critically Endangered','Endangered','Vulnerable'].indexOf(sp.conservation) >= 0) bucket.atRisk++;
+        });
+        if (rows.length < 1000) break;
+      }
+      var photoSpecies = {};
+      for (var f2 = 0; ; f2 += 1000) {
+        var ires = await sb.from('species_images').select('species_id').order('species_id').range(f2, f2 + 999);
+        if (ires.error) return err('fetch-failed: atlas photos');
+        var irows = ires.data || [];
+        irows.forEach(function (r) { photoSpecies[r.species_id] = true; });
+        if (irows.length < 1000) break;
+      }
+      Object.keys(speciesCountries).forEach(function (id) {
+        speciesCountries[id].forEach(function (code) {
+          if (photoSpecies[id]) byCode[code].hasPhoto++; else byCode[code].noPhoto++;
+        });
+      });
+    } catch (e) { return err('fetch-failed: ' + failMsg(e)); }
+    return { ok: true, source: 'live', totalSpecies: Object.keys(seenSpecies).length, countries: byCode };
+  }
+
   var api = {
     isConfigured: isConfigured,
     isDbBrowseAvailable: isDbBrowseAvailable,
@@ -618,6 +706,9 @@
     fetchRandomSpecies: fetchRandomSpecies,
     fetchFacets: fetchFacets,
     fetchRatingCounts: fetchRatingCounts,
+    fetchSiteStats: fetchSiteStats,
+    fetchAtlasChecklist: fetchAtlasChecklist,
+    getCountries: getCountries,
     downloadPack: downloadPack,
     loadPackManifest: loadPackManifest,
     getCachedPage: getCachedPage,

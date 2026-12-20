@@ -44,15 +44,18 @@
     document.title = title + ' — Snake Mania Premium';
   }
 
+  function confidence(s) { return window.SnakeManiaStats ? window.SnakeManiaStats.confidence(s) : { kind: s.rating == null ? 'unknown' : 'verified', label: s.rating == null ? 'Unknown' : 'Verified', detail: '' }; }
+  function confidenceMarkup(s) { var c = confidence(s); return '<span class="confidence-badge confidence-' + c.kind + '" title="' + esc(c.detail) + '">' + esc(c.label) + '</span>'; }
+  function legacyMarkup(s) { return window.SnakeManiaStats && window.SnakeManiaStats.isLegacy(s) ? '<span class="legacy-badge" title="Outside the October 2026 checklist; not counted in 4,252">Legacy record</span>' : ''; }
   function venomBanner(s) {
     if (s.rating === null || s.rating === undefined) {
-      return '<div class="venom-banner venom-unknown"><div class="venom-banner-top"><span class="venom-label">VENOM LEVEL</span><strong class="venom-score">?</strong></div><div class="rating-caption">Venom status unknown — not yet verified</div></div>';
+      return '<div class="venom-banner venom-unknown"><div class="venom-banner-top"><span class="venom-label">VENOM SEVERITY</span><strong class="venom-score">?</strong></div>' + confidenceMarkup(s) + '<div class="rating-caption">Venom status unverified</div></div>';
     }
     // Venom seed 006 (2026-12-08): inferred ratings (venom_basis) must read
     // as inferred, never as species-verified.
     var inferred = s.venomBasis === 'family_inferred' ? ' · inferred from family' : s.venomBasis === 'genus_inferred' ? ' · inferred from genus' : '';
     var rating = clampRating(s.rating);
-    return '<div class="venom-banner venom-' + rating + '"><div class="venom-banner-top"><span class="venom-label">VENOM LEVEL</span><strong class="venom-score">' + rating + '/5</strong></div><div class="venom-stars" aria-label="Venom level ' + rating + ' out of 5">' + stars(rating) + '</div><div class="venom-meter"><i class="vm-' + (rating * 20) + '"></i></div><div class="rating-caption">' + esc(s.ratingLabel || '') + esc(inferred) + '</div></div>';
+    return '<div class="venom-banner venom-' + rating + '"><div class="venom-banner-top"><span class="venom-label">VENOM SEVERITY</span><strong class="venom-score">' + rating + '/5</strong></div><div class="venom-stars" role="img" title="Editorial severity guide, not a venom-potency score." aria-label="' + rating + ' out of 5 stars. Editorial severity guide, not a venom-potency score.">' + stars(rating) + '</div><div class="venom-meter"><i class="vm-' + (rating * 20) + '"></i></div>' + confidenceMarkup(s) + '<div class="rating-caption">' + esc(s.ratingLabel || '') + esc(inferred) + '</div><div class="star-caption">Editorial severity guide, not a venom-potency score.</div></div>';
   }
 
   function field(label, value) {
@@ -64,7 +67,7 @@
   function renderSpecies(s) {
     var root = $('spContent');
     if (!root) return;
-    var status = s.status || (s.displayNameIsScientific ? 'Reptile Database checklist' : 'Species profile');
+    var status = window.SnakeManiaStats ? window.SnakeManiaStats.statusLabel(s) : (s.status || 'Venom status unverified');
     var photo = s.image || null;
     var credit = s.imagePhotographer
       ? (s.mediaType === 'illustration' ? 'Illustration: ' : 'Photo: ') + (s.imagePhotographer || (s.mediaType === 'illustration' ? 'Artist unknown' : 'Photographer unknown')) + (s.imageLicense ? ' · Licence: ' + s.imageLicense : '')
@@ -72,7 +75,7 @@
     // Venom seed 006: seed 006 sets rating/status but deliberately leaves
     // venom (type) NULL, so an inferred-venomous species has no venom types
     // yet — it must say "type not yet verified", never "No venom".
-    var venomTags = s.venomUnknown ? ['Venom status unknown — not yet verified'] : (s.venom.length ? s.venom : (s.rating > 0 ? ['Venom type not yet verified'] : ['No venom']));
+    var venomTags = s.venomUnknown ? ['Venom status unverified'] : (s.venom.length ? s.venom : (s.rating > 0 ? ['Venom type not yet verified'] : (confidence(s).kind === 'inferred' ? ['Likely no venom — inferred, not species-verified'] : ['No venom'])));
     var countries = (s.countries || []).length
       ? s.countries.join(', ')
       : 'Distribution not yet verified — see the Reptile Database link below.';
@@ -87,12 +90,12 @@
     var desc = $('spMetaDesc');
     if (desc) desc.setAttribute('content', note.replace(/\s+/g, ' ').trim().slice(0, 155));
     var canon = $('spCanonical');
-    if (canon) canon.setAttribute('href', location.href.split('#')[0]);
+    if (canon) canon.setAttribute('href', 'https://snake-menia.pages.dev/species/index.html?slug=' + encodeURIComponent(s.slug || s.id));
     var ld = {
       '@context': 'https://schema.org', '@type': 'Taxon',
       name: s.name, scientificName: s.scientific, family: s.family,
       additionalType: 'https://schema.org/Animal',
-      url: location.href.split('#')[0], description: note,
+      url: 'https://snake-menia.pages.dev/species/index.html?slug=' + encodeURIComponent(s.slug || s.id), description: note,
     };
     if (photo) ld.image = photo;
     var ldEl = $('spJsonLd');
@@ -114,7 +117,7 @@
       var wrap = el('div', 'sp-photo-wrap');
       var photoStatus = el('div', 'sp-photo-status', 'Loading photo…');
       var img = el('img');
-      img.alt = 'Photograph of ' + s.name + ' (' + s.scientific + ')';
+      img.alt = (s.mediaType === 'illustration' ? 'Historical illustration' : 'Photograph') + ' of ' + s.name + ' (' + s.scientific + ')'; img.width = 960; img.height = 720;
       img.loading = 'lazy';
       img.decoding = 'async';
       var retry = el('button', 'sp-photo-retry', '↻ Retry photo');
@@ -143,7 +146,7 @@
       figure.append(wrap);
     } else {
       var ph = el('div', 'photo-placeholder sp-photo-placeholder');
-      ph.textContent = 'No verified photograph available';
+      ph.innerHTML = '<span aria-hidden="true">🐍</span><span>' + esc(s.family || 'Family not yet verified') + '</span><span>No verified photograph yet</span>';
       figure.append(ph);
     }
     if (photo && credit) figure.append(el('figcaption', '', credit));
@@ -153,7 +156,7 @@
     }
     var info = el('div');
     info.innerHTML =
-      '<span class="sp-status">' + esc(status.toUpperCase()) + '</span>' +
+      '<span class="sp-status">' + esc(status.toUpperCase()) + '</span>' + legacyMarkup(s) +
       '<h1>' + esc(s.name) + '</h1>' +
       (s.scientific !== s.name ? '<p class="sp-sci">' + esc(s.scientific) + '</p>' : '') +
       (s.bangla ? '<p class="sp-bangla">বাংলা নাম: ' + esc(s.bangla) + '</p>' : '') +

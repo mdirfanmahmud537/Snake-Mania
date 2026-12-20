@@ -177,7 +177,10 @@
       altNames: s.altNames || [],
       bangla: s.bangla || null,
       lastReviewed: row.last_reviewed || s.lastReviewed || null,
-      verification: row.verification || 'editorial'
+      verification: row.verification || 'editorial',
+      checklistVersion: row.checklist_version || null,
+      isLegacy: !row.checklist_version,
+      isProfiled: !!(row.note && row.habitat)
     };
   }
 
@@ -349,7 +352,7 @@
         invalidateCache();
       }
       var results = await Promise.all([
-        fetchAll(sb, 'species', 'id,common_name,scientific_name,family_id,category,status,rating,rating_label,venom_basis,venom,note,region,habitat,diet,behavior,length,activity,conservation,verification,last_reviewed,archived,updated_at', 'common_name', [['archived', false]]),
+        fetchAll(sb, 'species', 'id,common_name,scientific_name,family_id,category,status,rating,rating_label,venom_basis,venom,note,region,habitat,diet,behavior,length,activity,conservation,verification,last_reviewed,checklist_version,archived,updated_at', 'common_name', [['archived', false]]),
         fetchAll(sb, 'families', 'id,name', 'name'),
         fetchAll(sb, 'species_images', 'species_id,url,credit,license,source_url,is_primary,sort_order', 'species_id'),
         fetchAll(sb, 'species_references', 'species_id,title,url,source,verified_at', 'species_id'),

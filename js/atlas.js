@@ -21,16 +21,19 @@
 // COUNTRY_GEO) — the documented fallback for small countries/islands.
 'use strict';
 
-const GEOJSON_URL = new URL('../data/countries-110m.geojson?v=28', import.meta.url).href;
-const LEAFLET_JS = new URL('../assets/leaflet/leaflet.js?v=28', import.meta.url).href;
-const LEAFLET_CSS = new URL('../assets/leaflet/leaflet.css?v=28', import.meta.url).href;
+const GEOJSON_URL = new URL('../data/countries-110m.geojson?v=29', import.meta.url).href;
+const LEAFLET_JS = new URL('../assets/leaflet/leaflet.js?v=29', import.meta.url).href;
+const LEAFLET_CSS = new URL('../assets/leaflet/leaflet.css?v=29', import.meta.url).href;
 
 const MODES = {
   total: { label: 'Total snake species', value: (st) => st.total },
   venomous: { label: 'Venomous species (rating 3–5)', value: (st) => st.ven },
   mild: { label: 'Mildly venomous species (rating 1–2)', value: (st) => st.mild },
   non: { label: 'Non-venomous species (rating 0)', value: (st) => st.non },
-  endangered: { label: 'Endangered species (CR, EN, VU)', value: (st) => st.end },
+  endangered: { label: 'At risk species (CR, EN, VU)', value: (st) => st.end },
+  unknown: { label: 'Venom status unverified', value: (st) => st.unknown || 0 },
+  inferred: { label: 'Inferred venom rating', value: (st) => st.inferred || 0 },
+  nophoto: { label: 'No verified photograph yet', value: (st) => st.noPhoto || 0 },
   distribution: { label: 'Country distribution (presence)', value: (st) => (st.total > 0 ? 1 : 0) },
 };
 // Sequential Desert Sand ramp (light = few, gold = most). Zero is charcoal.
@@ -148,12 +151,17 @@ function buildMap(map, geo, deps, boundariesFailed) {
     featuresByName: {}, // dataset country name -> Leaflet layer
     markersByName: {},
     countryContinents: {}, // dataset country name -> [continents]
+    dataset: 'profiled',
+    checklistStats: null,
+    checklistTotal: 0,
   };
   // Country -> continents, from the dataset itself (species' continents).
   // Precompute per-country stats once: countryStats() scans all 326 species
   // per call, and styling 177 features would otherwise cost millions of ops.
-  state.stats = {};
-  Object.keys(deps.COUNTRY_GEO).forEach((n) => { state.stats[n] = deps.countryStats(n); });
+  state.profiledStats = {};
+  Object.keys(deps.COUNTRY_GEO).forEach((n) => { state.profiledStats[n] = deps.countryStats(n); });
+  state.stats = state.profiledStats;
+  state.allNames = Object.keys(deps.COUNTRY_GEO);
   deps.SNAKES.forEach((s) => {
     (s.countries || []).forEach((c) => {
       const set = state.countryContinents[c] || (state.countryContinents[c] = new Set());
@@ -168,8 +176,8 @@ function buildMap(map, geo, deps, boundariesFailed) {
 
   // --- Choropleth buckets ---------------------------------------------------
   function thresholdsFor(modeKey) {
-    const vals = Object.keys(deps.COUNTRY_GEO)
-      .map((n) => MODES[modeKey].value(state.stats[n]))
+    const vals = state.allNames
+      .map((n) => MODES[modeKey].value(state.stats[n] || { total: 0 }))
       .filter((v) => v > 0);
     const max = vals.length ? Math.max(...vals) : 0;
     if (max <= 0) return { thresholds: [], max: 0 };
@@ -236,10 +244,11 @@ function buildMap(map, geo, deps, boundariesFailed) {
     const st = state.stats[name];
     return '<div class="atlas-popup"><div class="atlas-popup-head">' + deps.flagImg(name, 'w40') +
       ' <b>' + deps.esc(name) + '</b></div>' +
-      '<p>' + st.total + ' species in the dataset · ' + st.ven + ' venomous · ' +
-      st.mild + ' mildly venomous · ' + st.non + ' non-venomous · ' + st.end + ' endangered</p>' +
-      '<p class="atlas-popup-note">Counts are species represented in the Snake Mania ' +
-      'dataset, not complete natural occurrence.</p>' +
+      '<p>' + st.total + ' species · ' + st.ven + ' venomous · ' +
+      st.mild + ' mildly venomous · ' + st.non + ' non-venomous · ' + (st.unknown || 0) + ' venom status unverified · ' + (st.inferred || 0) + ' inferred rating · ' + st.end + ' at risk (CR, EN, VU) · ' + (st.noPhoto || 0) + ' no verified photograph yet</p>' +
+      '<p class="atlas-popup-note">' + (state.dataset === 'checklist'
+        ? 'Checklist recorded countries: recorded-in links for 4,245 checklist species, not a verified complete range or complete natural occurrence. Boundaries are approximate.'
+        : 'Showing the 326 profiled species. Counts are profiled species represented in Snake Mania, not complete natural occurrence. Boundaries are approximate.') + '</p>' +
       '<button class="map-view-btn" data-country="' + deps.esc(name) + '">View snakes →</button></div>';
   }
   function openPopup(name, latlng) {
@@ -288,13 +297,13 @@ function buildMap(map, geo, deps, boundariesFailed) {
     // Natural Earth gaps, documented in the header comment.
     const overrides = { FR: byAdmin.France, TW: byA3.TWN };
     const featureFor = (name) => {
-      const code = (deps.COUNTRY_CODES[name] || '').toUpperCase();
+      const code = ((state.stats[name] && state.stats[name].code) || deps.COUNTRY_CODES[name] || '').toUpperCase();
       return overrides[code] || byA2[code] || null;
     };
     // Precompute the feature -> dataset-country join (feature objects are
     // the same references Leaflet passes to onEachFeature).
     const featureToNamePre = new Map();
-    Object.keys(deps.COUNTRY_GEO).forEach((n) => {
+    state.allNames.forEach((n) => {
       const f = featureFor(n);
       if (f) featureToNamePre.set(f, n);
     });
@@ -319,8 +328,8 @@ function buildMap(map, geo, deps, boundariesFailed) {
     state.geoLayer = geoLayer;
     // Mutate in place: finish() exposes this same array as api.markerOnly.
     state.markerOnly.length = 0;
-    Object.keys(deps.COUNTRY_GEO)
-      .filter((n) => !featureFor(n) && state.stats[n].total > 0)
+    state.allNames
+      .filter((n) => !featureFor(n) && state.stats[n] && state.stats[n].total > 0)
       .forEach((n) => state.markerOnly.push(n));
     Object.values(state.markersByName).forEach((mk) => { if (mk.bringToFront) mk.bringToFront(); });
     // During initial build the legend/label layers do not exist yet;
@@ -329,6 +338,7 @@ function buildMap(map, geo, deps, boundariesFailed) {
     if (state.ready) restyle();
   }
   state.addBoundaries = addBoundaries;
+  state.geoData = geo;
   addBoundaries(geo);
 
   // --- Markers (selection targets, incl. small / marker-only countries) -----
@@ -349,8 +359,8 @@ function buildMap(map, geo, deps, boundariesFailed) {
     labelLayer.clearLayers();
     const minZoom = window.innerWidth < 700 ? 4 : 3;
     if (map.getZoom() < minZoom) return;
-    Object.keys(deps.COUNTRY_GEO)
-      .filter((n) => state.stats[n].total >= 15 && countryVisible(n))
+    state.allNames
+      .filter((n) => deps.COUNTRY_GEO[n] && state.stats[n] && state.stats[n].total >= 15 && countryVisible(n))
       .forEach((n) => {
         const [lat, lng] = deps.COUNTRY_GEO[n];
         L.tooltip({ permanent: true, direction: 'center', className: 'atlas-label', interactive: false })
@@ -371,7 +381,7 @@ function buildMap(map, geo, deps, boundariesFailed) {
     const mode = MODES[state.mode];
     let colors;
     if (state.mode === 'distribution') {
-      box.innerHTML = '<b>' + deps.esc(mode.label) + '</b><span class="legend-row"><i class="legend-swatch"></i> In the dataset (95 countries)</span><span class="legend-row"><i class="legend-swatch"></i> Not in the dataset</span><span class="legend-note">Counts are species represented in the Snake Mania dataset.</span>';
+      box.innerHTML = '<b>' + deps.esc(mode.label) + '</b><span class="legend-row"><i class="legend-swatch"></i> Recorded in this dataset scope</span><span class="legend-row"><i class="legend-swatch"></i> Not recorded in this scope</span><span class="legend-note">Counts are species represented in the Snake Mania dataset.</span>';
       colors = ['#e07a4a', NO_DATA];
     } else {
       const { thresholds, max } = thresholdsFor(state.mode);
@@ -381,7 +391,7 @@ function buildMap(map, geo, deps, boundariesFailed) {
       ranges.forEach((r) => {
         html += '<span class="legend-row"><i class="legend-swatch"></i> ' + r.lo + (r.hi > r.lo ? '–' + r.hi : '') + ' species</span>';
       });
-      html += '<span class="legend-note">Counts are species represented in the Snake Mania dataset, not complete natural occurrence.</span>';
+      html += '<span class="legend-note">' + (state.dataset === 'checklist' ? 'Checklist recorded countries (4,245 species); recorded-in, not a verified complete range. Boundaries approximate.' : 'Showing the 326 profiled species, not complete natural occurrence. Boundaries approximate.') + '</span>';
       box.innerHTML = html;
       colors = [NO_DATA].concat(ranges.map((r) => r.color));
     }
@@ -432,6 +442,27 @@ function buildMap(map, geo, deps, boundariesFailed) {
     });
   }
 
+  state.setDataset = async (dataset) => {
+    if (dataset === 'checklist' && !state.checklistStats) {
+      if (typeof deps.getChecklistStats !== 'function') throw new Error('Checklist atlas unavailable');
+      const res = await deps.getChecklistStats();
+      if (!res || !res.ok) throw new Error((res && res.reason) || 'Checklist atlas unavailable');
+      state.checklistStats = res.byName;
+      state.checklistTotal = res.totalSpecies;
+      state.allNames = [...new Set([...Object.keys(deps.COUNTRY_GEO), ...Object.keys(res.byName)])];
+      Object.entries(res.byName).forEach(([name, st]) => {
+        if (st.continent) {
+          const set = state.countryContinents[name] || (state.countryContinents[name] = new Set());
+          set.add(st.continent);
+        }
+      });
+      if (state.geoData) addBoundaries(state.geoData);
+    }
+    state.dataset = dataset;
+    state.stats = dataset === 'checklist' ? state.checklistStats : state.profiledStats;
+    restyle();
+    return { dataset: state.dataset, totalSpecies: dataset === 'checklist' ? state.checklistTotal : 326 };
+  };
   state.map = map;
   state.select = select;
   state._restyle = restyle;
@@ -463,6 +494,8 @@ function finish(map, deps, state, boundariesFailed) {
       state._restyle();
     },
     getMode() { return state.mode; },
+    setDataset(d) { return state.setDataset(d); },
+    getDataset() { return state.dataset; },
     getZoom() { return map.getZoom(); },
     getCenter() { const c = map.getCenter(); return [c.lat, c.lng]; },
     getSelected() { return state.selected; },
