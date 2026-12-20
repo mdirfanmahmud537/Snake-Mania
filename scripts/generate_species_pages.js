@@ -46,8 +46,8 @@ if (!BASE) {
 } else if (!/^https?:\/\//.test(BASE)) {
   throw new Error('generate_species_pages: SITE_BASE_URL must start with http:// or https:// — got: ' + BASE);
 }
-const LASTMOD = '2026-12-01';
-const VERSION = '24'; // asset cache-busting ?v= — must match index.html + sw.js
+const LASTMOD = '2026-12-18';
+const VERSION = '25'; // asset cache-busting ?v= — must match index.html + sw.js
 
 // --- Load data.js (same approach as the jsdom test suites) -----------------
 const ctx = {};
@@ -232,7 +232,7 @@ ${related.length ? `<div class="sp-section"><h2>RELATED SPECIES</h2><div class="
 </div>
 </article>
 </div></main>
-<footer><div class="container copyright">© 2026 Snake Mania Premium · Developed by Md Irfan Mahmud · v8.0.19 · Educational use only</div></footer>
+<footer><div class="container copyright">© 2026 Snake Mania Premium · Developed by Md Irfan Mahmud · v8.0.20 · Educational use only</div></footer>
 <script defer src="../js/i18n.js?v=${VERSION}"></script>
 <script defer src="../js/language-selector.js?v=${VERSION}"></script>
 </body>
@@ -268,7 +268,7 @@ for (const f of fs.readdirSync(outDir)) {
 // PUBLIC pages only. Account/private pages (dashboard, community, admin,
 // auth, messages) are never in the sitemap — they carry noindex meta tags
 // and must not be indexed. Sitemap = home + privacy + guidelines + install
-// + 326 static species pages = 330 URLs. (The 3,933 checklist-only
+// + 11 public Universe pages + 326 static species pages = 341 URLs. (The 3,933 checklist-only
 // species have no static page, so they are not in the sitemap; the dynamic
 // template species/index.html is a single URL, not one per species.)
 const otherPages = [
@@ -276,6 +276,19 @@ const otherPages = [
   { loc: 'privacy.html', priority: '0.3', changefreq: 'yearly' },
   { loc: 'guidelines.html', priority: '0.3', changefreq: 'yearly' },
   { loc: 'install.html', priority: '0.5', changefreq: 'monthly' },
+  // Public Snake Universe pages (indexable; account/private pages above
+  // stay out). Keep this list in sync with the pages' robots meta.
+  { loc: 'battle.html', priority: '0.6', changefreq: 'monthly' },
+  { loc: 'venom-lab.html', priority: '0.6', changefreq: 'monthly' },
+  { loc: 'evolution.html', priority: '0.6', changefreq: 'monthly' },
+  { loc: 'museum.html', priority: '0.6', changefreq: 'monthly' },
+  { loc: 'time-machine.html', priority: '0.6', changefreq: 'monthly' },
+  { loc: 'ecosystem.html', priority: '0.6', changefreq: 'monthly' },
+  { loc: 'myths.html', priority: '0.6', changefreq: 'monthly' },
+  { loc: 'passport.html', priority: '0.6', changefreq: 'monthly' },
+  { loc: 'ai-scanner.html', priority: '0.4', changefreq: 'monthly' },
+  { loc: 'anatomy.html', priority: '0.6', changefreq: 'monthly' },
+  { loc: 'leaderboard.html', priority: '0.5', changefreq: 'monthly' },
 ].filter((p) => p.loc === '' || fs.existsSync(path.join(ROOT, p.loc)));
 
 const urls = otherPages.map((p) => `  <url>\n    <loc>${BASE}/${p.loc}</loc>\n    <lastmod>${LASTMOD}</lastmod>\n    <changefreq>${p.changefreq}</changefreq>\n    <priority>${p.priority}</priority>\n  </url>`);

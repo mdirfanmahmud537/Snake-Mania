@@ -2,1981 +2,2047 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/privacy.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/guidelines.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/install.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://mdirfanmahmud537.github.io/Snake-Mania/battle.html</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://mdirfanmahmud537.github.io/Snake-Mania/venom-lab.html</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://mdirfanmahmud537.github.io/Snake-Mania/evolution.html</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://mdirfanmahmud537.github.io/Snake-Mania/museum.html</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://mdirfanmahmud537.github.io/Snake-Mania/time-machine.html</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://mdirfanmahmud537.github.io/Snake-Mania/ecosystem.html</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://mdirfanmahmud537.github.io/Snake-Mania/myths.html</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://mdirfanmahmud537.github.io/Snake-Mania/passport.html</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://mdirfanmahmud537.github.io/Snake-Mania/ai-scanner.html</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://mdirfanmahmud537.github.io/Snake-Mania/anatomy.html</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://mdirfanmahmud537.github.io/Snake-Mania/leaderboard.html</loc>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/inland-taipan.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/coastal-taipan.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/eastern-brown-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/black-mamba.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/king-cobra.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/indian-cobra.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/monocled-cobra.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/philippine-cobra.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/common-krait.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/many-banded-krait.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/banded-krait.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/russells-viper.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/saw-scaled-viper.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/boomslang.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/tiger-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/common-death-adder.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/beaked-sea-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/yellow-bellied-sea-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/eastern-coral-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/cape-cobra.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/forest-cobra.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/eastern-green-mamba.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/gaboon-viper.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/puff-adder.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/eastern-diamondback-rattlesnake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/mojave-rattlesnake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/fer-de-lance.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/south-american-bushmaster.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/western-diamondback-rattlesnake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/egyptian-cobra.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/mozambique-spitting-cobra.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/black-necked-spitting-cobra.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/malayan-pit-viper.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/white-lipped-pit-viper.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/hump-nosed-pit-viper.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/cottonmouth.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/eastern-copperhead.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/common-european-adder.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/red-bellied-black-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/horned-viper.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/timber-rattlesnake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/mangrove-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/paradise-flying-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/brown-tree-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/western-hognose-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/false-water-cobra.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/ball-python.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/burmese-python.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/reticulated-python.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/indian-python.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/african-rock-python.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/green-tree-python.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/carpet-python.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/green-anaconda.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/yellow-anaconda.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/boa-constrictor.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/emerald-tree-boa.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/rainbow-boa.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/corn-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/gray-rat-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/oriental-rat-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/california-kingsnake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/milk-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/common-wolf-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/checkered-keelback.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/common-sand-boa.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/red-sand-boa.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/brahminy-blind-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/rough-green-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/smooth-green-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/common-egg-eating-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/rubber-boa.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/rosy-boa.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/black-headed-python.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/woma-python.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/eastern-indigo-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/equatorial-spitting-cobra.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/javan-spitting-cobra.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/indochinese-spitting-cobra.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/arabian-cobra.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/senegalese-cobra.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/snouted-cobra.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/anchietas-cobra.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/red-spitting-cobra.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/ashes-spitting-cobra.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/central-asian-cobra.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/chinese-cobra.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/burmese-spitting-cobra.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/sunda-king-cobra.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/jamesons-mamba.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/western-green-mamba.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/malayan-krait.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/greater-black-krait.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/lesser-black-krait.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/walls-krait.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/sind-krait.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/red-headed-krait.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/northeastern-hill-krait.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/painted-coral-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/south-american-coral-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/texas-coral-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/central-american-coral-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/aquatic-coral-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/black-tiger-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/dugite.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/western-brown-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/peninsula-brown-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/mulga-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/colletts-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/spotted-black-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/broad-headed-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/desert-death-adder.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/northern-death-adder.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/rough-scaled-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/yellow-faced-whip-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/moon-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/eastern-bandy-bandy.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/coral-shield-cobra.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/shield-nose-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/desert-black-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/rinkhals.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/angolan-garter-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/olive-sea-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/spine-tailed-sea-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/elegant-sea-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/yellow-sea-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/annulated-sea-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/spine-bellied-sea-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/black-headed-sea-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/persian-gulf-sea-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/stokess-sea-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/blue-lipped-sea-krait.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/banded-sea-krait.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/new-caledonian-sea-krait.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/turtle-headed-sea-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/asp-viper.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/nose-horned-viper.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/meadow-viper.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/latastes-viper.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/seoanes-viper.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/caucasus-viper.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/steppe-viper.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/levantine-viper.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/milos-viper.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/ottoman-viper.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/moorish-viper.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/palestine-viper.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/eastern-russells-viper.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/west-african-saw-scaled-viper.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/egyptian-saw-scaled-viper.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/white-bellied-saw-scaled-viper.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/painted-saw-scaled-viper.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/rhinoceros-viper.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/west-african-gaboon-viper.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/ethiopian-mountain-adder.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/berg-adder.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/horned-adder.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/many-horned-adder.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/peringueys-adder.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/green-bush-viper.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/hairy-bush-viper.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/great-lakes-bush-viper.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/western-bush-viper.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/jararaca.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/jararacussu.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/urutu.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/common-lancehead.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/brazilian-lancehead.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/neuwieds-lancehead.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/two-striped-forest-pit-viper.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/speckled-forest-pit-viper.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/eyelash-viper.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/side-striped-palm-pit-viper.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/black-speckled-palm-pit-viper.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/mexican-jumping-pit-viper.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/godmans-pit-viper.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/slender-hognosed-pit-viper.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/cantil.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/taylors-cantil.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/florida-cottonmouth.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/western-rattlesnake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/prairie-rattlesnake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/red-diamond-rattlesnake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/black-tailed-rattlesnake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/sidewinder.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/rock-rattlesnake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/twin-spotted-rattlesnake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/ridge-nosed-rattlesnake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/tiger-rattlesnake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/tropical-rattlesnake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/northwestern-neotropical-rattlesnake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/mexican-west-coast-rattlesnake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/pygmy-rattlesnake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/eastern-massasauga.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/western-massasauga.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/chinese-green-tree-viper.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/sri-lankan-green-pit-viper.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/mangrove-pit-viper.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/popes-pit-viper.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/red-tailed-pit-viper.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/white-lipped-island-pit-viper.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/bamboo-pit-viper.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/malabar-pit-viper.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/hagens-pit-viper.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/mountain-pit-viper.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/brown-spotted-pit-viper.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/habu.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/jerdons-pit-viper.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/japanese-mamushi.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/short-tailed-mamushi.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/central-asian-pit-viper.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/halys-pit-viper.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/hundred-pace-viper.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/feas-viper.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/rhombic-night-adder.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/west-african-night-adder.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/leaf-nosed-viper.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/persian-horned-viper.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/spider-tailed-horned-viper.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/sahara-sand-viper.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/arabian-horned-viper.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/vine-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/green-vine-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/long-nosed-vine-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/oriental-whip-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/brown-vine-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/common-vine-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/bird-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/keel-bellied-whip-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/barred-tree-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/dog-toothed-cat-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/common-cat-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/tawny-cat-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/banded-flying-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/golden-flying-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/garter-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/western-terrestrial-garter-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/plains-garter-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/checkered-garter-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/eastern-hognose-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/southern-hognose-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/mexican-hognose-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/black-rat-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/yellow-rat-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/eastern-rat-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/aesculapian-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/four-lined-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/leopard-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/grass-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/dice-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/viperine-water-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/barred-grass-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/northern-water-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/brown-water-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/banded-water-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/red-banded-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/house-wolf-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/malayan-wolf-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/indian-wolf-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/common-kukri-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/russells-kukri-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/striped-kukri-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/banded-kukri-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/sunbeam-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/javan-file-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/little-file-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/arafura-file-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/dog-faced-water-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/puff-faced-water-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/banded-mangrove-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/common-mock-viper.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/montpellier-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/olive-grass-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/schokari-sand-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/fork-marked-sand-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/egg-eating-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/montane-egg-eating-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/common-slug-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/white-spotted-slug-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/brahminy-worm-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/flowerpot-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/common-blind-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/texas-blind-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/western-threadsnake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/shield-tail-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/red-earth-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/mexican-burrowing-python.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/south-american-pipe-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/olive-python.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/water-python.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/amethystine-python.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/childrens-python.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/spotted-python.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/stimsons-python.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/bredls-python.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/blood-python.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/short-tailed-python.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/timor-python.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/cuban-boa.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/jamaican-boa.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/puerto-rican-boa.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/dominican-boa.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/common-boa.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/amazon-tree-boa.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/central-american-tree-boa.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/dumerils-boa.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/madagascar-ground-boa.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/madagascar-tree-boa.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/kenyan-sand-boa.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/anaconda-bolivian.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/dark-spotted-anaconda.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/fox-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/rough-scaled-python.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/scrub-python.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/tanimbar-python.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/pygmy-python.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/dwarf-sand-boa.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/silver-boa.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/amazon-basin-emerald-tree-boa.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/philippine-cat-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/macklots-python.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/dubois-sea-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/belchers-sea-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/hardwicks-sea-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/horned-sea-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://mdirfanmahmud537.github.io/Snake-Mania/species/olive-headed-sea-snake.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
