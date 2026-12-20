@@ -1,6 +1,6 @@
 # Snake Mania Premium — The Living Snake Encyclopedia
 
-**Developed by Md Irfan Mahmud · Version 8.0.20** (service-worker cache `v8.0.20`)
+**Developed by Md Irfan Mahmud · Version 8.0.21** (service-worker cache `v8.0.21`)
 
 ![Snake Mania](og-image.png)
 
@@ -64,7 +64,7 @@ To deploy with a different base URL, pass it as the workflow's `site_base_url` i
 
 ## Release checklist
 
-Every release that changes a file the service worker precaches **MUST** bump `CACHE_VERSION` in `sw.js` (currently `v8.0.20`) — and bump the `?v=` query strings in the HTML pages together with it (the numbers differ by design: `?v=25` alongside cache `v8.0.20`). This rule exists because the v8.0.0 → v8.0.1 incident (2026-12-03) proved the failure mode: a fix that changed precached files (`script.js`, `auth.html`, `index.html`) shipped without a version bump, so browsers kept the old service worker and its old cache and kept serving the pre-fix pages (including a stale "Continue with Google" button) long after the fix was pushed. The worker only updates when `sw.js` itself changes, so no release that touches a precached asset may ship without a bump — no exceptions. (There is no automated test for this: a test that fails when `CACHE_VERSION` is unchanged while precached files changed cannot be written soundly — the check is a human step in this list.)
+Every release that changes a file the service worker precaches **MUST** bump `CACHE_VERSION` in `sw.js` (currently `v8.0.21`) — and bump the `?v=` query strings in the HTML pages together with it (the numbers differ by design: `?v=26` alongside cache `v8.0.21`). This rule exists because the v8.0.0 → v8.0.1 incident (2026-12-03) proved the failure mode: a fix that changed precached files (`script.js`, `auth.html`, `index.html`) shipped without a version bump, so browsers kept the old service worker and its old cache and kept serving the pre-fix pages (including a stale "Continue with Google" button) long after the fix was pushed. The worker only updates when `sw.js` itself changes, so no release that touches a precached asset may ship without a bump — no exceptions. (There is no automated test for this: a test that fails when `CACHE_VERSION` is unchanged while precached files changed cannot be written soundly — the check is a human step in this list.)
 
 Release steps:
 
@@ -104,9 +104,9 @@ Every one of the 324 in-site images carries a licence field (324/324): **322 are
   - **Android app not built yet:** the Capacitor project, signing keystore and `assetlinks.json` are ready, but no APK/AAB exists — the Gradle build cannot run in the agent sandbox (localhost TCP is blocked), so the build needs the owner's PC with Android Studio. Do not claim an APK exists until a build succeeds and is tested on a device.
   - **Signed-in flows not fully live-tested:** posting, uploads and admin actions have not been exercised end to end with real accounts, and avatar upload was never confirmed through the native file chooser.
   - **Leaderboard opt-in not enforced:** the dashboard "show on leaderboard" toggle is stored in the browser only; the database has no matching column yet (see the Leaderboard page).
-  - **1,061 species have no verified photo** and most checklist-only species still lack verified distribution, common names and conservation status — shown as unknown, never fabricated.
+  - **1,061 species have no verified photo**; checklist-only species now carry common names (3,535/3,933), Reptile-Database-recorded countries (3,878/3,933, recorded in — not a verified complete range) and IUCN categories (3,143/3,933) from seed 007 (Reptile Database via ChecklistBank CC BY; IUCN via GBIF CC BY 4.0; Catalogue of Life/ITIS via GBIF) — the rest shown as unknown, never fabricated.
   - **Home page performance is below the ≥95 target** and is being worked on (see `PERFORMANCE_REPORT.md` for the latest numbers).
-- **Known data limits:** country lists are broad-range summaries derived from each species' region, **not verified per-country occurrence records**; the 0–5 venom rating is an editorial educational guide, not an official ranking; the October 2026 Reptile Database checklist recognises 4,252 living snake species — this collection now covers all of them. 326 are fully profiled with ecology notes (324 with a verified image: 314 photographs + 10 labelled illustrations); the rest are checklist records (name and taxonomy; distribution, venom, conservation and photos not yet verified for most — venom status is family/genus-inferred for 1,407 and not yet verified for 2,526).
+- **Known data limits:** country lists are broad-range summaries derived from each species' region, **not verified per-country occurrence records**; the 0–5 venom rating is an editorial educational guide, not an official ranking; the October 2026 Reptile Database checklist recognises 4,252 living snake species — this collection now covers all of them. 326 are fully profiled with ecology notes (324 with a verified image: 314 photographs + 10 labelled illustrations); checklist species carry common names, recorded countries and IUCN categories where verified sources provide them (seed 007); venom status is family/genus-inferred for 1,407 and not yet verified for 2,526.
 
 ## Files
 
@@ -123,7 +123,7 @@ Every one of the 324 in-site images carries a licence field (324/324): **322 are
 
 ## Accuracy note
 
-This collection covers all 4,252 recognised living snake species (October 2026 Reptile Database checklist). 326 are fully profiled with ecology notes (324 with a verified image: 314 photographs + 10 labelled historical illustrations); the rest are checklist records whose distribution, venom, conservation and photos are not yet verified for most. Native ranges and ecology are broad summaries. The 0–5 star value is an editorial educational guide to potential human medical severity, not an official scientific ranking, measured venom-potency ranking or prediction of an individual bite outcome. A zero-star snake can still bite and cause injury. Never handle an unknown snake.
+This collection covers all 4,252 recognised living snake species (October 2026 Reptile Database checklist). 326 are fully profiled with ecology notes (324 with a verified image: 314 photographs + 10 labelled historical illustrations); checklist species carry common names, recorded countries and IUCN categories where verified sources provide them (3,535 / 3,878 / 3,143 of 3,933); venom and photos remain unverified for many. Native ranges and ecology are broad summaries. The 0–5 star value is an editorial educational guide to potential human medical severity, not an official scientific ranking, measured venom-potency ranking or prediction of an individual bite outcome. A zero-star snake can still bite and cause injury. Never handle an unknown snake.
 
 ## References
 

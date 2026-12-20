@@ -164,11 +164,11 @@
       field('CATEGORY', s.category) + field('NATIVE RANGE', s.region) +
       field('HABITAT', s.habitat) + field('TYPICAL DIET', s.diet) +
       field('BEHAVIOUR', s.behavior) + field('TYPICAL LENGTH', s.length) +
-      field('ACTIVITY', s.activity) + field('CONSERVATION', s.conservation) +
+      field('ACTIVITY', s.activity) + field('CONSERVATION', s.conservation || 'Not yet assessed (IUCN)') +
       field('ALSO KNOWN AS', (s.altNames || []).join(', ')) +
       '</div>' +
       '<div class="sp-section"><h2>COUNTRIES (APPROXIMATE)</h2><p class="sp-countries">' + esc(countries) + '</p>' +
-      ((s.countries || []).length ? '<p class="sp-range-note">Country lists verified against Reptile Database distribution records (Dec 2026); approximate ranges, not field-verified occurrence records.</p>' : '') +
+      ((s.countries || []).length ? '<p class="sp-range-note">Countries recorded in Reptile Database distribution records (via ChecklistBank, CC BY); recorded in, not a verified complete range — may be incomplete.</p>' : '') +
       '</div>' +
       '<div class="sp-section"><h2>VENOM / TOXIN PROFILE</h2><p class="sp-countries">' + venomTags.map(esc).join(' · ') + '</p></div>' +
       (refs ? '<div class="sp-section sp-refs"><h2>SCIENTIFIC REFERENCES</h2>' + refs + '</div>' : '') +

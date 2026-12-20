@@ -108,8 +108,10 @@ here claims encryption the site does not have.
   information. The rest are checklist records: venom status is
   family/genus-inferred for 1,407 and **not yet verified for 2,526**
   (shown as "Venom unknown", never hidden); **3,198 species have a
-  photo and 1,061 do not yet**; distribution, common names and
-  conservation are not yet verified for most checklist-only species. Country lists are broad-range summaries, not
+  photo and 1,061 do not yet**; checklist-only species now carry common names (3,535 of 3,933),
+  recorded countries (3,878) and IUCN conservation categories (3,143)
+  from the Reptile Database and IUCN Red List; the rest stay unknown.
+  Country lists are recorded-in summaries, not
   verified per-country occurrence records. Venom information is an
   editorial summary, not an official toxicity ranking — do not identify
   or handle a snake based on it.

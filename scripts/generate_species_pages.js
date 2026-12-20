@@ -47,7 +47,7 @@ if (!BASE) {
   throw new Error('generate_species_pages: SITE_BASE_URL must start with http:// or https:// — got: ' + BASE);
 }
 const LASTMOD = '2026-12-18';
-const VERSION = '25'; // asset cache-busting ?v= — must match index.html + sw.js
+const VERSION = '26'; // asset cache-busting ?v= — must match index.html + sw.js
 
 // --- Load data.js (same approach as the jsdom test suites) -----------------
 const ctx = {};
@@ -223,7 +223,7 @@ ${field('ACTIVITY', s.activity)}
 ${field('CONSERVATION', s.conservation)}
 ${field('ALSO KNOWN AS', (s.altNames || []).join(', '))}
 </div>
-<div class="sp-section"><h2>COUNTRIES (APPROXIMATE)</h2><p class="sp-countries">${(s.countries || []).map(flagImg).join(', ')}</p><p class="sp-range-note">Country lists verified against Reptile Database distribution records (Dec 2026); approximate ranges, not field-verified occurrence records.</p></div>
+<div class="sp-section"><h2>COUNTRIES (APPROXIMATE)</h2><p class="sp-countries">${(s.countries || []).map(flagImg).join(', ')}</p><p class="sp-range-note">Countries recorded in Reptile Database distribution records (via ChecklistBank, CC BY); recorded in, not a verified complete range — may be incomplete.</p></div>
 <div class="sp-section"><h2>VENOM / TOXIN PROFILE</h2><p class="sp-countries">${(s.venom.length ? s.venom : ['No venom']).map(esc).join(' · ')}</p></div>
 ${s.references && s.references.length ? `<div class="sp-section sp-refs"><h2>SCIENTIFIC REFERENCES</h2>${s.references.map((r) => `<a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${esc(r.title)} ↗</a>`).join('')}</div>` : ''}
 ${related.length ? `<div class="sp-section"><h2>RELATED SPECIES</h2><div class="sp-related">${related.map((r) => `<a href="./${r.slug}.html">${esc(r.name)}</a>`).join('')}</div></div>` : ''}
