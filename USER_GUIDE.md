@@ -106,11 +106,14 @@ here claims encryption the site does not have.
   have none anywhere we could verify, and say so honestly) with
   taxonomy, countries, habitats, diets, size, activity and venom
   information. The rest are checklist records: venom status is
-  family/genus-inferred for 1,407 and **not yet verified for 2,526**
-  (shown as "Venom unknown", never hidden); **3,198 species have a
-  photo and 1,061 do not yet**; checklist-only species now carry common names (3,535 of 3,933),
-  recorded countries (3,878) and IUCN conservation categories (3,143)
-  from the Reptile Database and IUCN Red List; the rest stay unknown.
+  family/genus-inferred for 1,538 (labelled inferred), species-level
+  sourced for 6, and **not yet verified for 2,389**
+  (shown as "Venom unknown", never hidden); **3,230 species rows have a
+  verified photo and 1,029 do not yet**; checklist-only species now carry common names (3,556 of 3,933),
+  recorded countries (3,926) and IUCN conservation categories (3,169)
+  from the Reptile Database, IUCN Red List and other verified sources;
+  the rest stay unknown (377 no common name, 7 no recorded country,
+  764 with no IUCN assessment — shown as "Not evaluated").
   Country lists are recorded-in summaries, not
   verified per-country occurrence records. Venom information is an
   editorial summary, not an official toxicity ranking — do not identify

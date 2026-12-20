@@ -7,10 +7,10 @@
   "familyCount": 33,
   "enrichedFromStatic": 319,
   "scientificOnly": 3933,
-  "venomInferred": 1407,
-  "venomFamilyInferred": 1355,
-  "venomGenusInferred": 52,
-  "totalBytes": 4111818,
+  "venomInferred": 1538,
+  "venomFamilyInferred": 1469,
+  "venomGenusInferred": 69,
+  "totalBytes": 4115459,
   "families": [
     {
       "name": "Acrochordidae",
@@ -38,14 +38,14 @@
       "slug": "anomochilidae",
       "file": "packs/anomochilidae.json",
       "count": 3,
-      "bytes": 2988
+      "bytes": 3033
     },
     {
       "name": "Atractaspididae",
       "slug": "atractaspididae",
       "file": "packs/atractaspididae.json",
       "count": 68,
-      "bytes": 63374
+      "bytes": 63445
     },
     {
       "name": "Boidae",
@@ -87,7 +87,7 @@
       "slug": "elapidae",
       "file": "packs/elapidae.json",
       "count": 408,
-      "bytes": 437398
+      "bytes": 437476
     },
     {
       "name": "Elapoidea",
@@ -108,7 +108,7 @@
       "slug": "homalopsidae",
       "file": "packs/homalopsidae.json",
       "count": 61,
-      "bytes": 57643
+      "bytes": 59175
     },
     {
       "name": "Lamprophiidae",
@@ -136,7 +136,7 @@
       "slug": "micrelapidae",
       "file": "packs/micrelapidae.json",
       "count": 6,
-      "bytes": 5694
+      "bytes": 5904
     },
     {
       "name": "Pareidae",
@@ -157,21 +157,21 @@
       "slug": "psammodynastidae",
       "file": "packs/psammodynastidae.json",
       "count": 2,
-      "bytes": 2783
+      "bytes": 2799
     },
     {
       "name": "Psammophiidae",
       "slug": "psammophiidae",
       "file": "packs/psammophiidae.json",
       "count": 57,
-      "bytes": 55423
+      "bytes": 56960
     },
     {
       "name": "Pseudaspididae",
       "slug": "pseudaspididae",
       "file": "packs/pseudaspididae.json",
       "count": 2,
-      "bytes": 2068
+      "bytes": 2070
     },
     {
       "name": "Pseudoxyrhophiidae",
@@ -220,7 +220,7 @@
       "slug": "xenodermidae",
       "file": "packs/xenodermidae.json",
       "count": 38,
-      "bytes": 35275
+      "bytes": 35395
     },
     {
       "name": "Xenopeltidae",
@@ -234,7 +234,7 @@
       "slug": "xenophidiidae",
       "file": "packs/xenophidiidae.json",
       "count": 2,
-      "bytes": 2113
+      "bytes": 2143
     },
     {
       "name": "Xenotyphlopidae",
