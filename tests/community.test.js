@@ -132,8 +132,34 @@ async function run() {
     /\.delete\(\)\.eq\('id', id\)\.eq\('user_id', this\.user\.id\)/.test(communityJs));
   check('source: shareable post links (#post/<id>) implemented',
     /#post\//.test(communityJs) && /postIdFromHash/.test(communityJs));
-  check('source: feed paginates with .range()',
-    /\.range\(offset/.test(communityJs));
+  check('source: feed paginates by keyset cursor (created_at desc, id desc), not offset',
+    /\.order\('created_at', \{ ascending: false \}\)\s*\.order\('id', \{ ascending: false \}\)/.test(communityJs) &&
+    /created_at\.lt\."/.test(communityJs) && /created_at\.eq\."/.test(communityJs) && /id\.lt\."/.test(communityJs) &&
+    !/listPosts\(limit, offset\)/.test(communityJs) && !/feedOffset/.test(communityJs));
+  check('source: feed dedupes by seenPostIds; feedDone/cursor from the RAW page',
+    /seenPostIds\.has\(p\.id\)/.test(communityJs) && /seenPostIds\.add\(p\.id\)/.test(communityJs) &&
+    /rawPosts\.length < FEED_PAGE/.test(communityJs) &&
+    /feedCursor = \{ created_at: lastRaw\.created_at, id: lastRaw\.id \}/.test(communityJs));
+  check('source: feed generation token drops stale pages after a reset',
+    /feedGeneration\+\+/.test(communityJs) &&
+    (communityJs.match(/generation !== feedGeneration/g) || []).length >= 3);
+  check('source: reaction click updates the card in place, never refreshes the feed',
+    (function () {
+      const i = communityJs.indexOf('Store.toggleReaction(p.id, rt.type)');
+      const handler = communityJs.slice(i, i + 700);
+      return i !== -1 && !/refreshFeedView|renderFeed/.test(handler) &&
+        /myType = result \|\| null/.test(handler) && /paintReactionBtn/.test(handler);
+    })());
+  check('source: other card actions replace one card / preserve scroll on full refresh',
+    /refreshPostCard\(card, p\.id\)/.test(communityJs) &&
+    /const scrollY = window\.scrollY/.test(communityJs) && /window\.scrollTo\(0, scrollY\)/.test(communityJs));
+  check('source: announcements reader banner on the community page (active only)',
+    /from\('announcements'\)/.test(communityJs) && /\.eq\('is_active', true\)/.test(communityJs) &&
+    /announcementsBanner/.test(communityJs) && /renderAnnouncements\(\)/.test(communityJs));
+  check('source: account switch reloads by user ID comparison (community + messages)',
+    /nextUserId !== currentUserId/.test(communityJs) && /nextUserId !== currentUserId/.test(messagesJs) &&
+    !/wasSignedIn/.test(communityJs + messagesJs) &&
+    !/!!session !==/.test(communityJs + messagesJs));
   check('source: sighting sends country CODE, not name (FK fix)',
     /COUNTRY_CODE\[countryName\]/.test(communityJs) && /country_code: code/.test(communityJs));
   check('source: sighting form has no lat/lng fields',

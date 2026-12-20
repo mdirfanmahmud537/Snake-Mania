@@ -886,9 +886,15 @@
   }
   // Collections merge by CLOUD ID first, then by NAME (local ids are 'c…'
   // timestamps, cloud ids are uuids — they never match by accident).
-  // Matching by id first means a local rename propagates to the cloud
-  // collection instead of duplicating it. Cloud wins on a name clash:
-  // keep the cloud id and union the species lists. Returns merged collections.
+  // Only an ID match may rename: a local collection that merely shares a
+  // cloud collection's name (case/whitespace aside) unions into it and
+  // keeps the CLOUD name, so a guest collection can never rename an
+  // existing cloud one. An id-matched rename re-keys byName, so a later
+  // local collection carrying the OLD name no longer matches the renamed
+  // collection (and one carrying the NEW name does). description /
+  // is_public are carried through the merge (cloud values on a match,
+  // local values on a local-only collection) instead of being dropped.
+  // Returns merged collections.
   function mergeCollections(local, cloud) {
     var byId = {};
     var byName = {};
@@ -896,18 +902,30 @@
     (cloud || []).forEach(function (c) {
       var key = String(c.name || '').trim().toLowerCase();
       if (!key) return;
-      var copy = { id: c.id, name: c.name, speciesIds: mergeIdLists(c.speciesIds || c.species_ids || [], []) };
+      var copy = { id: c.id, name: c.name, description: c.description || '', is_public: !!c.is_public,
+        speciesIds: mergeIdLists(c.speciesIds || c.species_ids || [], []) };
       byId[c.id] = copy; byName[key] = copy; out.push(copy);
     });
     (local || []).forEach(function (c) {
       var key = String(c.name || '').trim().toLowerCase();
       if (!key) return;
-      var match = (c.id && byId[c.id]) || byName[key] || null;
+      var idMatch = (c.id && byId[c.id]) || null;
+      var match = idMatch || byName[key] || null;
       if (match) {
-        match.name = c.name; // a local rename propagates (id match, not a duplicate)
+        if (idMatch && match.name !== c.name) {
+          var oldKey = String(match.name || '').trim().toLowerCase();
+          match.name = c.name; // an id-matched local rename propagates
+          if (oldKey !== key) {
+            if (byName[oldKey] === match) delete byName[oldKey];
+            byName[key] = match;
+          }
+        }
+        // A name-only match keeps the cloud name (and its
+        // description / is_public); only the species lists union.
         match.speciesIds = mergeIdLists(match.speciesIds, c.speciesIds || []);
       } else {
-        var copy2 = { id: c.id, name: c.name, speciesIds: mergeIdLists(c.speciesIds || [], []) };
+        var copy2 = { id: c.id, name: c.name, description: c.description || '', is_public: !!c.is_public,
+          speciesIds: mergeIdLists(c.speciesIds || [], []) };
         if (copy2.id) byId[copy2.id] = copy2;
         byName[key] = copy2; out.push(copy2);
       }
@@ -915,10 +933,22 @@
     return out;
   }
   // Journal merge by entry id (uuids on both sides after first sync).
+  // When both sides carry the same id, the entry with the newer
+  // updatedAt wins, so an edit made on one device is not silently
+  // overwritten by a stale copy from another. An entry with no
+  // updatedAt (a legacy local entry) is treated as the oldest, and a
+  // tie keeps the cloud copy.
+  function journalUpdatedMs(e) {
+    var t = Date.parse((e && (e.updatedAt || e.updated_at)) || '');
+    return isNaN(t) ? -Infinity : t;
+  }
   function mergeJournalEntries(local, cloud) {
     var byId = {};
     (cloud || []).forEach(function (e) { if (e && e.id) byId[e.id] = e; });
-    (local || []).forEach(function (e) { if (e && e.id && !byId[e.id]) byId[e.id] = e; });
+    (local || []).forEach(function (e) {
+      if (!e || !e.id) return;
+      if (!byId[e.id] || journalUpdatedMs(e) > journalUpdatedMs(byId[e.id])) byId[e.id] = e;
+    });
     return Object.keys(byId).map(function (k) { return byId[k]; })
       .sort(function (a, b) { return String(b.date || '').localeCompare(String(a.date || '')); });
   }
@@ -934,15 +964,24 @@
     out.sort(function (a, b) { return String(b.date || '').localeCompare(String(a.date || '')); });
     return out.slice(0, 20);
   }
-  // Stats cannot be summed (the same quiz may be counted on both sides).
-  // Derive what the history proves; keep the max for what it cannot.
+  // Stats cannot be summed (the same quiz may be counted on both sides),
+  // and the history is capped at 20 runs, so totals derived from the
+  // history alone SHRINK once a user passes 20 quizzes. Totals therefore
+  // never shrink: the totalQ/correctQ PAIR comes from the side with the
+  // larger totalQ (never a mix of one side's total with the other's
+  // correct count), floored at what the merged history itself proves.
   function mergeQuizStats(local, cloud, history) {
     var l = local || {};
     var c = cloud || {};
     var h = history || [];
+    function num(v) { var n = Number(v); return isFinite(n) && n > 0 ? n : 0; }
+    var histTotal = h.reduce(function (n, r) { return n + num(r && r.total); }, 0);
+    var histCorrect = h.reduce(function (n, r) { return n + num(r && r.score); }, 0);
+    var winner = (num(l.totalQ) > num(c.totalQ) ||
+      (num(l.totalQ) === num(c.totalQ) && num(l.correctQ) >= num(c.correctQ))) ? l : c;
     return {
-      totalQ: h.reduce(function (n, r) { return n + (r.total || 0); }, 0),
-      correctQ: h.reduce(function (n, r) { return n + (r.score || 0); }, 0),
+      totalQ: Math.max(num(winner.totalQ), histTotal),
+      correctQ: Math.max(num(winner.correctQ), histCorrect),
       cobraCorrect: Math.max(l.cobraCorrect || 0, c.cobraCorrect || 0),
       days: mergeIdLists(l.days || [], c.days || []),
       badges: mergeIdLists(l.badges || [], c.badges || [])
@@ -1040,15 +1079,26 @@
       var cloud = await fetchCollections(userId);
       if (!cloud.ok) return { ok: false, error: cloud.error };
       var merged = mergeCollections(localCols || [], cloud.collections || []);
+      var cloudById = {};
+      var syncError = null;
+      (cloud.collections || []).forEach(function (x) { cloudById[x.id] = x; });
       for (var i = 0; i < merged.length; i++) {
         var c = merged[i];
         var colId = c.id;
-        var isCloudId = !!(cloud.collections || []).some(function (x) { return x.id === c.id; });
-        if (!isCloudId) {
-          var ins = await sb.from('collections').insert({ user_id: userId, name: c.name, is_public: false }).select('id').single();
+        var cloudCol = cloudById[c.id] || null;
+        if (!cloudCol) {
+          var ins = await sb.from('collections').insert({ user_id: userId, name: c.name, description: c.description || null, is_public: !!c.is_public }).select('id').single();
           if (ins.error) continue; // keep going; local copy is still the fallback
           colId = ins.data.id;
           c.id = colId;
+        } else if (cloudCol.name !== c.name) {
+          // An id-matched local rename (mergeCollections only renames on
+          // an id match) must reach the cloud row, not just the merged
+          // local copy — otherwise the next fetch resurrects the old
+          // name. A failed rename is surfaced, never swallowed, so the
+          // caller keeps its local copy and the rename is retried.
+          var ren = await sb.from('collections').update({ name: c.name }).eq('id', colId).eq('user_id', userId);
+          if (ren.error && !syncError) syncError = ren.error.message;
         }
         if ((c.speciesIds || []).length) {
           var up = await sb.from('collection_items').upsert(
@@ -1066,6 +1116,7 @@
           }
         }
       }
+      if (syncError) return { ok: false, error: syncError, collections: merged };
       return { ok: true, collections: merged };
     } catch (e) { return { ok: false, error: failMsg(e) }; }
   }
@@ -1106,7 +1157,7 @@
     var notes = body;
     var m = body.match(/^Country: ([^\n]*)\n?([\s\S]*)$/);
     if (m) { country = m[1].trim(); notes = m[2]; }
-    return { id: j.id, date: String(j.created_at || '').slice(0, 10), speciesId: j.species_id, country: country, notes: notes, title: j.title };
+    return { id: j.id, date: String(j.created_at || '').slice(0, 10), speciesId: j.species_id, country: country, notes: notes, title: j.title, updatedAt: j.updated_at || null };
   }
 
   async function syncJournals(userId, localEntries) {
@@ -1117,16 +1168,49 @@
       var cloud = await fetchJournals(userId);
       if (!cloud.ok) return { ok: false, error: cloud.error };
       var merged = mergeJournalEntries(localEntries || [], cloud.entries || []);
+      var cloudById = {};
+      var syncError = null;
+      (cloud.entries || []).forEach(function (x) { cloudById[x.id] = x; });
       for (var i = 0; i < merged.length; i++) {
         var e = merged[i];
-        var isCloud = (cloud.entries || []).some(function (x) { return x.id === e.id; });
-        if (isCloud) continue;
-        var ins = await sb.from('journals').insert({
-          user_id: userId, title: String(e.title || (e.speciesId ? 'Journal entry' : 'Journal entry')).slice(0, 200),
+        var cloudEntry = cloudById[e.id] || null;
+        if (cloudEntry) {
+          // The merged entry differs from the cloud row only when the
+          // local copy won the merge (newer updatedAt); push that edit
+          // to the cloud instead of leaving the stale row in place.
+          // Fields the local entry does not carry (dashboard entries
+          // have no title) keep the cloud value, never a placeholder.
+          var patch = {};
+          var title = e.title ? String(e.title).slice(0, 200) : cloudEntry.title;
+          if (title !== cloudEntry.title) patch.title = title;
+          var body = (e.notes !== undefined || e.body !== undefined || e.country !== undefined)
+            ? journalBody(e).slice(0, 10000) : journalBody(cloudEntry).slice(0, 10000);
+          if (body !== journalBody(cloudEntry).slice(0, 10000)) patch.body = body;
+          var speciesId = e.speciesId !== undefined ? (e.speciesId || null) : (cloudEntry.speciesId || null);
+          if (speciesId !== (cloudEntry.speciesId || null)) patch.species_id = speciesId;
+          if (Object.keys(patch).length) {
+            var upd = await sb.from('journals').update(patch).eq('id', e.id).eq('user_id', userId);
+            if (upd.error && !syncError) syncError = upd.error.message;
+          }
+          continue;
+        }
+        var row = {
+          user_id: userId, title: String(e.title || 'Journal entry').slice(0, 200),
           body: journalBody(e).slice(0, 10000), species_id: e.speciesId || null
-        }).select('id').single();
-        if (!ins.error && ins.data) e.id = ins.data.id; // local id replaced by the cloud uuid
+        };
+        // Preserve the entry's own date as created_at: a backdated (or
+        // guest-era) entry synced today must not jump to today, which
+        // would also reorder it ahead of newer entries.
+        if (/^\d{4}-\d{2}-\d{2}$/.test(String(e.date || ''))) row.created_at = e.date + 'T00:00:00.000Z';
+        else if (e.date && !isNaN(Date.parse(e.date))) row.created_at = new Date(e.date).toISOString();
+        var ins = await sb.from('journals').insert(row).select('id').single();
+        if (ins.error) { if (!syncError) syncError = ins.error.message; continue; }
+        if (ins.data) e.id = ins.data.id; // local id replaced by the cloud uuid
       }
+      // Entries are returned even on failure so callers can persist the
+      // cloud ids of the entries that DID sync (no duplicate re-inserts
+      // on the retry); ok:false keeps the guest copy for that retry.
+      if (syncError) return { ok: false, error: syncError, entries: merged };
       return { ok: true, entries: merged };
     } catch (e) { return { ok: false, error: failMsg(e) }; }
   }

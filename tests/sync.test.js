@@ -287,6 +287,41 @@ async function run() {
       [{ id: 'uuid-1', name: 'Desert', speciesIds: ['y'] }]);
     c.check('mergeCollections: rename by cloud id does not duplicate',
       renamed.length === 1 && renamed[0].name === 'Desert Nights', JSON.stringify(renamed));
+    c.check('mergeCollections: name-only match keeps the cloud name (no guest rename)',
+      mergedCols[0].name === 'desert', JSON.stringify(mergedCols));
+    const carried = I.mergeCollections(
+      [{ id: 'c9', name: 'New', speciesIds: [], description: 'mine', is_public: true }],
+      [{ id: 'uuid-1', name: 'Desert', speciesIds: ['y'], description: 'dry places', is_public: true }]);
+    c.check('mergeCollections: description/is_public carried for cloud and local-only collections',
+      carried[0].description === 'dry places' && carried[0].is_public === true
+        && carried[1].description === 'mine' && carried[1].is_public === true,
+      JSON.stringify(carried));
+    const rekeyed = I.mergeCollections(
+      [{ id: 'uuid-1', name: 'Desert Nights', speciesIds: [] },
+       { id: 'c2', name: 'Desert', speciesIds: ['z'] },
+       { id: 'c3', name: 'desert nights', speciesIds: ['w'] }],
+      [{ id: 'uuid-1', name: 'Desert', speciesIds: ['y'] }]);
+    c.check('mergeCollections: id-matched rename re-keys byName (old name no longer matches, new name does)',
+      rekeyed.length === 2 && rekeyed[0].name === 'Desert Nights'
+        && JSON.stringify(rekeyed[0].speciesIds) === JSON.stringify(['y', 'w'])
+        && rekeyed[1].name === 'Desert',
+      JSON.stringify(rekeyed));
+    const journalMerged = I.mergeJournalEntries(
+      [{ id: 'j1', date: '2026-12-01', notes: 'local newer', updatedAt: '2026-12-02T00:00:00.000Z' },
+       { id: 'j2', date: '2026-12-01', notes: 'local older', updatedAt: '2026-11-01T00:00:00.000Z' },
+       { id: 'j3', date: '2026-12-01', notes: 'local no stamp' }],
+      [{ id: 'j1', date: '2026-12-01', notes: 'cloud older', updatedAt: '2026-12-01T00:00:00.000Z' },
+       { id: 'j2', date: '2026-12-01', notes: 'cloud newer', updatedAt: '2026-12-01T00:00:00.000Z' },
+       { id: 'j3', date: '2026-12-01', notes: 'cloud stamped', updatedAt: '2026-12-01T00:00:00.000Z' }]);
+    const journalById = {};
+    journalMerged.forEach((e) => { journalById[e.id] = e.notes; });
+    c.check('mergeJournalEntries: newer updatedAt wins per id; unstamped local loses to stamped cloud',
+      journalById.j1 === 'local newer' && journalById.j2 === 'cloud newer' && journalById.j3 === 'cloud stamped',
+      JSON.stringify(journalById));
+    const fromRow = I.journalFromRow({ id: 'j9', title: 'T', body: 'Country: Bangladesh\nsaw one', species_id: 'king-cobra', created_at: '2026-11-15T00:00:00.000Z', updated_at: '2026-12-01T10:00:00.000Z' });
+    c.check('journalFromRow: carries updatedAt (and splits country/notes)',
+      fromRow.updatedAt === '2026-12-01T10:00:00.000Z' && fromRow.country === 'Bangladesh' && fromRow.notes === 'saw one',
+      JSON.stringify(fromRow));
     const h = I.mergeQuizHistory(
       [{ date: '2026-12-01', diff: 'mixed', daily: false, score: 4, total: 5 }],
       [{ date: '2026-12-01', diff: 'mixed', daily: false, score: 4, total: 5 }, { date: '2026-11-30', diff: 'expert', daily: false, score: 6, total: 8 }]);
@@ -294,9 +329,21 @@ async function run() {
       h.length === 2 && h[0].date === '2026-12-01', JSON.stringify(h.map((x) => x.date)));
     const stats = I.mergeQuizStats({ totalQ: 99, correctQ: 99, cobraCorrect: 2, days: ['2026-12-01'], badges: ['first-quiz'] },
       { totalQ: 50, correctQ: 40, cobraCorrect: 5, days: ['2026-11-30'], badges: ['perfect'] }, h);
-    c.check('mergeQuizStats: totals derived from merged history (not summed), cobra max, days/badges union',
-      stats.totalQ === 13 && stats.correctQ === 10 && stats.cobraCorrect === 5 && stats.days.length === 2 && stats.badges.length === 2,
+    c.check('mergeQuizStats: totals never shrink — larger side pair wins (99/99, not the 13/10 history sums), cobra max, days/badges union',
+      stats.totalQ === 99 && stats.correctQ === 99 && stats.cobraCorrect === 5 && stats.days.length === 2 && stats.badges.length === 2,
       JSON.stringify(stats));
+    // Totals-never-shrink guards: cloud larger, history larger than
+    // both sides, and the pair rule (no mixing one side's total with
+    // the other's correct count).
+    const cloudBigger = I.mergeQuizStats({ totalQ: 50, correctQ: 40 }, { totalQ: 99, correctQ: 90 }, h);
+    c.check('mergeQuizStats: cloud-larger totals win (99/90 over local 50/40)',
+      cloudBigger.totalQ === 99 && cloudBigger.correctQ === 90, JSON.stringify(cloudBigger));
+    const historyBigger = I.mergeQuizStats({ totalQ: 5, correctQ: 5 }, { totalQ: 8, correctQ: 4 }, h);
+    c.check('mergeQuizStats: totals floored at the merged history sums (13/10)',
+      historyBigger.totalQ === 13 && historyBigger.correctQ === 10, JSON.stringify(historyBigger));
+    const pairRule = I.mergeQuizStats({ totalQ: 50, correctQ: 40 }, { totalQ: 99, correctQ: 10 }, h);
+    c.check('mergeQuizStats: totalQ/correctQ stay a pair from the larger-totalQ side (99/10, not 99/40)',
+      pairRule.totalQ === 99 && pairRule.correctQ === 10, JSON.stringify(pairRule));
     c.check('mergeRecentIds: local-first, capped at 10',
       I.mergeRecentIds(['a', 'b'], ['b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l']).length === 10);
     const mapped = I.mapSpeciesRow(
@@ -327,6 +374,95 @@ async function run() {
     c.check('unfavourite removes from the cloud too (delete call issued for the dropped id)',
       r2.ok && !!del && del.filters.some((f) => f[0] === 'eq' && f[1] === 'species_id' && f[2] === 'b'),
       JSON.stringify(client.calls.map((x) => [x.op, x.filters])));
+  }
+
+  // ---- 7b. Collection rename reaches the cloud; journal edits + dates sync ----
+  {
+    const client = makeClient((table, q) => {
+      if (table === 'collections' && q._op === 'select') {
+        return { data: [{ id: 'uuid-1', name: 'Desert', description: 'dry places', is_public: true }], error: null };
+      }
+      if (table === 'collection_items' && q._op === 'select') return { data: [{ species_id: 'y' }], error: null };
+      return { data: [], error: null };
+    });
+    const { Sync } = bootSync(mockAuth(true, client));
+    const r = await Sync.syncCollections('user-1', [{ id: 'uuid-1', name: 'Desert Nights', speciesIds: ['x'] }]);
+    const ren = client.calls.find((x) => x.table === 'collections' && x.op === 'update');
+    c.check('syncCollections: id-matched rename issues a collections UPDATE with the new name',
+      r.ok === true && !!ren && ren.patch && ren.patch.name === 'Desert Nights'
+        && ren.filters.some((f) => f[0] === 'eq' && f[1] === 'id' && f[2] === 'uuid-1')
+        && ren.filters.some((f) => f[0] === 'eq' && f[1] === 'user_id' && f[2] === 'user-1'),
+      JSON.stringify(client.calls.filter((x) => x.table === 'collections')));
+    c.check('syncCollections: merged rename keeps cloud description/is_public',
+      r.collections.length === 1 && r.collections[0].name === 'Desert Nights'
+        && r.collections[0].description === 'dry places' && r.collections[0].is_public === true,
+      JSON.stringify(r.collections));
+
+    const failClient = makeClient((table, q) => {
+      if (table === 'collections' && q._op === 'select') {
+        return { data: [{ id: 'uuid-1', name: 'Desert', description: '', is_public: false }], error: null };
+      }
+      if (table === 'collections' && q._op === 'update') return { data: null, error: { message: 'rename denied' } };
+      if (table === 'collection_items' && q._op === 'select') return { data: [], error: null };
+      return { data: [], error: null };
+    });
+    const { Sync: SyncFail } = bootSync(mockAuth(true, failClient));
+    const rf = await SyncFail.syncCollections('user-1', [{ id: 'uuid-1', name: 'Desert Nights', speciesIds: [] }]);
+    c.check('syncCollections: a failed rename update is surfaced (ok:false), never swallowed',
+      rf.ok === false && /rename denied/.test(rf.error || '') && rf.collections[0].name === 'Desert Nights',
+      JSON.stringify(rf));
+  }
+  {
+    const client = makeClient((table, q) => {
+      if (table === 'journals' && q._op === 'select') {
+        return { data: [{ id: 'uuid-j1', title: 'Old title', body: 'Country: Bangladesh\nold notes', species_id: 'king-cobra', created_at: '2026-11-01T00:00:00.000Z', updated_at: '2026-11-02T00:00:00.000Z' }], error: null };
+      }
+      if (table === 'journals' && q._op === 'insert') return { data: [{ id: 'uuid-j2' }], error: null };
+      return { data: [], error: null };
+    });
+    const { Sync } = bootSync(mockAuth(true, client));
+    const r = await Sync.syncJournals('user-1', [
+      { id: 'uuid-j1', date: '2026-11-01', title: 'New title', speciesId: 'monocled-cobra', country: 'Bangladesh', notes: 'new notes', updatedAt: '2026-12-01T00:00:00.000Z' },
+      { id: 'jlocal', date: '2026-11-15', speciesId: 'king-cobra', country: 'Bangladesh', notes: 'backdated entry', updatedAt: '2026-12-01T00:00:00.000Z' },
+    ]);
+    const upd = client.calls.find((x) => x.table === 'journals' && x.op === 'update');
+    c.check('syncJournals: newer local entry updates title/body/species_id on the cloud row',
+      r.ok === true && !!upd && upd.patch.title === 'New title'
+        && upd.patch.body === 'Country: Bangladesh\nnew notes'
+        && upd.patch.species_id === 'monocled-cobra'
+        && upd.filters.some((f) => f[0] === 'eq' && f[1] === 'id' && f[2] === 'uuid-j1')
+        && upd.filters.some((f) => f[0] === 'eq' && f[1] === 'user_id' && f[2] === 'user-1'),
+      JSON.stringify(client.calls.filter((x) => x.table === 'journals')));
+    const ins = client.calls.find((x) => x.table === 'journals' && x.op === 'insert');
+    const insRow = ins && (Array.isArray(ins.rows) ? ins.rows[0] : ins.rows);
+    c.check('syncJournals: insert carries created_at from the entry date (backdated entry keeps its date)',
+      !!insRow && insRow.created_at === '2026-11-15T00:00:00.000Z' && insRow.species_id === 'king-cobra',
+      JSON.stringify(insRow));
+    c.check('syncJournals: merged entries carry updatedAt and the new cloud id',
+      r.entries.some((e) => e.id === 'uuid-j1' && e.updatedAt === '2026-12-01T00:00:00.000Z')
+        && r.entries.some((e) => e.id === 'uuid-j2'),
+      JSON.stringify(r.entries));
+  }
+  {
+    // Quiz write-through merge: cloud totals (99/99) must survive a
+    // stale local copy (50/40) — the saveQuizPrefs overwrite used to
+    // shrink them.
+    const client = makeClient((table, q) => {
+      if (table === 'user_preferences' && q._op === 'select') {
+        return { data: [{ prefs: { quiz_history: [], quiz_stats: { totalQ: 99, correctQ: 99, cobraCorrect: 1, days: [], badges: [] } } }], error: null };
+      }
+      return { data: [], error: null };
+    });
+    const { Sync } = bootSync(mockAuth(true, client));
+    const r = await Sync.syncQuizPrefs('user-1',
+      [{ date: '2026-12-01', diff: 'mixed', daily: false, score: 4, total: 5 }],
+      { totalQ: 50, correctQ: 40, cobraCorrect: 0, days: [], badges: [] });
+    const up = client.calls.find((x) => x.table === 'user_preferences' && x.op === 'upsert');
+    const upRow = up && (Array.isArray(up.rows) ? up.rows[0] : up.rows);
+    c.check('syncQuizPrefs: totals never shrink through the merge (cloud 99/99 survives local 50/40)',
+      r.ok === true && r.stats.totalQ === 99 && r.stats.correctQ === 99
+        && upRow && upRow.prefs.quiz_stats.totalQ === 99 && upRow.prefs.quiz_stats.correctQ === 99,
+      JSON.stringify(r.stats) + ' ' + JSON.stringify(upRow && upRow.prefs.quiz_stats));
   }
 
   // ---- 8. Account-switch isolation via namespaced keys ----

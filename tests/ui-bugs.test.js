@@ -106,6 +106,14 @@ async function run() {
   c.check('taxonomy singular: 1 genus, not 1 genera',
     script.includes("genusCount===1?'genus':'genera'"));
 
+  // 7. Small-text floor: nothing below 11px in style.css
+  const smallFonts = [
+    ...css.matchAll(/font-size\s*:\s*([0-9]+(?:\.[0-9]+)?)px/g),
+    ...css.matchAll(/\bfont\s*:[^;}]*?\b([0-9]+(?:\.[0-9]+)?)px/g),
+  ].filter((m) => parseFloat(m[1]) < 11);
+  c.check('small-text floor: no font-size below 11px in style.css (incl. font shorthand)',
+    smallFonts.length === 0, smallFonts.map((m) => m[0]).join(', '));
+
   console.log(`\nUI bugs: ${c.pass} passed, ${c.fail} failed`);
   return { pass: c.pass, fail: c.fail };
 }

@@ -36,6 +36,12 @@
 // comment in script.js now states the post-enrichment unknown count
 // (2,526, not the pre-seed-006 3,933). A precached file changed after
 // the v8.0.13 bump, so version AND ?v= strings bump together (18 -> 19).
+// v8.0.22 (2026-12-20, cache bump): leftover-bug fix round — sync merge
+// (collection rename/journal/quiz totals), community keyset feed +
+// in-place reactions, admin species combobox, recently-viewed hydration,
+// account-switch ID checks, atlas boundary retry, ecosystem diet regex,
+// 11px text floor, language selector on feature pages. Precached files
+// changed, so version AND ?v= strings bump together (26 -> 27).
 // v8.0.21 (2026-12-20, cache bump): species-details enrichment (seed 007)
 // — checklist species now carry common names (3,535/3,933), recorded
 // countries (3,878) and IUCN categories (3,143); copy updated with
@@ -130,23 +136,23 @@
 // Apple/Amazon buttons) long after the fix was pushed. The worker only
 // updates when sw.js itself changes, so EVERY release that touches a
 // precached asset must bump this — no exceptions.
-const CACHE_VERSION = 'v8.0.21';
+const CACHE_VERSION = 'v8.0.22';
 const CACHE_PREFIX = 'snake-menia-';
 const STATIC_CACHE = 'snake-menia-v4-static-' + CACHE_VERSION;
 const RUNTIME_CACHE = 'snake-menia-v4-runtime-' + CACHE_VERSION;
 const RUNTIME_MAX_ENTRIES = 300;
 const MAX_CACHEABLE_BYTES = 5 * 1024 * 1024; // 5 MB — never cache anything larger
 
-// Revision-aware precache. The ?v=26 strings MUST match the HTML pages exactly.
-// All pages now load style.css/data.js with ?v=26 (V4.0 Phase I unification),
+// Revision-aware precache. The ?v=27 strings MUST match the HTML pages exactly.
+// All pages now load style.css/data.js with ?v=27 (V4.0 Phase I unification),
 // so no unversioned duplicates are precached. Species pages (species/*.html)
 // are NOT precached (326 files) — they are runtime-cached on first visit.
 const PRECACHE_URLS = [
   './',
   './index.html',
-  './style.css?v=26',
-  './script.js?v=26',
-  './data.js?v=26',
+  './style.css?v=27',
+  './script.js?v=27',
+  './data.js?v=27',
   './manifest.webmanifest',
   './offline.html',
   './404.html',
@@ -173,23 +179,23 @@ const PRECACHE_URLS = [
   // Phase 2: the vendored Supabase UMD + the Capacitor bridge are same-origin
   // public assets — precache them so auth + native wiring work offline.
   './supabase/supabase.js',
-  './js/capacitor.js?v=26',
+  './js/capacitor.js?v=27',
   // Track C: the DB-first paginated loader + the dynamic species template
   // + the offline-pack manifest, so paginated browsing and per-family
   // offline packs work without a network round-trip. The 404 redirect
   // (js/404.js) sends missing species URLs to the dynamic template.
-  './supabase/pagination.js?v=26',
+  './supabase/pagination.js?v=27',
   './species/index.html',
-  './js/species-page.js?v=26',
+  './js/species-page.js?v=27',
   './js/404.js',
   './packs/manifest.json',
   // Self-hosted atlas (V8.0): local Leaflet + atlas module + Natural Earth
   // GeoJSON. No tile server, no API key — these are same-origin public
   // assets, safe to precache for offline map use.
-  './assets/leaflet/leaflet.css?v=26',
-  './assets/leaflet/leaflet.js?v=26',
-  './js/atlas.js?v=26',
-  './data/countries-110m.geojson?v=26',
+  './assets/leaflet/leaflet.css?v=27',
+  './assets/leaflet/leaflet.js?v=27',
+  './js/atlas.js?v=27',
+  './data/countries-110m.geojson?v=27',
   // Local snake photos (V8.0 image repair): the manifest + the designed
   // no-photo placeholder are precached so the photo system works offline.
   // The 648 hosted photos themselves are runtime-cached on first view
@@ -200,8 +206,8 @@ const PRECACHE_URLS = [
   // Native i18n (V8.0): core + selector + the two complete dictionaries
   // (en + bn) are precached so language switching works offline. The other
   // 20 dictionaries are runtime-cached on first use (same-origin .json).
-  './js/i18n.js?v=26',
-  './js/language-selector.js?v=26',
+  './js/i18n.js?v=27',
+  './js/language-selector.js?v=27',
   './locales/en.json',
   './locales/bn.json',
   // Round 2 Universe pages (Phases 5-7) and the Phase 3 page scripts that
@@ -232,12 +238,12 @@ const PRECACHE_URLS = [
   './js/leaderboard.js',
   './js/font-loader.js',
   './js/auth-check.js',
-  './js/auth-page.js?v=26',
-  './js/nav-toggle.js?v=26',
-  './js/install-page.js?v=26',
+  './js/auth-page.js?v=27',
+  './js/nav-toggle.js?v=27',
+  './js/install-page.js?v=27',
   // Passport and dashboard offline auth: the Supabase sync module and the
   // site config the passport page loads (config.js and auth.js are above).
-  './supabase/sync.js?v=26',
+  './supabase/sync.js?v=27',
   './supabase/site_config.js',
   './supabase/storage.js',
 ];

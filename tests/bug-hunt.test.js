@@ -38,16 +38,16 @@ async function run() {
   c.check('no nav-open class remains in page scripts',
     !['js/ai-scanner.js','js/anatomy.js','js/leaderboard.js'].some((f) => read(f).includes('nav-open')));
   c.check('previously dead mobile-nav pages load shared toggle',
-    ['museum.html','ecosystem.html','myths.html','passport.html','battle.html'].every((f) => read(f).includes('js/nav-toggle.js?v=26')));
+    ['museum.html','ecosystem.html','myths.html','passport.html','battle.html'].every((f) => read(f).includes('js/nav-toggle.js?v=27')));
   c.check('privacy/dashboard/auth/leaderboard stale copy removed',
     !read('privacy.html').includes('No Supabase backend is connected yet') && !read('privacy.html').includes('Google Translate')
     && !read('dashboard.html').includes('Account sync is not connected yet') && !read('dashboard.html').includes('SETUP_GUIDE.md')
     && !read('auth.html').includes('needs the Google provider enabled') && !read('leaderboard.html').includes('snake-menia-quiz-history'));
   c.check('manifest/sw/package copy and version current',
     read('manifest.webmanifest').includes('4,252 living snake species') && !sw.includes('Snake Menia needs')
-    && sw.includes("CACHE_VERSION = 'v8.0.21'") && JSON.parse(read('package.json')).version === '8.0.21');
+    && sw.includes("CACHE_VERSION = 'v8.0.22'") && JSON.parse(read('package.json')).version === '8.0.22');
   c.check('precache exact versioned URLs + storage.js',
-    ['./js/capacitor.js?v=26','./js/auth-page.js?v=26','./js/nav-toggle.js?v=26','./js/install-page.js?v=26','./supabase/storage.js'].every((u) => sw.includes("'" + u + "'")));
+    ['./js/capacitor.js?v=27','./js/auth-page.js?v=27','./js/nav-toggle.js?v=27','./js/install-page.js?v=27','./supabase/storage.js'].every((u) => sw.includes("'" + u + "'")));
   c.check('accessibility fixes: passport label, anatomy group, contrast, h1s',
     read('js/passport.js').includes("aria-label', 'Countries stamped'") && !read('anatomy.html').includes('role="img"')
     && css.includes('.page-404 a.btn') && css.includes('background:#e07a4a;color:#1e1812')
@@ -56,7 +56,7 @@ async function run() {
     read('js/evolution.js').includes("' genus'") && read('js/evolution.js').includes("' family'")
     && css.includes('.detail-field b .flag-fallback{display:inline-flex}'));
   c.check('footer links/version/emblem fixed',
-    index.includes('href="privacy.html">Privacy') && index.includes('v8.0.21') && !index.includes('NATRICIDAE'));
+    index.includes('href="privacy.html">Privacy') && index.includes('v8.0.22') && !index.includes('NATRICIDAE'));
   c.check('copy honesty: 326 profiled, 324 with a verified image (314 photos + 10 illustrations)',
     index.includes('326 fully profiled (324 with a verified image)')
     && read('README.md').includes('324 with a verified image: 314 photographs + 10 labelled historical illustrations')
@@ -96,6 +96,37 @@ async function run() {
     && index.includes('class="skip-link"') && sw.includes("'./messages.html'") && sw.includes("'./messages.js'"));
   c.check('v8.0.20 venom-type options carry English values (i18n-safe)',
     index.includes('<option value="Neurotoxic"') && index.includes('<option value="Anticoagulant"'));
+
+  const community = read('community.js');
+  const messages = read('messages.js');
+  const admin = read('admin.js');
+  const adminHtml = read('admin.html');
+  c.check('community feed: keyset cursor paging, dedupe, generation guard (no offset)',
+    community.includes("created_at.lt.\"") && community.includes('seenPostIds') &&
+    community.includes('feedGeneration') && !community.includes('feedOffset') &&
+    !community.includes('listPosts(limit, offset)'));
+  c.check('community reactions update in place; full refresh preserves scrollY',
+    (function () {
+      const i = community.indexOf('Store.toggleReaction(p.id, rt.type)');
+      return i !== -1 && !community.slice(i, i + 700).includes('refreshFeedView') &&
+        community.includes('window.scrollTo(0, scrollY)');
+    })());
+  c.check('admin species pickers: server-search combobox, no 1000-row truncation',
+    !admin.includes('.limit(1000)') && admin.includes('searchSpeciesOptions') &&
+    admin.includes(".limit(50)") && admin.includes('common_name.ilike.%') &&
+    ['imageSpeciesSearch','refSpeciesSearch','countrySpeciesSearch'].every((id) => adminHtml.includes('id="' + id + '"')) &&
+    admin.includes('Showing ') && admin.includes('of ') && admin.includes('matches — type to narrow'));
+  c.check('admin user_roles fetched by range loop with user_id order (no row-cap truncation)',
+    admin.includes("from('user_roles').select('user_id,role').order('user_id').range(from, from + page - 1)"));
+  c.check('announcements are really read on community page; achievements honestly labelled stored-only',
+    community.includes("from('announcements')") && community.includes('announcementsBanner') &&
+    adminHtml.includes('shown as a banner at the top of the Community page') &&
+    adminHtml.includes('Stored only — not shown in the app yet') &&
+    admin.includes("toast('Achievement stored — not shown in the app yet.')") &&
+    !adminHtml.includes('the app reads this table'));
+  c.check('account switch: community + messages reload on user-ID change, not signed-in boolean',
+    community.includes('nextUserId !== currentUserId') && messages.includes('nextUserId !== currentUserId') &&
+    !community.includes('wasSignedIn') && !messages.includes('wasSignedIn'));
 
   // Behavioural: habitat count equals library total; reset clears collection.
   const { window, document } = boot('http://localhost/?browse=local');

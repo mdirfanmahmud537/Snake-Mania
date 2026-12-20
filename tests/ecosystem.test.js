@@ -80,10 +80,19 @@ async function run() {
     c.check('Out-of-range parameters are clamped (habitat 150->90, years 0->1, predation -1->0)',
       clamped.habitatLoss === 90 && clamped.years === 1 && clamped.predation === 0);
     const diet = E.dietMentions(SNAKES);
-    c.check('Diet mentions counted from real data: rodents 171 of 326',
-      diet['Rodents'] === 171, 'got ' + diet['Rodents']);
+    c.check('Diet mentions counted from real data: rodents 167 of 326',
+      diet['Rodents'] === 167, 'got ' + diet['Rodents']);
     c.check('Diet mentions: other snakes 26, fish 53 (free-text counts, not invented)',
       diet['Other snakes'] === 26 && diet['Fish'] === 53);
+    // Word-boundary guard: "vertebrates"/"invertebrates" contain "rat"
+    // but are not rodents; plurals (rats, mice) still count.
+    const boundary = E.dietMentions([
+      { diet: 'Other snakes and small vertebrates' },
+      { diet: 'Spiders, insects and other small invertebrates' },
+      { diet: 'Rats, mice and other rodents' },
+    ]);
+    c.check('Diet mentions: vertebrates/invertebrates are not rodents (word boundaries)',
+      boundary['Rodents'] === 1, 'got ' + boundary['Rodents']);
     window.close();
   }
 
@@ -103,8 +112,8 @@ async function run() {
     c.check('Carrying-capacity note present',
       /1000/.test(document.getElementById('ecoCarrying').textContent));
     const dietText = document.getElementById('ecoDietFacts').textContent;
-    c.check('Real-data diet panel shows live counts (rodents 171 of 326)',
-      /Rodents: mentioned in the diet of 171 of 326 species/.test(dietText));
+    c.check('Real-data diet panel shows live counts (rodents 167 of 326)',
+      /Rodents: mentioned in the diet of 167 of 326 species/.test(dietText));
     // Preset: habitat loss 40%
     const preset = Array.from(document.querySelectorAll('#ecoPresets .tab-btn'))
       .find((b) => b.textContent.trim() === 'Habitat loss 40%');
