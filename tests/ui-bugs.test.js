@@ -72,10 +72,10 @@ async function run() {
     && !script.includes("{id:'habitats'"));
   c.check('header status stays Online while the database is loaded',
     script.includes('Database unavailable') && script.includes('const dbOn=dbBrowse||liveSpeciesOn;'));
-  c.check('counters paint immediately (4,252 hero, 4252/876/850/2526 strip)',
+  c.check('counters paint immediately (4,252 hero, 4252/989/874/2389 strip)',
     index.includes('<span data-total>4,252</span>')
     && index.includes('data-count="4252" id="totalStat">4252<')
-    && index.includes('data-count="2526" id="unknownStat">2526<')
+    && index.includes('data-count="2389" id="unknownStat">2389<')
     && !script.includes('setTotals(null)'));
 
   // 5. Quiz & navigation

@@ -494,10 +494,10 @@ async function run() {
         if (r.venomBasis === 'family_inferred') familyInferred++;
         else if (r.venomBasis === 'genus_inferred') genusInferred++;
         else if (r.venomBasis) inferredShapeBad++;
-        // Seed 006 shape: an inferred rating is 3 or 0 and never carries
-        // an invented venom type.
+        // Seeds 006+008e shape: an inferred rating is 0-3 and never
+        // carries an invented venom type.
         if (r.venomBasis && (r.venomUnknown !== false || (r.venom && r.venom.length) ||
-            (r.rating !== 3 && r.rating !== 0))) inferredShapeBad++;
+            !(r.rating >= 0 && r.rating <= 3))) inferredShapeBad++;
       }
     }
     c.check('pack family counts sum to 4,252 with no duplicate ids and every row valid',
@@ -506,17 +506,16 @@ async function run() {
       sqlLeak === 0, sqlLeak + ' files');
     c.check('manifest totalBytes matches the sum of pack bytes',
       manifest.totalBytes === manifest.families.reduce((s, f) => s + f.bytes, 0));
-    // Venom consistency (2026-12-12): the packs must reproduce the hosted
-    // DB strip after seed 006 — 876 / 850 / 2,526, with 1,407 inferred
-    // (1,355 family + 52 genus). Before this fix the packs read
-    // 224 / 95 / 3,933, contradicting the live site offline.
-    c.check('pack venom split matches the live strip: 876 venomous / 850 non-venomous / 2,526 unknown',
-      venomous === 876 && nonVenomous === 850 && venomUnknown === 2526,
+    // Venom consistency: the packs must reproduce the hosted DB strip
+    // after seeds 006+008e — 989 / 874 / 2,389, with 1,538 inferred
+    // (1,469 family + 69 genus).
+    c.check('pack venom split matches the live strip: 989 venomous / 874 non-venomous / 2,389 unknown',
+      venomous === 989 && nonVenomous === 874 && venomUnknown === 2389,
       venomous + ' / ' + nonVenomous + ' / ' + venomUnknown);
-    c.check('pack inferred venom: 1,407 (1,355 family + 52 genus), seed-006 shape, manifest agrees',
-      familyInferred === 1355 && genusInferred === 52 && inferredShapeBad === 0 &&
-      manifest.venomInferred === 1407 && manifest.venomFamilyInferred === 1355 &&
-      manifest.venomGenusInferred === 52,
+    c.check('pack inferred venom: 1,538 (1,469 family + 69 genus), seed shape, manifest agrees',
+      familyInferred === 1469 && genusInferred === 69 && inferredShapeBad === 0 &&
+      manifest.venomInferred === 1538 && manifest.venomFamilyInferred === 1469 &&
+      manifest.venomGenusInferred === 69,
       familyInferred + ' family + ' + genusInferred + ' genus, ' + inferredShapeBad + ' shape problems');
     const elapidae = JSON.parse(fs.readFileSync(path.join(DIR, 'packs', 'elapidae.json'), 'utf8'));
     const kc = elapidae.species.find((s) => s.id === 'king-cobra');
