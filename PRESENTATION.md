@@ -1,4 +1,4 @@
-# How to present Snake Menia — 2-minute demo
+# How to present Snake Mania — 2-minute demo
 
 **Developed by Md Irfan Mahmud**
 

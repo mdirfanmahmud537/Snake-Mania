@@ -1,4 +1,4 @@
-# Snake Menia Premium — Community & Messaging Guide (V7.0)
+# Snake Mania Premium — Community & Messaging Guide (V7.0)
 
 Community (`community.html` / `community.js`) and private messaging
 (`messages.html` / `messages.js`), backed by Supabase. Everything here

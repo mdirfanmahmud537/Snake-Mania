@@ -333,7 +333,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
     const history = store.get(HISTORY_KEY, []);
     history.unshift({
       a: result.a.name, b: result.b.name, aId: result.a.id, bId: result.b.id,
-      arena: result.a.arena.name, winner: result.winner === 'draw' ? 'Draw' : (result.winner === 'a' ? result.a.name : result.b.name),
+      arena: result.a.arena.name, arenaId: result.a.arena.id, winner: result.winner === 'draw' ? 'Draw' : (result.winner === 'a' ? result.a.name : result.b.name),
       score: result.a.total + '–' + result.b.total, at: new Date().toISOString(),
     });
     store.set(HISTORY_KEY, history.slice(0, HISTORY_LIMIT));
@@ -345,8 +345,8 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
     if (unlocked.indexOf(id) === -1) {
       unlocked.push(id);
       store.set(ACHIEVEMENTS_KEY, unlocked);
+      renderAchievements();
     }
-    renderAchievements();
   }
 
   function renderHistory() {
@@ -366,6 +366,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
       btn.addEventListener('click', () => {
         fillPicker($('pickerA'), h.aId);
         fillPicker($('pickerB'), h.bId);
+        if (h.arenaId && $('arenaSelect')) $('arenaSelect').value = h.arenaId;
         runBattleFromPickers();
         window.scrollTo({ top: $('resultSection').offsetTop - 80, behavior: 'smooth' });
       });

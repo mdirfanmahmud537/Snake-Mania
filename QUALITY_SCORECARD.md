@@ -1,4 +1,4 @@
-# Quality Scorecard — Snake Menia Premium V8.0
+# Quality Scorecard — Snake Mania Premium V8.0
 
 **Evaluated:** 2026-12-02 Dhaka · **Evaluator:** agent Q (all numbers run by me in this turn unless marked) · **Target:** 10/10 per category.
 **Rule applied:** no category scores 10/10 unless the functionality is implemented AND tested in the environment it runs in. Live-only behaviours (hosted Supabase, real browser, public URL) cap their categories until verified there. No score is raised above its evidence — in particular Performance cannot be 9–10 with Home at 70–72, and Accessibility cannot be 10/10 without a screen-reader pass.

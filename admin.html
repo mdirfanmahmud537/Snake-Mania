@@ -7,20 +7,22 @@
 <title>Admin Dashboard — Snake Mania Premium</title>
 <meta name="description" content="Snake Mania admin dashboard: species, images, references, users, moderation, announcements and audit logs.">
 <meta name="robots" content="noindex, nofollow">
-<link rel="icon" type="image/svg+xml" href="favicon.svg">
-<link rel="stylesheet" href="style.css?v=24">
+<link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="style.css?v=25">
 </head>
 <body class="page-admin">
+  <a class="skip-link" href="#main">Skip to main content</a>
 <header class="site-header"><div class="container nav-wrap">
-  <a class="brand" href="index.html"><span class="brand-mark"><svg viewBox="0 0 52 52"><path d="M39 9C26 1 9 10 13 22c2 7 13 8 22 13 9 5 2 15-9 12-5-1-8-4-9-8"/><circle cx="39" cy="9" r="4"/></svg></span><span class="brand-text">SNAKE <b>MANIA</b><small>THE LIVING SNAKE ENCYCLOPEDIA</small></span></a>
+  <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 52 52"><path d="M39 9C26 1 9 10 13 22c2 7 13 8 22 13 9 5 2 15-9 12-5-1-8-4-9-8"/><circle cx="39" cy="9" r="4"/></svg></span><span class="brand-text">SNAKE <b>MANIA</b><small>THE LIVING SNAKE ENCYCLOPEDIA</small></span></a>
   <nav class="main-nav" id="mainNav">
     <a href="index.html" data-i18n="nav.encyclopedia">Encyclopedia</a><a href="dashboard.html" data-i18n="nav.dashboard">Dashboard</a><a href="community.html" data-i18n="nav.community">Community</a><a href="admin.html" data-i18n="nav.admin">Admin</a><a href="privacy.html" data-i18n="nav.privacy">Privacy</a><a href="install.html" data-i18n="nav.installApp">Install app</a>
   </nav>
   <div data-lang-selector></div>
-  <button class="menu-toggle" id="menuToggle" type="button" aria-expanded="false" aria-label="Menu"><svg class="icon icon-burger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><svg class="icon icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <button class="menu-toggle" id="menuToggle" type="button" aria-controls="mainNav" aria-expanded="false" aria-label="Menu"><svg class="icon icon-burger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><svg class="icon icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
 </div></header>
 
-<main class="container admin-wrap">
+<main id="main" class="container admin-wrap">
   <div class="admin-head">
     <div class="section-kicker">Admin Dashboard</div>
     <h1>Content <em>management.</em></h1>
@@ -33,7 +35,7 @@
   </div>
 
   <div id="adminApp" hidden>
-    <div class="tabs" role="tablist" aria-label="Admin sections">
+    <div class="tabs" role="group" aria-label="Admin sections">
       <button class="tab-btn active" data-tab="overview" type="button">Overview</button>
       <button class="tab-btn" data-tab="species" type="button">Species</button>
       <button class="tab-btn" data-tab="images" type="button">Images</button>
@@ -50,13 +52,13 @@
 
     <section class="tab-panel active" id="tab-overview">
       <div class="card"><h2>Overview</h2><p class="sub">Live counts from the database.</p><div class="stat-grid" id="overviewStats"></div></div>
-      <div class="card"><h3>How admin access works</h3><p class="sub">Your role comes from the <code>user_roles</code> table. A user cannot change their own role — only an existing admin can grant roles, enforced by Row Level Security. The first admin is created with the <code>bootstrap_first_admin()</code> function (see SETUP_GUIDE.md). Every action on this page is written to <code>admin_audit_logs</code>.</p></div>
+      <div class="card"><h3>How admin access works</h3><p class="sub">Your role comes from the <code>user_roles</code> table. A user cannot change their own role — only an existing admin can grant roles, enforced by Row Level Security. The first admin is created with the <code>bootstrap_first_admin()</code> function (see SETUP_GUIDE.md). Actions taken through these admin tools are written to <code>admin_audit_logs</code>.</p></div>
     </section>
 
     <section class="tab-panel" id="tab-species">
       <div class="card"><h2>Species management</h2><p class="sub">Edit species information or archive incorrect records. Archived species are hidden from the public encyclopedia. Every save writes a content version and an audit-log entry, and bumps the public content version so the encyclopedia picks the change up.</p>
         <div class="field"><label for="speciesSearch">SEARCH SPECIES</label><input id="speciesSearch" type="search" placeholder="Type a common or scientific name…"></div>
-        <div class="table-wrap"><table class="admin-table"><thead><tr><th>COMMON NAME</th><th>SCIENTIFIC</th><th>FAMILY</th><th>RATING</th><th>STATUS</th><th></th></tr></thead><tbody id="speciesTableBody"></tbody></table></div>
+        <div class="table-wrap"><table class="admin-table"><thead><tr><th scope="col">COMMON NAME</th><th scope="col">SCIENTIFIC</th><th scope="col">FAMILY</th><th scope="col">RATING</th><th scope="col">STATUS</th><th scope="col"></th></tr></thead><tbody id="speciesTableBody"></tbody></table></div>
         <div class="row-actions u-row-spaced">
           <button class="btn btn-outline btn-small" id="speciesPrevBtn" type="button">← Previous</button>
           <button class="btn btn-outline btn-small" id="speciesNextBtn" type="button">Next →</button>
@@ -136,7 +138,7 @@
     <section class="tab-panel" id="tab-users">
       <div class="card"><h2>User management</h2><p class="sub">Change roles, or suspend abusive accounts. Accounts are never deleted from here — deletion is the user's own request (see <a href="privacy.html">Privacy</a>).</p>
         <div id="suspendNote" class="migration-box" hidden></div>
-        <div class="table-wrap"><table class="admin-table"><thead><tr><th>USER</th><th>EMAIL / ID</th><th>ROLE</th><th>PUBLIC</th><th>CREATED</th><th></th></tr></thead><tbody id="usersTableBody"></tbody></table></div>
+        <div class="table-wrap"><table class="admin-table"><thead><tr><th scope="col">USER</th><th scope="col">EMAIL / ID</th><th scope="col">ROLE</th><th scope="col">PUBLIC</th><th scope="col">CREATED</th><th scope="col"></th></tr></thead><tbody id="usersTableBody"></tbody></table></div>
       </div>
     </section>
 
@@ -180,7 +182,7 @@
 
     <section class="tab-panel" id="tab-audit">
       <div class="card"><h2>Audit logs</h2><p class="sub">Every admin action on this page writes a row here — who did what, to which record, and when.</p>
-        <div class="table-wrap"><table class="admin-table"><thead><tr><th>WHEN</th><th>ADMIN</th><th>ACTION</th><th>TARGET</th><th>DETAILS</th></tr></thead><tbody id="auditTableBody"></tbody></table></div>
+        <div class="table-wrap"><table class="admin-table"><thead><tr><th scope="col">WHEN</th><th scope="col">ADMIN</th><th scope="col">ACTION</th><th scope="col">TARGET</th><th scope="col">DETAILS</th></tr></thead><tbody id="auditTableBody"></tbody></table></div>
       </div>
     </section>
 
@@ -203,13 +205,13 @@
 </div></footer>
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
-<script defer src="js/i18n.js?v=24"></script>
-<script defer src="js/language-selector.js?v=24"></script>
+<script defer src="js/i18n.js?v=25"></script>
+<script defer src="js/language-selector.js?v=25"></script>
 <script defer src="supabase/supabase.js"></script>
 <script defer src="supabase/site_config.js"></script>
 <script defer src="supabase/config.js"></script>
 <script defer src="supabase/auth.js"></script>
-<script defer src="supabase/sync.js?v=24"></script>
+<script defer src="supabase/sync.js?v=25"></script>
 <script defer src="admin.js"></script>
 </body>
 </html>

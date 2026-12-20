@@ -40,13 +40,13 @@
   function keyFor(base) { return Sync ? Sync.localKey(base, syncUserId) : base; }
 
   function getRecent() {
-    return storeParse(keyFor(KEYS.recent), []).filter(function (id) { return byId[id]; });
+    var v = storeParse(keyFor(KEYS.recent), []); return (Array.isArray(v) ? v : []).filter(function (id) { return byId[id]; });
   }
   function getFavs() {
-    return storeParse(keyFor(KEYS.favs), []).filter(function (id) { return byId[id]; });
+    var v = storeParse(keyFor(KEYS.favs), []); return (Array.isArray(v) ? v : []).filter(function (id) { return byId[id]; });
   }
   function getCollections() {
-    return storeParse(keyFor(KEYS.collections), []).filter(function (c) { return c && c.speciesIds; });
+    var v = storeParse(keyFor(KEYS.collections), []); return (Array.isArray(v) ? v : []).filter(function (c) { return c && c.speciesIds; });
   }
 
   // Dashboard's explored definition: recent + favs + collection members.

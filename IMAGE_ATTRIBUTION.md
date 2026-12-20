@@ -1,4 +1,4 @@
-# Image Attribution — Snake Menia Premium v8.0 (2026-12-02)
+# Image Attribution — Snake Mania Premium v8.0 (2026-12-02)
 
 > **Status of this file:** the V8.0 §8 audit is complete and its results are
 > recorded in `data/image_attribution_updates.json` with a deterministic

@@ -1,4 +1,4 @@
-# Sync Strategy — Snake Menia Premium (V5.0, Phase 2+3)
+# Sync Strategy — Snake Mania Premium (V5.0, Phase 2+3)
 
 How the public encyclopedia, the admin dashboard and the user dashboard stay
 in sync with Supabase — and what happens when Supabase is not configured

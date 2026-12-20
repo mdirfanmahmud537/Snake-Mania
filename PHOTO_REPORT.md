@@ -1,4 +1,4 @@
-# Snake Menia Premium — Photo Enrichment Report
+# Snake Mania Premium — Photo Enrichment Report
 
 Date: 2026-12-01
 File enriched: `snake-encyclopedia/data.js` (only file changed, plus this report)

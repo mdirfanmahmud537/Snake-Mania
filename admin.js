@@ -109,7 +109,7 @@
     const wrap = $('overviewStats'); wrap.replaceChildren();
     const counts = {};
     const jobs = [
-      ['species', 'SPECIES', sb.from('species').select('id', { count: 'exact', head: true })],
+      ['species', 'SPECIES ROWS (incl. legacy/archived)', sb.from('species').select('id', { count: 'exact', head: true })],
       ['profiles', 'USERS', sb.from('profiles').select('id', { count: 'exact', head: true })],
       ['posts', 'POSTS', sb.from('posts').select('id', { count: 'exact', head: true })],
       ['sightings', 'SIGHTINGS', sb.from('sightings').select('id', { count: 'exact', head: true })],
@@ -120,7 +120,7 @@
       try { const r = await job[2]; counts[job[0]] = r.error ? '—' : (r.count === null ? '—' : r.count); }
       catch (e) { counts[job[0]] = '—'; }
     }
-    [['species', 'SPECIES'], ['profiles', 'USERS'], ['posts', 'POSTS'], ['sightings', 'SIGHTINGS'], ['reports', 'OPEN REPORTS'], ['sightingsPending', 'SIGHTINGS PENDING']].forEach(function (c) {
+    [['species', 'SPECIES ROWS (incl. legacy/archived)'], ['profiles', 'USERS'], ['posts', 'POSTS'], ['sightings', 'SIGHTINGS'], ['reports', 'OPEN REPORTS'], ['sightingsPending', 'SIGHTINGS PENDING']].forEach(function (c) {
       const box = el('div', 'stat-box');
       box.append(el('b', null, String(counts[c[0]])), el('span', null, c[1]));
       wrap.append(box);
@@ -140,7 +140,7 @@
       const sel = $(id); if (!sel) return;
       sel.replaceChildren();
       speciesCache.forEach(function (s) {
-        const o = el('option', null, s.common_name + ' (' + s.scientific_name + ')'); o.value = s.id; sel.append(o);
+        const o = el('option', null, (s.common_name || s.scientific_name) + (s.common_name ? ' (' + s.scientific_name + ')' : '')); o.value = s.id; sel.append(o);
       });
     });
     const cAdd = $('countryAdd');
@@ -162,7 +162,7 @@
     const body = $('speciesTableBody'); body.replaceChildren();
     const from = speciesPage * SPECIES_PAGE_SIZE;
     let query = sb.from('species').select('id,common_name,scientific_name,family_id,rating,status,archived', { count: 'exact' }).order('common_name').range(from, from + SPECIES_PAGE_SIZE - 1);
-    if (q && q.trim()) { var qe = q.trim().replace(/\\/g, '\\\\').replace(/%/g, '\\%').replace(/_/g, '\\_'); query = query.or('common_name.ilike.%' + qe + '%,scientific_name.ilike.%' + qe + '%'); }
+    if (q && q.trim()) { var qe = q.trim().replace(/\\/g, '\\\\').replace(/%/g, '\\%').replace(/_/g, '\\_').replace(/[,()]/g, ' '); query = query.or('common_name.ilike.%' + qe + '%,scientific_name.ilike.%' + qe + '%'); }
     const res = await query;
     if (res.error) { fail(body, res.error); return; }
     const total = res.count === null || res.count === undefined ? (res.data || []).length : res.count;
@@ -175,11 +175,11 @@
     if (!res.data.length) { body.append(el('tr', null, '')); body.lastChild.append(el('td', 'empty-note', 'No species found.')); return; }
     res.data.forEach(function (s) {
       const tr = document.createElement('tr');
-      tr.append(el('td', null, s.common_name + (s.archived ? ' (archived)' : '')));
+      tr.append(el('td', null, (s.common_name || '—') + (s.archived ? ' (archived)' : '')));
       tr.append(el('td', null, s.scientific_name));
       tr.append(el('td', null, famById[s.family_id] || '—'));
-      tr.append(el('td', null, String(s.rating) + '/5'));
-      tr.append(el('td', null, s.status));
+      tr.append(el('td', null, s.rating === null || s.rating === undefined ? 'unknown' : String(s.rating) + '/5'));
+      tr.append(el('td', null, s.status || 'unknown'));
       const editBtn = el('button', 'btn btn-outline btn-small', 'Edit');
       editBtn.type = 'button';
       editBtn.addEventListener('click', function () { openSpeciesEditor(s.id); });
@@ -205,22 +205,24 @@
     const res = await sb.from('species').select('*').eq('id', id).single();
     if (res.error) { toast('Could not load species: ' + res.error.message); return; }
     const s = res.data;
-    $('speciesEditTitle').textContent = 'Edit species — ' + s.common_name;
+    $('speciesEditTitle').textContent = 'Edit species — ' + (s.common_name || s.scientific_name);
     const fields = $('speciesEditFields'); fields.replaceChildren();
     fields.append(
       field('COMMON NAME', textInput('editCommonName', s.common_name, 120)),
       field('SCIENTIFIC NAME', textInput('editScientific', s.scientific_name, 120))
     );
     const famSel = document.createElement('select'); famSel.id = 'editFamily';
+    const famNone = el('option', null, '— No family —'); famNone.value = ''; if (!s.family_id) famNone.selected = true; famSel.append(famNone);
     familiesCache.forEach(function (f) { const o = el('option', null, f.name); o.value = String(f.id); if (f.id === s.family_id) o.selected = true; famSel.append(o); });
     fields.append(field('FAMILY', famSel));
     const catInput = textInput('editCategory', s.category, 80);
     fields.append(field('CATEGORY', catInput));
     const statusSel = document.createElement('select'); statusSel.id = 'editStatus';
+    const statusNone = el('option', null, '— Unknown —'); statusNone.value = ''; if (!s.status) statusNone.selected = true; statusSel.append(statusNone);
     ['Venomous', 'Mildly venomous', 'Non-venomous'].forEach(function (v) { const o = el('option', null, v); o.value = v; if (v === s.status) o.selected = true; statusSel.append(o); });
     fields.append(field('STATUS', statusSel));
-    const ratingInput = document.createElement('input'); ratingInput.id = 'editRating'; ratingInput.type = 'number'; ratingInput.min = '0'; ratingInput.max = '5'; ratingInput.value = String(s.rating);
-    fields.append(field('RATING (0–5)', ratingInput));
+    const ratingInput = document.createElement('input'); ratingInput.id = 'editRating'; ratingInput.type = 'number'; ratingInput.min = '0'; ratingInput.max = '5'; ratingInput.value = (s.rating === null || s.rating === undefined) ? '' : String(s.rating); ratingInput.placeholder = 'blank = unknown';
+    fields.append(field('RATING (0–5, blank = unknown)', ratingInput));
     fields.append(
       field('RATING LABEL', textInput('editRatingLabel', s.rating_label, 80)),
       field('CONSERVATION', textInput('editConservation', s.conservation, 80)),
@@ -242,20 +244,20 @@
     if (!editingSpeciesId) return;
     const rating = parseInt($('editRating').value, 10);
     const updates = {
-      common_name: $('editCommonName').value.trim(),
+      common_name: $('editCommonName').value.trim() || null,
       scientific_name: $('editScientific').value.trim(),
-      family_id: parseInt($('editFamily').value, 10),
-      category: $('editCategory').value.trim(),
-      status: $('editStatus').value,
-      rating: isNaN(rating) ? 0 : Math.max(0, Math.min(5, rating)),
-      rating_label: $('editRatingLabel').value.trim(),
-      conservation: $('editConservation').value.trim(),
-      habitat: $('editHabitat').value.trim(),
-      diet: $('editDiet').value.trim(),
-      behavior: $('editBehavior').value.trim(),
-      region: $('editRegion').value.trim(),
-      length: $('editLength').value.trim(),
-      activity: $('editActivity').value.trim(),
+      family_id: $('editFamily').value ? parseInt($('editFamily').value, 10) : null,
+      category: $('editCategory').value.trim() || null,
+      status: $('editStatus').value || null,
+      rating: $('editRating').value.trim() === '' ? null : (isNaN(rating) ? null : Math.max(0, Math.min(5, rating))),
+      rating_label: $('editRatingLabel').value.trim() || null,
+      conservation: $('editConservation').value.trim() || null,
+      habitat: $('editHabitat').value.trim() || null,
+      diet: $('editDiet').value.trim() || null,
+      behavior: $('editBehavior').value.trim() || null,
+      region: $('editRegion').value.trim() || null,
+      length: $('editLength').value.trim() || null,
+      activity: $('editActivity').value.trim() || null,
       note: $('editNote').value.trim()
     };
     // All species writes go through the sync module: ONE atomic RPC
@@ -313,7 +315,7 @@
       family_id: $('newFamily').value ? parseInt($('newFamily').value, 10) : null,
       category: $('newCategory').value.trim(),
       status: $('newStatus').value,
-      rating: isNaN(rating) ? 0 : Math.max(0, Math.min(5, rating)),
+      rating: $('editRating').value.trim() === '' ? null : (isNaN(rating) ? null : Math.max(0, Math.min(5, rating))),
       rating_label: $('newRatingLabel').value.trim(),
       region: $('newRegion').value.trim(),
       habitat: $('newHabitat').value.trim(),
@@ -988,7 +990,7 @@
   }
   function toCsv(rows) {
     const cols = ['id', 'common_name', 'scientific_name', 'family_id', 'category', 'status', 'rating', 'rating_label', 'conservation', 'habitat', 'diet', 'region', 'length', 'activity', 'verification', 'last_reviewed', 'archived'];
-    const q = function (v) { const s = v === null || v === undefined ? '' : String(v); return '"' + s.replace(/"/g, '""') + '"'; };
+    const q = function (v) { let s = v === null || v === undefined ? '' : String(v); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
     const lines = [cols.join(',')];
     rows.forEach(function (r) { lines.push(cols.map(function (c) { return q(r[c]); }).join(',')); });
     return lines.join('\n');

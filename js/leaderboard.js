@@ -250,13 +250,13 @@
       return;
     }
     var rows = data.rows || [];
-    if (difficulty && difficulty !== 'all') rows = rows.filter(function (r) { return r.difficulty === difficulty; });
+    if (difficulty && difficulty !== 'all') { rows = rows.filter(function (r) { return r.difficulty === difficulty; }); rows.forEach(function (r, i) { r.rank = i + 1; }); }
     if (!rows.length) {
-      statusEl.textContent = 'No verified results for this difficulty yet.';
+      statusEl.textContent = 'No verified results for this difficulty in the top 100 overall yet.';
       return;
     }
     statusEl.textContent = rows.length + ' verified result' + (rows.length === 1 ? '' : 's') +
-      ' — server-scored only. Practice runs never appear here.';
+      ' — server-scored only, from the top 100 verified results overall. Practice runs never appear here.';
     rows.forEach(function (r) {
       var li = document.createElement('li');
       li.className = 'lb-row';

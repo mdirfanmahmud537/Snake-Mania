@@ -1,4 +1,4 @@
-# Snake Menia Premium — Admin Guide (V8.0)
+# Snake Mania Premium — Admin Guide (V8.0)
 
 The admin dashboard (`admin.html` / `admin.js`) is for the site owner and
 moderators. Access is enforced server-side: the page checks the signed-in

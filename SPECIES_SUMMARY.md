@@ -1,4 +1,4 @@
-# Snake Menia Premium — Species Summary
+# Snake Mania Premium — Species Summary
 
 - **Total species:** 326 (76 original + 245 new + 5 sea snakes added in v2.2)
 - **File:** `snake-encyclopedia/data.js` (`const SNAKES`)

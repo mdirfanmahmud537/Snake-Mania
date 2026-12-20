@@ -1,4 +1,4 @@
-# Data Verification Report — Snake Menia Premium v8.0 (2026-12-02)
+# Data Verification Report — Snake Mania Premium v8.0 (2026-12-02)
 
 ## Dataset (verified with node against data.js)
 - Total species: **326**; unique scientific names: 326; unique common names: 326; unique stable IDs/slugs: 326.

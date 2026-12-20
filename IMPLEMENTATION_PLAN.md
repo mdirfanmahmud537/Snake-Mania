@@ -1,4 +1,4 @@
-# Snake Menia Premium — Implementation Plan (v2.0)
+# Snake Mania Premium — Implementation Plan (v2.0)
 
 **Project:** Snake Menia Premium — The Living Snake Encyclopedia
 **Developer:** Md Irfan Mahmud

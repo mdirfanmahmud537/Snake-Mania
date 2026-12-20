@@ -1,9 +1,11 @@
-# Setup Guide — Snake Menia Premium
+# Setup Guide — Snake Mania Premium
+
+> **Historical setup notes.** The live site is already connected (Supabase backend, Google sign-in, GitHub Pages + Cloudflare deploys from `main`). For current state see [README.md](README.md) — "Honest status of live features". Phase/status tables below describe the original build sequence, not the current state.
 
 ## Run the site locally (no setup needed)
 1. Extract the zip.
 2. Serve the `snake-encyclopedia` folder with any static server, e.g. `python3 -m http.server 8000` inside the folder, then open `http://localhost:8000`.
-3. Opening `index.html` directly with `file://` also works for browsing, but photos, flags and Google Translate need internet.
+3. Opening `index.html` directly with `file://` also works for browsing, but photos and flags need internet (language switching is native — no Google Translate).
 
 ## Prerequisites
 - **Node.js >= 22.22.2** (CI uses Node 24 LTS). jsdom 31.0.1 — the test
@@ -27,7 +29,7 @@
 | Phase | Needs from the user | Status |
 |---|---|---|
 | 1 (done) | Nothing | Complete |
-| 2 — Species pages, atlas, taxonomy | Nothing (Leaflet via CDN) | Next |
+| 2 — Species pages, atlas, taxonomy | Nothing (Leaflet is self-hosted) | Next |
 | 3 — Supabase backend + auth | **Supabase project** (free tier): project URL + anon key. Create at supabase.com → New project → copy URL + anon key into `supabase/config.js` (never commit secrets). Google OAuth (optional): Google Cloud client ID/secret, added in Supabase Auth providers. | **Code ready** (migrations 001–020 + seed + auth client in `supabase/`). Migrations 001–020 + RLS tested locally against PostgreSQL 16: 400 PASS, 0 FAIL, 9 SKIP per path (see `tests/db/`). Live wiring + testing in progress (§15) — project `snake-menia` created 2026-12-03, migrations 001–005 applied; 006 failed on hosted Supabase (42501, no CREATE on the storage schema) and 019 failed too (42501, not the owner of `storage.objects`) — both replaced by 020 (see step 2). |
 | 4 — Dashboards | Supabase (Phase 3) | Blocked on Phase 3 |
 | 5 — PWA | Nothing (icons generated locally) | **Complete (V4.0 Phase J)** — secure service worker, install + offline verified locally (see "PWA — install & offline" below). Real-device install still needs a live URL. |
@@ -160,7 +162,7 @@ static-only — see `SYNC_STRATEGY.md` for the full design:
   silently falling back to a hardcoded address. The dev default is for
   local runs only (`ALLOW_DEV_DEFAULT=1` for `build_dist.js`) and must
   never be used for production output. After regenerating, verify before
-  deploying: 326 species pages, `sitemap.xml` with 330 URLs, `robots.txt`
+  deploying: 326 species pages, `sitemap.xml` with 341 URLs, `robots.txt`
   with the matching `Sitemap:` line, and a sample species page whose
   canonical + `og:url` start with the same base. Regeneration rewrites
   every species page + the sitemap + `robots.txt` from `data.js`, so an

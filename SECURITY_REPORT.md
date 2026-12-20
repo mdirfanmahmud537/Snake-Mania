@@ -1,4 +1,4 @@
-# Security Report — Snake Menia Premium V4.0 (Phase A/B, 2026-12-01)
+# Security Report — Snake Mania Premium V4.0 (Phase A/B, 2026-12-01)
 # + V5.0 Phase 2 storage security (2026-12-01, see "Storage (V5.0)" below)
 # + V6.0 Phase A trusted quiz / server rate limits / storage references
 #   (2026-12-01, see "V6.0 Phase A" below)

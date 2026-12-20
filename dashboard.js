@@ -68,15 +68,15 @@
   // (see the avatar upload in init) — never a signed or public URL baked
   // in; the display URL is resolved at render time by applyAvatar().
   function getProfile() { return storeParse(keyFor(KEYS.profile), { displayName: '', bio: '', isPublic: true, showOnLeaderboard: false, avatarRef: '' }); }
-  function getFavs() { return storeParse(keyFor(KEYS.favs), []).filter(function (id) { return byId[id]; }); }
-  function getRecent() { return storeParse(keyFor(KEYS.recent), []).filter(function (id) { return byId[id]; }); }
-  function getQuizHistory() { return storeParse(keyFor(KEYS.quizHistory), []); }
+  function getFavs() { const v = storeParse(keyFor(KEYS.favs), []); return (Array.isArray(v) ? v : []).filter(function (id) { return byId[id]; }); }
+  function getRecent() { const v = storeParse(keyFor(KEYS.recent), []); return (Array.isArray(v) ? v : []).filter(function (id) { return byId[id]; }); }
+  function getQuizHistory() { const v = storeParse(keyFor(KEYS.quizHistory), []); return Array.isArray(v) ? v : []; }
   function getQuizStats() { return storeParse(keyFor(KEYS.quizStats), { totalQ: 0, correctQ: 0, cobraCorrect: 0, days: [], badges: [] }); }
-  function getCollections() { return storeParse(keyFor(KEYS.collections), []); }
-  function getJournal() { return storeParse(keyFor(KEYS.journal), []); }
+  function getCollections() { const v = storeParse(keyFor(KEYS.collections), []); return Array.isArray(v) ? v : []; }
+  function getJournal() { const v = storeParse(keyFor(KEYS.journal), []); return Array.isArray(v) ? v : []; }
 
   function exploredIds() {
-    const set = new Set(cloudExplored);
+    const set = new Set([...cloudExplored].filter(function (id) { return byId[id]; }));
     getRecent().forEach(function (id) { set.add(id); });
     getFavs().forEach(function (id) { set.add(id); });
     getCollections().forEach(function (c) { (c.speciesIds || []).forEach(function (id) { set.add(id); }); });
@@ -146,7 +146,7 @@
   function renderProgress() {
     const n = exploredIds().size;
     const total = SPECIES.length || 326;
-    $('progressText').textContent = 'You have explored ' + n + ' of ' + total + ' species.';
+    $('progressText').textContent = 'You have explored ' + n + ' of ' + total + ' fully profiled species.';
     $('progressFill').style.width = Math.round((n / total) * 100) + '%';
     $('progressTrack').setAttribute('aria-valuemax', String(total));
     $('progressTrack').setAttribute('aria-valuenow', String(n));
@@ -893,6 +893,7 @@
         if (restored.session) { currentAccount = restored.session.user; }
       } catch (e) { /* stay in guest mode */ }
       await initSupabase(profile);
+      if (currentAccount) refreshDeletionStatus().catch(function () {});
       // Keep the dashboard in sync if the user signs in/out in another tab.
       // Unsubscribed on pagehide (the old auth.js returned a no-op here).
       authUnsub = Auth.onAuthChange(function (session) {

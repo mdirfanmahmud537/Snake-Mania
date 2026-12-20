@@ -1,4 +1,4 @@
-# Language Support Report — Snake Menia Premium (V8.0)
+# Language Support Report — Snake Mania Premium (V8.0)
 
 Native i18n system replacing Google Translate. No API keys, no paid APIs, no
 external translation servers. All dictionaries are local JSON; the system

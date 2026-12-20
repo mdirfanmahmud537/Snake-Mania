@@ -1,4 +1,4 @@
-# Test Report — Snake Menia Premium v2.3 (Phase 1, 2026-12-01)
+# Test Report — Snake Mania Premium v2.3 (Phase 1, 2026-12-01)
 
 ## Method
 - `node --check` on `script.js` and `data.js` (syntax).

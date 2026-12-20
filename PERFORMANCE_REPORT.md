@@ -1,4 +1,4 @@
-# Performance Report — Snake Menia Premium V6.0
+# Performance Report — Snake Mania Premium V6.0
 
 **Date:** 2026-12-01 · **Scope:** what was measured locally (this machine, local static server, real Chromium via Playwright) and what was NOT measured (anything needing a live URL or a real device).
 

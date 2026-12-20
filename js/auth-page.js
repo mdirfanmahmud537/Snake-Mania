@@ -41,7 +41,7 @@
     var out = {};
     h.split('&').forEach(function (pair) {
       var kv = pair.split('=');
-      if (kv[0]) out[decodeURIComponent(kv[0])] = decodeURIComponent(kv[1] || '');
+      if (kv[0]) { try { out[decodeURIComponent(kv[0])] = decodeURIComponent(kv[1] || ''); } catch (e) { /* malformed encoding — ignore pair */ } }
     });
     var q = new URLSearchParams(location.search);
     if (!out.type && q.get('type')) out.type = q.get('type');
@@ -76,7 +76,8 @@
 
     // Restore the session first — supabase-js reads the tokens from the URL
     // (detectSessionInUrl) when the client is created.
-    var restored = await Auth.restoreSession();
+    var restored;
+    try { restored = await Auth.restoreSession(); } catch (e) { restored = { session: null }; }
 
     if (isRecovery) {
       show($('authCard'), false);

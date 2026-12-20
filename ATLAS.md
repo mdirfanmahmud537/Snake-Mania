@@ -1,4 +1,4 @@
-# ATLAS.md — Snake Menia Premium World Atlas (V8.0)
+# ATLAS.md — Snake Mania Premium World Atlas (V8.0)
 
 Self-hosted interactive world map. **No tile server, no CARTO, no Google
 Maps/Mapbox, no API key, no CDN, $0.** Leaflet renders local vector

@@ -525,6 +525,7 @@
     // profiles from everyone except their owner). The viewer's own row is
     // added by the caller from the already-loaded profile.
     async searchUsers(q) {
+      q = String(q || '').replace(/\\/g, '\\\\').replace(/%/g, '\\%').replace(/_/g, '\\_').replace(/[,()]/g, ' ');
       const res = await this.sb.from('profiles')
         .select('id,username,display_name,is_public')
         .eq('is_public', true)
@@ -1225,7 +1226,7 @@
 
     document.querySelectorAll('.tab-btn').forEach(function (btn) {
       btn.addEventListener('click', function () {
-        document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.remove('active'); });
+        document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.remove('active'); b.setAttribute('aria-selected', 'false'); }); btn.setAttribute('aria-selected', 'true');
         document.querySelectorAll('.tab-panel').forEach(function (p) { p.classList.remove('active'); });
         btn.classList.add('active');
         $('tab-' + btn.dataset.tab).classList.add('active');
@@ -1345,17 +1346,17 @@
             const row = el('div', 'list-row');
             row.append(el('span', null, displayNameOf(u) + (u.username ? ' (@' + u.username + ')' : '') + (u.self ? ' — you' : '')));
             if (Store.user && !u.self) {
-              const state = await Store.followState(u.id).catch(function () { return 'none'; });
+              let state = await Store.followState(u.id).catch(function () { return 'none'; });
               const btn = el('button', 'btn btn-outline btn-small', state === 'following' ? 'Unfollow' : state === 'requested' ? 'Requested' : 'Follow');
               btn.type = 'button';
               if (state === 'requested') btn.disabled = true;
               btn.addEventListener('click', async function () {
                 try {
-                  if (state === 'following') { await Store.unfollow(u.id); btn.textContent = 'Follow'; }
+                  if (state === 'following') { await Store.unfollow(u.id); state = 'none'; btn.textContent = 'Follow'; }
                   else {
                     const r = await Store.follow(u.id);
-                    if (r.kind === 'request') { btn.textContent = 'Requested'; btn.disabled = true; toast('Follow request sent.'); }
-                    else { btn.textContent = 'Unfollow'; toast('Following.'); }
+                    if (r.kind === 'request') { state = 'requested'; btn.textContent = 'Requested'; btn.disabled = true; toast('Follow request sent.'); }
+                    else { state = 'following'; btn.textContent = 'Unfollow'; toast('Following.'); }
                   }
                 } catch (err) { toast('Could not update follow: ' + friendlyError(err, 'following')); }
               });
@@ -1385,8 +1386,9 @@
     // Supabase bootstrap
     (async function () {
       const ok = await Store.init();
-      if (!ok || !Store.configured) return; // notice already explains the state
+      if (!ok || !Store.configured) { $('communityNotice').hidden = false; return; }
       const notice = $('communityNotice');
+      notice.hidden = false;
       notice.classList.add('ok');
       notice.innerHTML = '';
       notice.append(el('b', null, 'Community connected. '), document.createTextNode('Posts, comments, reactions, follows and sightings are stored in Supabase.'));

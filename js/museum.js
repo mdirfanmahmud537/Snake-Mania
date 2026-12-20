@@ -117,7 +117,7 @@
       },
       {
         id: 'venomous', title: 'Venomous Gallery',
-        blurb: 'Venomous species from the encyclopedia, led by the highest-rated (most severe) ones. Educational information only — never approach a snake.',
+        blurb: 'Species recorded as venomous (mildly venomous species are not in this gallery), led by the highest-rated (most severe) ones. Educational information only — never approach a snake.',
         species: venomous
       },
       {

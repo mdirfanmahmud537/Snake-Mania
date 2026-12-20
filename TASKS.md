@@ -1,4 +1,4 @@
-# Tasks — Snake Menia Premium
+# Tasks — Snake Mania Premium
 
 ## Phase 1 — Complete (2026-12-01, v2.3)
 - [x] Backup checkpoint v2.2 (326 species verified)

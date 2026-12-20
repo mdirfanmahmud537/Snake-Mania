@@ -1,4 +1,4 @@
-# Bug Report — Snake Menia Premium (Phase 1, 2026-12-01)
+# Bug Report — Snake Mania Premium (Phase 1, 2026-12-01)
 
 All bugs below were verified in the code before fixing, fixed in v2.3, and re-tested (see TEST_REPORT.md — 19/19 checks, 3 runs).
 

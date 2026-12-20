@@ -84,6 +84,7 @@
       return res.data || [];
     },
     async searchUsers(q) {
+      q = String(q || '').replace(/\\/g, '\\\\').replace(/%/g, '\\%').replace(/_/g, '\\_').replace(/[,()]/g, ' ');
       const res = await this.sb.from('profiles')
         .select('id,username,display_name,is_public')
         .eq('is_public', true)
@@ -157,7 +158,7 @@
 
   // ---------- state ----------
   const CONV_PAGE_MESSAGES = 100; // messages scanned per "load more" step
-  const CONV_TARGET = 20;         // conversations shown before "load more"
+  let convTarget = 20;         // conversations shown before "load more"
   const THREAD_PAGE = 30;
   let convOffset = 0;
   let convDone = false;
@@ -210,14 +211,14 @@
   }
 
   async function loadConversations(reset) {
-    if (reset) { convOffset = 0; convDone = false; convs = []; }
+    if (reset) { convOffset = 0; convDone = false; convs = []; convTarget = 20; }
     if (!Store.configured || !Store.sb || !Store.user || convDone) { renderConvList(); return; }
     try {
       // Scan my messages newest-first until we have enough distinct
       // conversations or run out of messages. Grouped by conversation_id
       // when present (V7.0); legacy rows with a null conversation_id
       // fall back to one conversation per peer.
-      while (convs.length < CONV_TARGET && !convDone) {
+      while (convs.length < convTarget && !convDone) {
         const rows = await Store.listMyMessages(CONV_PAGE_MESSAGES, convOffset);
         convOffset += rows.length;
         if (rows.length < CONV_PAGE_MESSAGES) convDone = true;
@@ -261,9 +262,10 @@
     }
   }
 
-  function updateTotalBadge() {
+  async function updateTotalBadge() {
     const badge = $('totalUnreadBadge');
-    const total = convs.reduce(function (n, c) { return n + c.unread; }, 0);
+    let total = convs.reduce(function (n, c) { return n + c.unread; }, 0);
+    try { if (Store.unreadCount) total = await Store.unreadCount(); } catch (e) { /* loaded-conversation sum stands */ }
     badge.hidden = total <= 0;
     badge.textContent = total > 99 ? '99+' : String(total);
   }
@@ -277,6 +279,7 @@
   }
 
   async function openConversation(peerId, peerName) {
+    if (Store.user && peerId === Store.user.id) { toast('That is your own account — pick another member to message.'); return; }
     currentPeer = peerId;
     const conv = convs.find(function (x) { return x.peerId === peerId; });
     currentConversationId = conv ? conv.conversationId : null;
@@ -302,10 +305,15 @@
     renderConvList();
   }
 
+  let threadLoadBusy = false;
   async function loadThreadPage(first) {
+    if (threadLoadBusy && !first) return;
+    threadLoadBusy = true;
+    const peerAtStart = currentPeer;
     const list = $('msgList');
     try {
       const rows = await Store.listThread(currentPeer, THREAD_PAGE, first ? null : oldestLoaded);
+      if (peerAtStart !== currentPeer) return;
       if (rows.length < THREAD_PAGE) threadDone = true;
       $('loadOlderBtn').hidden = threadDone;
       if (rows.length) oldestLoaded = rows[rows.length - 1].created_at;
@@ -323,8 +331,8 @@
       }
       if (first) list.scrollTop = list.scrollHeight;
     } catch (e) {
-      toast('Could not load messages: ' + friendlyError(e, 'loading messages'));
-    }
+      if (peerAtStart === currentPeer) toast('Could not load messages: ' + friendlyError(e, 'loading messages'));
+    } finally { threadLoadBusy = false; }
   }
 
   function appendIncoming(m) {
@@ -381,7 +389,7 @@
       
     });
 
-    $('loadMoreConvBtn').addEventListener('click', function () { loadConversations(false); });
+    $('loadMoreConvBtn').addEventListener('click', function () { convTarget += 20; loadConversations(false); });
     $('loadOlderBtn').addEventListener('click', function () { loadThreadPage(false); });
 
     $('sendForm').addEventListener('submit', async function (e) {
@@ -447,11 +455,12 @@
     // Supabase bootstrap
     (async function () {
       const ok = await Store.init();
-      if (!ok || !Store.configured) return; // notice already explains the state
+      if (!ok || !Store.configured) { $('messagesNotice').hidden = false; return; }
       const notice = $('messagesNotice');
+      notice.hidden = false;
       notice.classList.add('ok');
       notice.innerHTML = '';
-      notice.append(el('b', null, 'Messaging connected. '), document.createTextNode('Messages are stored in Supabase and visible only to the two participants.'));
+      notice.append(el('b', null, 'Messaging connected. '), document.createTextNode('Messages are stored in Supabase and private between the two participants (not end-to-end encrypted).'));
       if (Store.user) {
         const auth = $('authNotice');
         auth.hidden = false;

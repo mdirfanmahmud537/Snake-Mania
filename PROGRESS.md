@@ -1,4 +1,4 @@
-# Progress — Snake Menia Premium
+# Progress — Snake Mania Premium
 
 **Last updated:** 2026-12-03 (Borobhai, post-V8.0 distribution correction — applied + verified locally, not yet pushed) · **Current version:** v8.0.0 (delivered) + unreleased distribution correction (233 species, +529/−661 links, 1,792 → 1,660) · **Current phase:** V8.0 complete + delivered; §15 live Supabase setup in progress (migrations complete on hosted; seed load in progress via browser task); distribution correction applied locally, awaiting the seed load to finish before any push. V8.0 delivered as `Snake_Menia_Premium_V8_FINAL.zip` (2,226 files, 131,999,368 bytes, hash `b58da4e6`, commit `8b38714` + export-verification commit, tag `v8.0-final`); vs V7.0: 1,406 files new, 10 lost (all replaced by hashed minified bundles), 730 content-changed, 90 unchanged. Panel file refreshed; zip attached in the delivery message. V7.0 delivered as `Snake_Menia_Premium_V7_FINAL.zip` (847 entries / 830 files, 3,705,051 bytes, hash `b39a5eea`, commit `da4742e`); vs V6.0: 21 files new, 0 lost, 721 content-changed.
 

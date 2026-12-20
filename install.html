@@ -6,23 +6,30 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; img-src 'self' https: data: blob:; font-src https://fonts.gstatic.com; connect-src 'self' https://wmoublutvtsfwfudvejl.supabase.co wss://wmoublutvtsfwfudvejl.supabase.co https://api.inaturalist.org https://en.wikipedia.org https://*.wikimedia.org; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'">
 <title>Install the App — Snake Mania Premium</title>
 <meta name="description" content="Install Snake Mania Premium as an app on Android, iPhone, iPad or desktop — and use the encyclopedia offline.">
+<link rel="canonical" href="https://mdirfanmahmud537.github.io/Snake-Mania/install.html">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=24">
+<link rel="stylesheet" href="style.css?v=25">
+  <meta property="og:url" content="https://mdirfanmahmud537.github.io/Snake-Mania/install.html">
+  <meta property="og:image" content="https://mdirfanmahmud537.github.io/Snake-Mania/og-image.png">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Install the App — Snake Mania Premium">
+  <meta property="og:description" content="Install Snake Mania Premium as an app on Android, iPhone, iPad or desktop — and use the encyclopedia offline.">
 </head>
 <body class="page-install">
+  <a class="skip-link" href="#main">Skip to main content</a>
 <header class="site-header"><div class="container nav-wrap">
-  <a class="brand" href="index.html"><span class="brand-mark"><svg viewBox="0 0 52 52"><path d="M39 9C26 1 9 10 13 22c2 7 13 8 22 13 9 5 2 15-9 12-5-1-8-4-9-8"/><circle cx="39" cy="9" r="4"/></svg></span><span class="brand-text">SNAKE <b>MANIA</b><small>THE LIVING SNAKE ENCYCLOPEDIA</small></span></a>
+  <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 52 52"><path d="M39 9C26 1 9 10 13 22c2 7 13 8 22 13 9 5 2 15-9 12-5-1-8-4-9-8"/><circle cx="39" cy="9" r="4"/></svg></span><span class="brand-text">SNAKE <b>MANIA</b><small>THE LIVING SNAKE ENCYCLOPEDIA</small></span></a>
   <nav class="main-nav" id="mainNav">
     <a href="index.html">Encyclopedia</a><a href="dashboard.html">Dashboard</a><a href="community.html">Community</a><a href="admin.html">Admin</a><a href="privacy.html">Privacy</a><a href="install.html">Install app</a>
   </nav>
-  <button class="menu-toggle" id="menuToggle" type="button" aria-expanded="false" aria-label="Menu"><svg class="icon icon-burger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><svg class="icon icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <button class="menu-toggle" id="menuToggle" type="button" aria-controls="mainNav" aria-expanded="false" aria-label="Menu"><svg class="icon icon-burger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><svg class="icon icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
 </div></header>
 
-<main class="container doc-wrap">
+<main id="main" class="container doc-wrap">
   <div class="section-kicker">Install the App</div>
   <h1>Snake Mania, <em>in your pocket.</em></h1>
-  <p>Snake Mania Premium is a Progressive Web App (PWA). Install it like a normal app — no app store, no download from a store, no account needed. It works from the same web address on either deployment — GitHub Pages or Cloudflare Pages.</p>
+  <p>Snake Mania Premium is a Progressive Web App (PWA). Install it like a normal app — no app store, no download from a store, no account needed. It is served from two addresses — GitHub Pages (mdirfanmahmud537.github.io/Snake-Mania) and Cloudflare Pages (snake-menia.pages.dev); install from either one.</p>
 
   <div class="install-btn-row">
     <button class="btn btn-primary" id="installBtnPage" type="button" hidden>📲 Install Snake Mania</button>
@@ -30,7 +37,7 @@
   </div>
 
   <div class="step-card">
-    <h3>🤖 Android — Chrome</h3>
+    <h2>🤖 Android — Chrome</h2>
     <ol>
       <li>Open Snake Mania in <b>Chrome</b>.</li>
       <li>Tap the <b>⋮ menu</b> (top right).</li>
@@ -40,12 +47,12 @@
   </div>
 
   <div class="step-card">
-    <h3>📱 Android — native app (in development)</h3>
+    <h2>📱 Android — native app (in development)</h2>
     <p class="u-mb0">A native Android app (built with Capacitor from this same website) is in development and is not on Google Play yet. Until it is released, the PWA install above is the way to get Snake Mania on your home screen. Once the native app is installed, links to species pages on this site and <code>snake-menia://species/&lt;name&gt;</code> links open inside the app instead of the browser.</p>
   </div>
 
   <div class="step-card">
-    <h3>🍎 iPhone &amp; iPad — Safari</h3>
+    <h2>🍎 iPhone &amp; iPad — Safari</h2>
     <ol>
       <li>Open Snake Mania in <b>Safari</b>.</li>
       <li>Tap the <b>Share</b> button (the square with an arrow).</li>
@@ -56,7 +63,7 @@
   </div>
 
   <div class="step-card">
-    <h3>💻 Desktop — Chrome or Edge</h3>
+    <h2>💻 Desktop — Chrome or Edge</h2>
     <ol>
       <li>Open Snake Mania in <b>Chrome</b> or <b>Edge</b>.</li>
       <li>Click the <b>install icon</b> (a small monitor with a down arrow) at the right end of the address bar.</li>
@@ -67,8 +74,8 @@
 
   <h2>What works offline?</h2>
   <ul>
-    <li><b>Works offline:</b> the encyclopedia pages, species profiles, search, filters, favourites, quiz and collections you have already opened.</li>
-    <li><b>Needs internet:</b> species photos (loaded from Wikimedia / iNaturalist), the world map tiles, Google Translate, and anything that needs an account (sync, community, admin).</li>
+    <li><b>Works offline:</b> the encyclopedia pages and the 326 fully profiled species (the species data file is saved on first visit), search, filters, favourites, quiz, collections, the world atlas, and family offline packs you downloaded.</li>
+    <li><b>Needs internet:</b> species photos not yet cached (loaded from Wikimedia / iNaturalist), languages other than English and Bangla until first used, the live database search across all 4,252 species, and anything that needs an account (sync, community, admin).</li>
     <li>If you open a page while offline that was never loaded before, you will see a friendly offline page with a link back.</li>
   </ul>
 
@@ -83,9 +90,9 @@
 
 <footer class="site-footer"><div class="container footer-inner">
   <a class="brand footer-brand" href="index.html"><span class="brand-text">SNAKE <b>MANIA</b><small>THE LIVING SNAKE ENCYCLOPEDIA</small></span></a>
-  <p>Developed by <b>Md Irfan Mahmud</b> · 4,252 species · <a href="privacy.html">Privacy</a> · <a href="guidelines.html">Community guidelines</a></p>
+  <p>Developed by <b>Md Irfan Mahmud</b> · 4,252 checklist species · 326 fully profiled · <a href="privacy.html">Privacy</a> · <a href="guidelines.html">Community guidelines</a></p>
   <a href="index.html">Back to encyclopedia ↑</a>
 </div></footer>
-<script src="js/install-page.js?v=24"></script>
+<script src="js/install-page.js?v=25"></script>
 </body>
 </html>

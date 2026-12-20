@@ -1,4 +1,4 @@
-# IMAGE HEALTH REPORT — Snake Menia Premium (V8.0 image repair)
+# IMAGE HEALTH REPORT — Snake Mania Premium (V8.0 image repair)
 
 Generated: 2026-12-02 (audit v3: 2026-12-02 10:47 UTC, against current `data.js`
 after the §8 image-licensing merge). Scope: all 326 species, the image loading

@@ -1,4 +1,4 @@
-# MASTER PLAN — Snake Menia Premium v2.0
+# MASTER PLAN — Snake Mania Premium v2.0
 
 **Owner:** Md Irfan Mahmud · **Current version:** v2.6 (Phase 8 local part complete, 2026-12-01)
 **Backup checkpoints:** `~/workspace/snake-mania/backups/` (v2.2 before Phase 1)

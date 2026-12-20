@@ -1,4 +1,4 @@
-# Database Schema — Snake Menia Premium V8.0
+# Database Schema — Snake Mania Premium V8.0
 
 PostgreSQL 16 / Supabase. Migration order: `001_init.sql` → `002_rls.sql` →
 `003_security_fixes.sql` → `004_ext_schema.sql` → `005_auth.sql` (auth agent)

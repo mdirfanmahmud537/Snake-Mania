@@ -1,4 +1,4 @@
-# Deployment Guide — Snake Menia Premium
+# Deployment Guide — Snake Mania Premium
 
 **Superseded by FREE_DEPLOYMENT_GUIDE.md.** This file is kept only as a
 pointer so old links don't break.

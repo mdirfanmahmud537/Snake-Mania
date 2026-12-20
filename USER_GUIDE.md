@@ -1,4 +1,4 @@
-# Snake Menia Premium — User Guide (V7.0)
+# Snake Mania Premium — User Guide (v8.0.20)
 
 How to use your account, the community, and your data. Everything here
 describes what the site actually does — nothing is faked, and nothing
@@ -7,10 +7,12 @@ here claims encryption the site does not have.
 ## Your account
 
 - **Sign up / sign in** from any page (the "Sign in" button, or
-  `auth.html`). Email + password, or Google if the site owner enabled
-  it. Email confirmation, password recovery and Google sign-in all
-  return to this site — on GitHub Pages that includes the
-  `/Snake-Mania/` subpath, so the links work.
+  `auth.html`). Google sign-in is available and is the reliable way
+  in. Email + password sign-up exists, but email delivery is limited
+  right now (no custom mail server is configured yet), so verification
+  and password-reset emails may not arrive. Sign-in returns to this
+  site — on GitHub Pages that includes the `/Snake-Mania/` subpath,
+  so the links work.
 - **Dashboard** (`dashboard.html`) — your Snake Passport (species
   explored, favourites, quizzes, badges, streak, accuracy), collections,
   journal, saved species and recently viewed. When you are signed in,
@@ -22,9 +24,11 @@ here claims encryption the site does not have.
   before upload. "Remove avatar" deletes the photo and goes back to
   your initial letter.
 - **Privacy settings** — "Public profile" controls whether the
-  community can see your profile; "Show my quiz results on the
-  leaderboard" controls leaderboard visibility. Both are stored with
-  your account when signed in.
+  community can see your profile. "Show my quiz results on the
+  leaderboard" saves your preference in this browser, but it is **not
+  yet enforced**: the database has no matching column yet, so the
+  shared leaderboard cannot filter on it (the Leaderboard page says
+  this plainly).
 
 ## Community
 
@@ -63,13 +67,14 @@ here claims encryption the site does not have.
 - **Erase local dashboard data** — deletes your dashboard data from
   this browser only (profile, collections, journal). Your account on
   the server is untouched.
-- **Request account deletion** — flags your profile for deletion. An
-  admin completes the removal of your profile, favourites, collections,
-  posts and journal **within 30 days**. Your browser data is erased
-  immediately and you are signed out on the spot (the session is
-  revoked). There is no self-service server delete — the request is
-  how deletion starts, and the page never claims the account was
-  deleted on the spot.
+- **Request account deletion** — from the dashboard, request deletion
+  and confirm it. The automated deletion service (deployed, not yet
+  live-verified against a real account) or an administrator then
+  purges your profile, favourites, collections, posts and journal from
+  the server. **No timeframe is promised**, and you can track the
+  request status on the dashboard. Public posts and comments are kept
+  only as a "Deleted user" placeholder. The page never claims the
+  account was deleted on the spot.
 
 ## The quiz — practice vs competitive
 
@@ -94,17 +99,24 @@ here claims encryption the site does not have.
 
 ## The encyclopedia itself
 
-- 326 fully profiled species (324 have a verified photo; Flowerpot Snake
-  and Silver Boa have none anywhere we could verify, and say so
-  honestly), taxonomy, countries, habitats, diets, size, activity and
-  venom information. Country lists are broad-range summaries, not
+- The site lists **all 4,252 recognised living snake species** (October
+  2026 Reptile Database checklist, 33 families, 551 genera). **326 are
+  fully profiled** (324 have a verified image — 314 photographs and 10
+  labelled historical illustrations; Flowerpot Snake and Silver Boa
+  have none anywhere we could verify, and say so honestly) with
+  taxonomy, countries, habitats, diets, size, activity and venom
+  information. The rest are checklist records: venom status is
+  family/genus-inferred for 1,407 and **not yet verified for 2,526**
+  (shown as "Venom unknown", never hidden); **3,198 species have a
+  photo and 1,061 do not yet**; distribution, common names and
+  conservation are not yet verified for most checklist-only species. Country lists are broad-range summaries, not
   verified per-country occurrence records. Venom information is an
   editorial summary, not an official toxicity ranking — do not identify
   or handle a snake based on it.
 - **Offline** — install the app (the "Install App" button, or your
   browser's install prompt) and the encyclopedia keeps working without
   internet. Your messages are never stored offline.
-- **Live vs static** — when the site is connected to its database, the
-  footer says "Live database connected"; otherwise it says "Offline
-  encyclopedia — static data". The site never pretends to be connected
-  when it is not.
+- **Live vs static** — when the homepage is connected to its database,
+  the footer badge says "Live database connected"; otherwise it says
+  it is serving offline/static data. The site never pretends to be
+  connected when it is not.

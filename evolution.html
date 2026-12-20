@@ -5,19 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; img-src 'self' https: data: blob:; font-src https://fonts.gstatic.com; connect-src 'self' https://wmoublutvtsfwfudvejl.supabase.co wss://wmoublutvtsfwfudvejl.supabase.co https://api.inaturalist.org https://en.wikipedia.org https://*.wikimedia.org; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'">
   <meta name="theme-color" content="#171310">
-  <meta name="description" content="Evolution Tree — explore Snake Mania's 4,252 species as a taxonomic family tree: 33 families, 551 genera, every profiled species linked to its page. Developed by Md Irfan Mahmud.">
+  <meta name="description" content="Evolution Tree — explore Snake Mania's 326 fully profiled species as a taxonomic family tree (18 families, 107 genera; full checklist 4,252 species, 33 families, 551 genera), every profiled species linked to its page. Developed by Md Irfan Mahmud.">
+<link rel="canonical" href="https://mdirfanmahmud537.github.io/Snake-Mania/evolution.html">
   <title>Evolution Tree — Snake Mania Premium</title>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Noto+Nastaliq+Urdu:wght@400;600;700&family=Noto+Sans+Arabic:wght@400;600;700&family=Noto+Sans+Bengali:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap">
-  <link rel="stylesheet" href="style.css?v=24">
+  <link rel="stylesheet" href="style.css?v=25">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="manifest" href="manifest.webmanifest">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Evolution Tree — Snake Mania Premium">
-  <meta property="og:description" content="4,252 species as one family tree: 33 families, 551 genera. Taxonomy, not a verified phylogeny.">
+  <meta property="og:description" content="326 fully profiled species as one family tree (full checklist: 4,252 species, 33 families, 551 genera). Taxonomy, not a verified phylogeny.">
   <meta property="og:image" content="https://mdirfanmahmud537.github.io/Snake-Mania/og-image.png">
   <meta name="author" content="Md Irfan Mahmud">
+  <meta property="og:url" content="https://mdirfanmahmud537.github.io/Snake-Mania/evolution.html">
 </head>
 <body class="page-evolution">
+  <a class="skip-link" href="#main">Skip to main content</a>
   <header class="site-header" id="top">
     <div class="container nav-wrap">
       <a class="brand" href="index.html">
@@ -29,20 +32,20 @@
     </div>
   </header>
 
-  <main>
+  <main id="main">
     <section class="intro-section container reveal">
       <div class="section-kicker">SIGNATURE · EVOLUTION TREE</div>
       <div class="intro-layout">
-        <div><h1>One family tree.<br><em>4,252 living branches.</em></h1></div>
+        <div><h1>One family tree.<br><em>326 profiled branches.</em></h1></div>
         <div class="intro-text">
-          <p>Every species in the encyclopedia, grouped family → genus → species. Expand a family to see its genera, expand a genus to see its species, tap any species to open its profile.</p>
+          <p>The 326 fully profiled species, grouped family → genus → species. Expand a family to see its genera, expand a genus to see its species, tap any species to open its profile. The full checklist (4,252 species) is browsable in the species library.</p>
           <p class="small-note"><b>Read this tree honestly:</b> it is a <b>taxonomic</b> grouping — who is classified with whom — not a verified evolutionary phylogeny. The dataset contains no divergence dates and no DNA-based relationship data, so this page draws no branches between families and dates no splits. For deep time, see the <a class="underlined-link" href="time-machine.html">Snake Time Machine</a>.</p>
         </div>
       </div>
       <div class="stats-section" aria-label="Tree statistics">
-        <div class="stat-item"><strong id="statFamilies">33</strong><span>Families</span></div>
-        <div class="stat-item"><strong id="statGenera">551</strong><span>Genera</span></div>
-        <div class="stat-item"><strong id="statSpecies">4,252</strong><span>Species</span></div>
+        <div class="stat-item"><strong id="statFamilies">33</strong><span>Checklist families</span></div>
+        <div class="stat-item"><strong id="statGenera">551</strong><span>Checklist genera</span></div>
+        <div class="stat-item"><strong id="statSpecies">4,252</strong><span>Checklist species</span></div>
         <div class="stat-note"><span class="stat-leaf">✳</span><p>Family → genus → species.<br><b>Taxonomy, not phylogeny.</b></p></div>
       </div>
       <p class="small-note" id="treeDataNote">The interactive tree below draws the 326 fully profiled species. The full October 2026 Reptile Database checklist spans 4,252 species across 33 families and 551 genera.</p>
@@ -82,9 +85,9 @@
     </section>
   </main>
 
-  <footer class="site-footer"><div class="container footer-inner"><a class="brand footer-brand" href="index.html"><span class="brand-mark"><svg viewBox="0 0 52 52"><path d="M39 9C26 1 9 10 13 22c2 7 13 8 22 13 9 5 2 15-9 12-5-1-8-4-9-8"/><circle cx="39" cy="9" r="4"/></svg></span><span class="brand-text">SNAKE <b>MANIA</b><small>THE LIVING SNAKE ENCYCLOPEDIA</small></span></a><p>Made for curious minds. Built with respect for wildlife.<br><small>Developed by <b>Md Irfan Mahmud</b> · 4,252 species · 33 families · Photos via iNaturalist &amp; Wikimedia</small><br><span class="sync-badge" role="status">○ Offline encyclopedia — static data</span></p><a href="#top"><span>Back to top</span> ↑</a></div></footer>
+  <footer class="site-footer"><div class="container footer-inner"><a class="brand footer-brand" href="index.html"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 52 52"><path d="M39 9C26 1 9 10 13 22c2 7 13 8 22 13 9 5 2 15-9 12-5-1-8-4-9-8"/><circle cx="39" cy="9" r="4"/></svg></span><span class="brand-text">SNAKE <b>MANIA</b><small>THE LIVING SNAKE ENCYCLOPEDIA</small></span></a><p>Made for curious minds. Built with respect for wildlife.<br><small>Developed by <b>Md Irfan Mahmud</b> · 4,252 checklist species · 326 fully profiled · 33 families · Photos via iNaturalist &amp; Wikimedia</small><br><span class="sync-badge" role="status">○ Static encyclopedia data (326 fully profiled species)</span></p><a href="#top"><span>Back to top</span> ↑</a></div></footer>
 
-  <script defer src="data.js?v=24"></script>
-  <script defer src="js/evolution.js?v=1"></script>
+  <script defer src="data.js?v=25"></script>
+  <script defer src="js/evolution.js?v=2"></script>
 </body>
 </html>

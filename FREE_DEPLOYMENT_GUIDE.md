@@ -1,4 +1,4 @@
-# FREE DEPLOYMENT GUIDE — Snake Menia Premium v7.0
+# FREE DEPLOYMENT GUIDE — Snake Mania Premium v7.0
 
 **Status: configuration only. Nothing in this guide has been executed — no
 repository has been created, nothing has been pushed, and no hosting or

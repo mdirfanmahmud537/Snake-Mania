@@ -221,27 +221,30 @@
           total: parseInt(m[2].replace(/,/g, ''), 10),
         };
       }
-      if (count._i18nCount) {
+      if ((m || count.textContent === count._i18nApplied) && count._i18nCount) {
         var val = t('dynamic.authForm.showing', { shown: fmtNum(count._i18nCount.shown), total: fmtNum(count._i18nCount.total) });
         if (val && count.textContent !== val) count.textContent = val;
+        count._i18nApplied = count.textContent;
       }
     }
     var ns = document.getElementById('netStatus');
     if (ns && ns.textContent) {
       var m3 = ns.textContent.match(/^●\s*(Online|Offline)$/);
       if (m3) ns._i18nOnline = (m3[1] === 'Online');
-      if (typeof ns._i18nOnline === 'boolean') {
+      if ((m3 || ns.textContent === ns._i18nApplied) && typeof ns._i18nOnline === 'boolean') {
         var val3 = '● ' + t(ns._i18nOnline ? 'common.online' : 'common.offline');
         if (ns.textContent !== val3) ns.textContent = val3;
+        ns._i18nApplied = ns.textContent;
       }
     }
     var fb = document.getElementById('quizFeedback');
     if (fb && fb.textContent) {
       var m2 = fb.textContent.match(/^✗\s*Not quite — the answer was:\s*(.*)$/);
       if (m2) fb._i18nAnswer = m2[1];
-      if (typeof fb._i18nAnswer === 'string') {
+      if ((m2 || fb.textContent === fb._i18nApplied) && typeof fb._i18nAnswer === 'string') {
         var val2 = '✗ ' + t('dynamic.quiz.answeredWrong') + fb._i18nAnswer;
         if (fb.textContent !== val2) fb.textContent = val2;
+        fb._i18nApplied = fb.textContent;
       }
     }
   }

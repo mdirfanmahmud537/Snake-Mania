@@ -1,4 +1,4 @@
-# Accessibility Report — Snake Menia Premium V4.0 (Phase H)
+# Accessibility Report — Snake Mania Premium V4.0 (Phase H)
 
 Date: 2026-12-01. Scope: `index.html`, `script.js`, `style.css` (accessibility only).
 Method: axe-core **4.14.1** run in jsdom (Node) against the rendered `index.html`

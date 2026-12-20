@@ -1,6 +1,6 @@
 // Snake Mania Premium — dynamic species page (Track C, 2026-12-07)
 // Renders ONE species from the live database by ?slug= — the template for
-// the 3,933 checklist species that have no static species/<slug>.html page.
+// the 3,926 checklist species that have no static species/<slug>.html page.
 // The 326 curated species keep their static pages (SEO: canonical, OG,
 // JSON-LD are server-rendered there); this page serves users, not crawlers
 // (its meta tags are filled in by JS after the fetch — see the Track C
@@ -67,7 +67,7 @@
     var status = s.status || (s.displayNameIsScientific ? 'Reptile Database checklist' : 'Species profile');
     var photo = s.image || null;
     var credit = s.imagePhotographer
-      ? 'Photo: ' + s.imagePhotographer + (s.imageLicense ? ' · Licence: ' + s.imageLicense : '')
+      ? (s.mediaType === 'illustration' ? 'Illustration: ' : 'Photo: ') + (s.imagePhotographer || (s.mediaType === 'illustration' ? 'Artist unknown' : 'Photographer unknown')) + (s.imageLicense ? ' · Licence: ' + s.imageLicense : '')
       : (s.imageCredit || '');
     // Venom seed 006: seed 006 sets rating/status but deliberately leaves
     // venom (type) NULL, so an inferred-venomous species has no venom types
