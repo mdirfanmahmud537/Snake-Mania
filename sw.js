@@ -36,6 +36,11 @@
 // comment in script.js now states the post-enrichment unknown count
 // (2,526, not the pre-seed-006 3,933). A precached file changed after
 // the v8.0.13 bump, so version AND ?v= strings bump together (18 -> 19).
+// v8.0.20 (2026-12-18, cache bump): whole-site audit round — copy/number
+// honesty (324 verified images = 314 photographs + 10 illustrations),
+// DB-browse filter/compare fixes, Battle crash, admin null preservation,
+// canonical/OG, skip links, touch targets, focus and contrast. Precached
+// files changed, so version AND ?v= strings bump together (24 -> 25).
 // v8.0.19 (2026-12-17, cache bump): copy-honesty fix — the fully
 // profiled set is stated as 326 species with 324 verified photos
 // (Flowerpot Snake and Silver Boa have none), not 326 with photos.
@@ -120,23 +125,23 @@
 // Apple/Amazon buttons) long after the fix was pushed. The worker only
 // updates when sw.js itself changes, so EVERY release that touches a
 // precached asset must bump this — no exceptions.
-const CACHE_VERSION = 'v8.0.19';
+const CACHE_VERSION = 'v8.0.20';
 const CACHE_PREFIX = 'snake-menia-';
 const STATIC_CACHE = 'snake-menia-v4-static-' + CACHE_VERSION;
 const RUNTIME_CACHE = 'snake-menia-v4-runtime-' + CACHE_VERSION;
 const RUNTIME_MAX_ENTRIES = 300;
 const MAX_CACHEABLE_BYTES = 5 * 1024 * 1024; // 5 MB — never cache anything larger
 
-// Revision-aware precache. The ?v=24 strings MUST match the HTML pages exactly.
-// All pages now load style.css/data.js with ?v=24 (V4.0 Phase I unification),
+// Revision-aware precache. The ?v=25 strings MUST match the HTML pages exactly.
+// All pages now load style.css/data.js with ?v=25 (V4.0 Phase I unification),
 // so no unversioned duplicates are precached. Species pages (species/*.html)
 // are NOT precached (326 files) — they are runtime-cached on first visit.
 const PRECACHE_URLS = [
   './',
   './index.html',
-  './style.css?v=24',
-  './script.js?v=24',
-  './data.js?v=24',
+  './style.css?v=25',
+  './script.js?v=25',
+  './data.js?v=25',
   './manifest.webmanifest',
   './offline.html',
   './404.html',
@@ -150,6 +155,8 @@ const PRECACHE_URLS = [
   './dashboard.js',
   './community.html',
   './community.js',
+  './messages.html',
+  './messages.js',
   './admin.html',
   './admin.js',
   './auth.html',
@@ -161,34 +168,35 @@ const PRECACHE_URLS = [
   // Phase 2: the vendored Supabase UMD + the Capacitor bridge are same-origin
   // public assets — precache them so auth + native wiring work offline.
   './supabase/supabase.js',
-  './js/capacitor.js?v=24',
+  './js/capacitor.js?v=25',
   // Track C: the DB-first paginated loader + the dynamic species template
   // + the offline-pack manifest, so paginated browsing and per-family
   // offline packs work without a network round-trip. The 404 redirect
   // (js/404.js) sends missing species URLs to the dynamic template.
-  './supabase/pagination.js?v=24',
+  './supabase/pagination.js?v=25',
   './species/index.html',
+  './js/species-page.js?v=25',
   './js/404.js',
   './packs/manifest.json',
   // Self-hosted atlas (V8.0): local Leaflet + atlas module + Natural Earth
   // GeoJSON. No tile server, no API key — these are same-origin public
   // assets, safe to precache for offline map use.
-  './assets/leaflet/leaflet.css?v=24',
-  './assets/leaflet/leaflet.js?v=24',
-  './js/atlas.js?v=24',
-  './data/countries-110m.geojson?v=24',
+  './assets/leaflet/leaflet.css?v=25',
+  './assets/leaflet/leaflet.js?v=25',
+  './js/atlas.js?v=25',
+  './data/countries-110m.geojson?v=25',
   // Local snake photos (V8.0 image repair): the manifest + the designed
   // no-photo placeholder are precached so the photo system works offline.
   // The 648 hosted photos themselves are runtime-cached on first view
-  // (same-origin, inside the 100-entry runtime cap) — precaching all of
+  // (same-origin, inside the 300-entry runtime cap) — precaching all of
   // them would bloat the install. Private/community images are never cached.
   './assets/snakes/manifest.json',
   './assets/snakes/placeholders/no-photo.svg',
   // Native i18n (V8.0): core + selector + the two complete dictionaries
   // (en + bn) are precached so language switching works offline. The other
   // 20 dictionaries are runtime-cached on first use (same-origin .json).
-  './js/i18n.js?v=24',
-  './js/language-selector.js?v=24',
+  './js/i18n.js?v=25',
+  './js/language-selector.js?v=25',
   './locales/en.json',
   './locales/bn.json',
   // Round 2 Universe pages (Phases 5-7) and the Phase 3 page scripts that
@@ -196,11 +204,11 @@ const PRECACHE_URLS = [
   // offline on first visit. Script URLs match the src attributes in the
   // pages exactly (the ?v=1 and unversioned strings are per-page, by design).
   './battle.html',
-  './js/battle.js?v=1',
+  './js/battle.js?v=2',
   './venom-lab.html',
   './js/venom-lab.js?v=1',
   './evolution.html',
-  './js/evolution.js?v=1',
+  './js/evolution.js?v=2',
   './time-machine.html',
   './js/time-machine.js?v=1',
   './museum.html',
@@ -219,12 +227,12 @@ const PRECACHE_URLS = [
   './js/leaderboard.js',
   './js/font-loader.js',
   './js/auth-check.js',
-  './js/auth-page.js?v=24',
-  './js/nav-toggle.js?v=24',
-  './js/install-page.js?v=24',
+  './js/auth-page.js?v=25',
+  './js/nav-toggle.js?v=25',
+  './js/install-page.js?v=25',
   // Passport and dashboard offline auth: the Supabase sync module and the
   // site config the passport page loads (config.js and auth.js are above).
-  './supabase/sync.js?v=24',
+  './supabase/sync.js?v=25',
   './supabase/site_config.js',
   './supabase/storage.js',
 ];
@@ -359,7 +367,7 @@ async function handleNavigation(event, request) {
         '<body style="background:#171310;color:#f7ead2;font-family:Georgia,serif;text-align:center;padding:40px 20px">' +
         '<h1>You are offline.</h1><p>Snake Mania needs an internet connection for this page. ' +
         'Pages you already visited are saved on this device — please reconnect and try again.</p>' +
-        '<p><a style="color:#f2d5a0" href="./">Back to Snake Menia</a></p></body>',
+        '<p><a style="color:#f2d5a0" href="./">Back to Snake Mania</a></p></body>',
       { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } }
     );
   }

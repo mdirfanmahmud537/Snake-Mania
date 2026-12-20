@@ -38,16 +38,16 @@ async function run() {
   c.check('no nav-open class remains in page scripts',
     !['js/ai-scanner.js','js/anatomy.js','js/leaderboard.js'].some((f) => read(f).includes('nav-open')));
   c.check('previously dead mobile-nav pages load shared toggle',
-    ['museum.html','ecosystem.html','myths.html','passport.html','battle.html'].every((f) => read(f).includes('js/nav-toggle.js?v=24')));
+    ['museum.html','ecosystem.html','myths.html','passport.html','battle.html'].every((f) => read(f).includes('js/nav-toggle.js?v=25')));
   c.check('privacy/dashboard/auth/leaderboard stale copy removed',
     !read('privacy.html').includes('No Supabase backend is connected yet') && !read('privacy.html').includes('Google Translate')
     && !read('dashboard.html').includes('Account sync is not connected yet') && !read('dashboard.html').includes('SETUP_GUIDE.md')
     && !read('auth.html').includes('needs the Google provider enabled') && !read('leaderboard.html').includes('snake-menia-quiz-history'));
   c.check('manifest/sw/package copy and version current',
     read('manifest.webmanifest').includes('4,252 living snake species') && !sw.includes('Snake Menia needs')
-    && sw.includes("CACHE_VERSION = 'v8.0.19'") && JSON.parse(read('package.json')).version === '8.0.19');
+    && sw.includes("CACHE_VERSION = 'v8.0.20'") && JSON.parse(read('package.json')).version === '8.0.20');
   c.check('precache exact versioned URLs + storage.js',
-    ['./js/capacitor.js?v=24','./js/auth-page.js?v=24','./js/nav-toggle.js?v=24','./js/install-page.js?v=24','./supabase/storage.js'].every((u) => sw.includes("'" + u + "'")));
+    ['./js/capacitor.js?v=25','./js/auth-page.js?v=25','./js/nav-toggle.js?v=25','./js/install-page.js?v=25','./supabase/storage.js'].every((u) => sw.includes("'" + u + "'")));
   c.check('accessibility fixes: passport label, anatomy group, contrast, h1s',
     read('js/passport.js').includes("aria-label', 'Countries stamped'") && !read('anatomy.html').includes('role="img"')
     && css.includes('.page-404 a.btn') && css.includes('background:#e07a4a;color:#1e1812')
@@ -56,15 +56,36 @@ async function run() {
     read('js/evolution.js').includes("' genus'") && read('js/evolution.js').includes("' family'")
     && css.includes('.detail-field b .flag-fallback{display:inline-flex}'));
   c.check('footer links/version/emblem fixed',
-    index.includes('href="privacy.html">Privacy') && index.includes('v8.0.19') && !index.includes('NATRICIDAE'));
-  c.check('copy honesty: 326 profiled, 324 with verified photos (no 326-with-photos claim)',
-    index.includes('326 fully profiled (324 with verified photos)')
-    && read('README.md').includes('326 fully profiled (324 with verified photos)')
-    && read('scripts/build_locales.js').includes('326 fully profiled with ecology notes (324 with verified photos)')
-    && read('locales/en.json').includes('324 with verified photos')
-    && read('locales/bn.json').includes('৩২৪টির যাচাইকৃত ছবি আছে')
+    index.includes('href="privacy.html">Privacy') && index.includes('v8.0.20') && !index.includes('NATRICIDAE'));
+  c.check('copy honesty: 326 profiled, 324 with a verified image (314 photos + 10 illustrations)',
+    index.includes('326 fully profiled (324 with a verified image)')
+    && read('README.md').includes('324 with a verified image: 314 photographs + 10 labelled historical illustrations')
+    && read('locales/en.json').includes('324 with a verified image')
+    && read('locales/bn.json').includes('৩২৪টির যাচাইকৃত ছবি/চিত্র আছে')
     && ![index, read('README.md'), read('scripts/build_locales.js'), read('locales/en.json')]
-      .some((t) => t.includes('326 fully profiled with photos') || t.includes('326 are fully profiled with photos')));
+      .some((t) => t.includes('324 with verified photos') || t.includes('326 fully profiled with photos')
+        || t.includes('verified scientific records') || t.includes('4252+')));
+
+  c.check('v8.0.20 DB filters: country code, venom None, region pause, resume',
+    script.includes('COUNTRY_CODES[$(') && script.includes("'__none__'")
+    && read('supabase/pagination.js').includes("q.eq('venom', '{}')")
+    && script.includes('function maybeResumeDbBrowse') && script.includes('Region is only verified'));
+  c.check('v8.0.20 compare snapshots + quiz skip denominator + guest-key safety',
+    script.includes('compareList.push(s)') && script.includes('quiz.skipped')
+    && !script.includes("['snake-menia-favs','snake-menia-collections'"));
+  c.check('v8.0.20 battle achievement no recursion; admin preserves null venom',
+    !read('js/battle.js').includes('    renderAchievements();\n  }\n\n  function renderHistory')
+    && read('admin.js').includes("rating: $('editRating').value.trim() === '' ? null")
+    && read('admin.js').includes('— Unknown —'));
+  c.check('v8.0.20 realtime notifies without whole-set fetch; notices hidden by default',
+    read('supabase/sync.js').includes('cb(null, null)')
+    && /id="communityNotice"[^>]*hidden/.test(read('community.html'))
+    && /id="messagesNotice"[^>]*hidden/.test(read('messages.html')));
+  c.check('v8.0.20 canonical + skip link + precache messages',
+    ['index.html','battle.html','privacy.html','passport.html'].every((f) => read(f).includes('rel="canonical"'))
+    && index.includes('class="skip-link"') && sw.includes("'./messages.html'") && sw.includes("'./messages.js'"));
+  c.check('v8.0.20 venom-type options carry English values (i18n-safe)',
+    index.includes('<option value="Neurotoxic"') && index.includes('<option value="Anticoagulant"'));
 
   // Behavioural: habitat count equals library total; reset clears collection.
   const { window, document } = boot('http://localhost/?browse=local');

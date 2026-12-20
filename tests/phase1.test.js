@@ -107,8 +107,8 @@ async function run() {
     window.eval(`toggleCompare('king-cobra')`);
     const cmp = window.eval('compareList.slice()');
     const bar = window.document.getElementById('comparePicked').textContent;
-    c.check('name-based favourites migrate to IDs; compare stores IDs',
-      migrated && cmp.length === 1 && cmp[0] === 'king-cobra' && bar.includes('King Cobra'),
+    c.check('name-based favourites migrate to IDs; compare stores species snapshots',
+      migrated && cmp.length === 1 && cmp[0].id === 'king-cobra' && bar.includes('King Cobra'),
       `favs=${favs.join(',')} compare=${cmp.join(',')} bar=${bar}`);
     window.close();
   }
@@ -256,8 +256,8 @@ async function run() {
       '']);
     // (b) counters paint immediately with the real checklist numbers
     // (v8.0.16 UI round: no "…"/0 placeholders, still no 326 flash)
-    sub.push(['counters start at 4252+/4252 (immediate, no 326 flash)',
-      indexHtml.includes('<span data-total>4252+</span>') && indexHtml.includes('<span id="allQuick">4252</span>')
+    sub.push(['counters start at 4,252/4252 (immediate, no 326 flash, no +)',
+      indexHtml.includes('<span data-total>4,252</span>') && indexHtml.includes('<span id="allQuick">4252</span>')
       && indexHtml.includes('data-count="4252" id="totalStat">4252<'),
       '']);
     // (c) stats strip carries the honest venom qualifier (876 + 850 + 2,526
@@ -313,10 +313,10 @@ async function run() {
     const generatorSrc = fs.readFileSync(path.join(DIR, 'scripts/generate_species_pages.js'), 'utf8');
     const speciesPages = htmlFiles.filter((file) => path.dirname(file) === path.join(DIR, 'species') && path.basename(file) !== 'index.html');
     const staleSpeciesAssets = speciesPages
-      .filter((file) => !fs.readFileSync(file, 'utf8').includes('../style.css?v=24'))
+      .filter((file) => !fs.readFileSync(file, 'utf8').includes('../style.css?v=25'))
       .map((file) => path.relative(DIR, file));
-    const speciesAssetOk = generatorSrc.includes("const VERSION = '24';") && staleSpeciesAssets.length === 0;
-    c.check('stale scoped numbers: no HTML says 35 families; Venom Lab note states 1,407 inferred / 2,526 unknown; species assets use ?v=24',
+    const speciesAssetOk = generatorSrc.includes("const VERSION = '25';") && staleSpeciesAssets.length === 0;
+    c.check('stale scoped numbers: no HTML says 35 families; Venom Lab note states 1,407 inferred / 2,526 unknown; species assets use ?v=25',
       staleFamilyPages.length === 0 && noteOk && speciesAssetOk,
       staleFamilyPages.join(', ') || staleSpeciesAssets.join(', ') || (noteOk ? '' : 'venomDataNote missing 1,407/2,526'));
   }

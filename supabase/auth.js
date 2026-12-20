@@ -69,12 +69,14 @@
     if (clientPromise) return clientPromise;
     clientPromise = new Promise(function (resolve, reject) {
       function make() {
-        client = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, {
-          auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
-        });
-        resolve(client);
+        try {
+          client = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, {
+            auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+          });
+          resolve(client);
+        } catch (e) { fail(e); }
       }
-      function fail(err) { initError = err; reject(err); }
+      function fail(err) { initError = err; clientPromise = null; initRetried = false; reject(err); }
       if (window.supabase && window.supabase.createClient) { make(); return; }
       function loadScript(onOk, onFail) {
         var s = document.createElement('script');

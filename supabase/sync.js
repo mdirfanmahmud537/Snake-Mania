@@ -860,10 +860,13 @@
       try {
         _channel = sb.channel('snake-menia-species')
           .on('postgres_changes', { event: '*', schema: 'public', table: 'species' }, function () {
+            // Do NOT refetch/validate the whole 4,259-row set here: the
+            // curated-set validator rejects checklist rows (no common
+            // name), so the callback never fired and DB-mode pages never
+            // refreshed. Notify immediately; DB-mode callers invalidate
+            // their page cache and re-render, curated callers refetch.
             invalidateCache();
-            fetchPublishedSpecies({ force: true }).then(function (r) {
-              if (r.ok && typeof cb === 'function') cb(r.species, r.version);
-            }).catch(function () { /* live update is best-effort */ });
+            if (typeof cb === 'function') cb(null, null);
           })
           .subscribe();
         unsub = function () { try { if (_channel) sb.removeChannel(_channel); } catch (e) {} _channel = null; };

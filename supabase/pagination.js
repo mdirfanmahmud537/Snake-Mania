@@ -441,7 +441,8 @@
     else if (o.rating === 'high') q = q.gte('rating', 4);
     else if (o.rating === 'mild') q = q.gte('rating', 1).lte('rating', 2);
     else if (o.rating === 'unknown') q = q.is('rating', null);
-    if (o.venomType) q = q.contains('venom', [o.venomType]);
+    if (o.venomType === '__none__') q = q.eq('venom', '{}');
+    else if (o.venomType) q = q.contains('venom', [o.venomType]);
     if (o.country) q = q.eq('species_countries.country_code', o.country);
     if (o.sort === 'low') {
       q = q.order('rating', { ascending: true, nullsFirst: false }).order('common_name', { ascending: true, nullsFirst: false });
@@ -517,10 +518,10 @@
 
   // One species by id/slug, with images, references and countries.
   // Checks the page cache first (a card already rendered has its row).
-  async function fetchSpeciesById(id) {
+  async function fetchSpeciesById(id, opts) {
     var slug = String(id || '').trim();
     if (!slug) return err('not-found: empty id');
-    var cachedRow = getCachedRowById(slug);
+    var cachedRow = (opts && opts.fresh) ? null : getCachedRowById(slug);
     if (cachedRow) return { ok: true, species: cachedRow, source: 'cache' };
     var sb = await client();
     if (!sb) return err('not-configured');

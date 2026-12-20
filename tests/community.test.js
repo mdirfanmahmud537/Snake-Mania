@@ -144,8 +144,8 @@ async function run() {
     /postgres_changes/.test(messagesJs) && /table: 'messages'/.test(messagesJs));
   check('source: messages mark threads read (is_read + read_at)',
     /is_read: true, read_at/.test(messagesJs));
-  check('source: messages page is NOT in the service-worker precache',
-    !/messages\.html/.test(swJs) && /PRECACHE_URLS/.test(swJs));
+  check('source: messages page shell IS precached (no message data cached)',
+    /'\.\/messages\.html'/.test(swJs) && /PRECACHE_URLS/.test(swJs));
   check('source: storage validates magic bytes (JPEG/PNG/WebP)',
     /0xFF, 0xD8, 0xFF/.test(storageJs) && /0x89, 0x50, 0x4E, 0x47/.test(storageJs) && /validateFileContent/.test(storageJs));
   check('source: storage strips EXIF/GPS via canvas re-encode (refuses on failure)',
@@ -157,8 +157,9 @@ async function run() {
   check('source: storage API preserved (upload/delete still exported)',
     /uploadAvatar/.test(storageJs) && /uploadPostImage/.test(storageJs) &&
     /uploadSightingPhoto/.test(storageJs) && /deleteFile/.test(storageJs));
-  check('source: no end-to-end encryption claim anywhere',
-    !/end-to-end encrypted/i.test(communityJs + messagesJs + communityHtml + messagesHtml));
+  check('source: no end-to-end encryption claim (explicit not-E2E disclosure only)',
+    !/(?<!not )end-to-end encrypted/i.test(communityJs + messagesJs + communityHtml + messagesHtml)
+    && /not end-to-end encrypted/i.test(messagesHtml));
 
   console.log('\nCommunity: ' + pass + ' passed, ' + fail + ' failed.');
   if (fail) { console.log('Failures:\n- ' + failures.join('\n- ')); }

@@ -1,5 +1,5 @@
 // SEO suite — Phase I (V4.0): static species pages, sitemap, robots, 404,
-// version unification (?v=24 / CACHE_VERSION v8.0.19).
+// version unification (?v=25 / CACHE_VERSION v8.0.19).
 // Covers: 326 species pages exist and match data.js slugs 1:1, sitemap
 // completeness + every loc resolves to a real file, unique titles/descriptions,
 // valid JSON-LD, canonical + OG tags, photo alt text, related/interactive
@@ -36,7 +36,7 @@ async function run() {
   const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
   const speciesLocs = locs.filter((l) => l.includes('/species/'));
   c.check('sitemap has 326 species locs', speciesLocs.length === 326, String(speciesLocs.length));
-  c.check('sitemap has 330 urls total (326 species + 4 public pages)', locs.length === 330, String(locs.length));
+  c.check('sitemap has 341 urls total (326 species + 15 public pages)', locs.length === 341, String(locs.length));
   const privatePages = ['admin.html', 'auth.html', 'dashboard.html', 'community.html', 'messages.html'];
   const leaked = locs.filter((l) => privatePages.some((p) => l.endsWith('/' + p)));
   c.check('sitemap contains no private pages (admin/auth/dashboard/community/messages)', leaked.length === 0, leaked.join(', '));
@@ -45,7 +45,7 @@ async function run() {
     return !fs.existsSync(path.join(DIR, rel === '' ? 'index.html' : rel));
   });
   c.check('every sitemap loc resolves to a real file', missing.length === 0, missing.slice(0, 3).join(', '));
-  c.check('sitemap lastmod present', sitemap.includes('<lastmod>2026-12-01</lastmod>'));
+  c.check('sitemap lastmod present', sitemap.includes('<lastmod>2026-12-18</lastmod>'));
 
   // 3. robots.txt
   const robots = fs.readFileSync(path.join(DIR, 'robots.txt'), 'utf8');
@@ -132,9 +132,9 @@ async function run() {
   // Version-agnostic on purpose (same as pwa.test.js): the release process
   // bumps CACHE_VERSION, so pinning a literal version breaks on every bump.
   c.check('sw.js CACHE_VERSION is plain semver (vX.Y.Z)', /const CACHE_VERSION = 'v\d+\.\d+\.\d+'/.test(sw));
-  c.check('sw.js precache uses ?v=24', sw.includes('./style.css?v=24') && sw.includes('./script.js?v=24') && sw.includes('./data.js?v=24'));
+  c.check('sw.js precache uses ?v=25', sw.includes('./style.css?v=25') && sw.includes('./script.js?v=25') && sw.includes('./data.js?v=25'));
   c.check('sw.js precache includes auth.html', sw.includes("'./auth.html'"));
-  c.check('index footer stamp is v8.0.19', fs.readFileSync(path.join(DIR, 'index.html'), 'utf8').includes('v8.0.19'));
+  c.check('index footer stamp is v8.0.20', fs.readFileSync(path.join(DIR, 'index.html'), 'utf8').includes('v8.0.20'));
   c.check('generator passes node --check', (() => { try { execSync(`node --check ${path.join(DIR, 'scripts/generate_species_pages.js')}`); return true; } catch { return false; } })());
   c.check('generator is deterministic (re-run changes nothing)', (() => {
     const before = fs.readFileSync(path.join(DIR, 'species/king-cobra.html'), 'utf8');

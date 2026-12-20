@@ -1339,3 +1339,24 @@ a.family-card{display:block}
 .sp-notfound{max-width:680px;margin:40px auto;padding:28px;border:1px solid var(--line);border-radius:18px;background:#241b15}
 .sp-notfound a{color:#f2d5a0}
 @media(max-width:760px){.sp-layout{grid-template-columns:1fr}.sp-grid{grid-template-columns:1fr}.sp-page h1{font-size:32px}}
+
+/* v8.0.20 audit fixes: skip link, touch targets, focus, contrast, overflow */
+.skip-link{position:absolute;left:12px;top:-60px;z-index:200;background:#f2d5a0;color:#1e1812;padding:12px 18px;border-radius:10px;font-weight:800;text-decoration:none;transition:top .15s}
+.skip-link:focus{top:12px}
+.atlas-filter.active{color:#1e1812}
+.upload-drop-icon{color:#1e1812}
+.page-dashboard .badge-chip{color:#a68d68;opacity:.85}
+.empty-note{color:#a68d68}
+.stars .empty{color:#a68d68}
+textarea:focus-visible,.page-admin .field input:focus-visible,.page-admin .field select:focus-visible,.page-admin .field textarea:focus-visible,.page-community .field input:focus-visible,.page-community .field select:focus-visible,.page-community .field textarea:focus-visible,.page-dashboard .field input:focus-visible,.page-dashboard .field select:focus-visible,.page-dashboard .field textarea:focus-visible,.page-messages .field input:focus-visible,.page-messages .field select:focus-visible,.page-messages .field textarea:focus-visible,.page-auth .auth-form input:focus-visible,.page-battle select:focus-visible{outline:2px solid var(--lime,#e07a4a);outline-offset:2px}
+body.page-myths .myth-grid{grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))}
+@media(max-width:760px){
+  .detail-btn,.reset-btn,.gallery-link,.continent-chip,.map-fs-btn,.atlas-btn,.lang-selector-btn,.auth-user-btn,.tab-btn,.auth-tab,.atlas-filter,.example-chip,.lb-filter,.country-dir-item,.genus-item,.lang-selector-option{min-height:44px}
+  .auth-pw-wrap button{min-height:44px;padding:10px 12px}
+  .country-dir input,.genus-explorer input,.atlas-select{min-height:44px}
+  input,select,textarea{font-size:16px}
+  body.page-anatomy .anat-figure{overflow-x:auto}
+  body.page-anatomy .anat-figure svg{min-width:640px}
+}
+
+@media (scripting:none){.reveal{opacity:1!important;transform:none!important}}

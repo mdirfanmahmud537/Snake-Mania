@@ -134,10 +134,10 @@ async function run() {
       if (code === 'en' || code === 'bn') {
         if (m.translatedKeys !== 513 || m.completenessPct !== 100) bad.push(code);
       } else {
-        if (m.chromeKeys !== 189 || m.translatedKeys !== 187 || m.dynamicTranslated !== '0/301') bad.push(code + ':' + JSON.stringify(m));
+        if (m.chromeKeys !== 189 || m.translatedKeys !== 189 || m.dynamicTranslated !== '0/301') bad.push(code + ':' + JSON.stringify(m));
       }
     }
-    c.check('completeness honest: en+bn 513/513 (100%), other 20 chrome 187/189 with editorial+dynamic falling back',
+    c.check('completeness honest: en+bn 513/513 (100%), other 20 chrome 189/189 with editorial+dynamic falling back',
       bad.length === 0, bad.slice(0, 3).join('; '));
   }
   {
@@ -184,7 +184,7 @@ async function run() {
   }
   {
     c.check('sw.js precaches i18n core + selector + en/bn dictionaries (CACHE_VERSION semver)',
-      swSrc.includes("'./js/i18n.js?v=24'") && swSrc.includes("'./js/language-selector.js?v=24'")
+      swSrc.includes("'./js/i18n.js?v=25'") && swSrc.includes("'./js/language-selector.js?v=25'")
       && swSrc.includes("'./locales/en.json'") && swSrc.includes("'./locales/bn.json'")
       && /const CACHE_VERSION = 'v\d+\.\d+\.\d+'/.test(swSrc));
     c.check('build_dist.js allowlists i18n scripts + locales dir',

@@ -6,9 +6,10 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; img-src 'self' https: data: blob:; font-src https://fonts.gstatic.com; connect-src 'self' https://wmoublutvtsfwfudvejl.supabase.co wss://wmoublutvtsfwfudvejl.supabase.co https://api.inaturalist.org https://en.wikipedia.org https://*.wikimedia.org; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'">
   <meta name="theme-color" content="#171310">
   <meta name="description" content="Venom Lab — explore the venom data behind Snake Mania's 326 fully profiled species: venom types, fang classifications, a venom comparison tool, learning cards and WHO snakebite first aid. Developed by Md Irfan Mahmud.">
+<link rel="canonical" href="https://mdirfanmahmud537.github.io/Snake-Mania/venom-lab.html">
   <title>Venom Lab — Snake Mania Premium</title>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Noto+Nastaliq+Urdu:wght@400;600;700&family=Noto+Sans+Arabic:wght@400;600;700&family=Noto+Sans+Bengali:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap">
-  <link rel="stylesheet" href="style.css?v=24">
+  <link rel="stylesheet" href="style.css?v=25">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="manifest" href="manifest.webmanifest">
   <meta property="og:type" content="website">
@@ -16,8 +17,10 @@
   <meta property="og:description" content="Explore venom types, fang classifications and a venom comparison tool built on 326 real species.">
   <meta property="og:image" content="https://mdirfanmahmud537.github.io/Snake-Mania/og-image.png">
   <meta name="author" content="Md Irfan Mahmud">
+  <meta property="og:url" content="https://mdirfanmahmud537.github.io/Snake-Mania/venom-lab.html">
 </head>
 <body class="page-venom-lab">
+  <a class="skip-link" href="#main">Skip to main content</a>
   <header class="site-header" id="top">
     <div class="container nav-wrap">
       <a class="brand" href="index.html">
@@ -29,7 +32,7 @@
     </div>
   </header>
 
-  <main>
+  <main id="main">
     <section class="intro-section container reveal">
       <div class="section-kicker">SIGNATURE · VENOM LAB</div>
       <div class="intro-layout">
@@ -66,16 +69,16 @@
     <section class="intro-section container reveal" id="fangs">
       <div class="section-kicker">02 / VENOM DELIVERY</div>
       <div class="intro-layout"><div><h2>How venom<br><em>is delivered.</em></h2></div><div class="intro-text"><p>Fang type is a family-level trait described in the encyclopedia's family cards. Only the families below are classified here — for the rest, the honest answer is that the dataset does not classify fangs, so this page does not guess. Venom delivery anatomy diagrams do not exist in the project yet; this table is the text-based version.</p></div></div>
-      <table class="compare-table" id="fangTable">
-        <thead><tr><th>Family</th><th>Species</th><th>Venomous</th><th>Mildly venomous</th><th>Non-venomous</th><th>Typical fangs</th></tr></thead>
+      <div class="u-scroll-x"><table class="compare-table" id="fangTable">
+        <thead><tr><th scope="col">Family</th><th scope="col">Species</th><th scope="col">Venomous</th><th scope="col">Mildly venomous</th><th scope="col">Non-venomous</th><th scope="col">Typical fangs</th></tr></thead>
         <tbody id="fangTableBody"><tr><td colspan="6">Loading family data…</td></tr></tbody>
-      </table>
+      </table></div>
       <p class="small-note">Fang descriptions for Elapidae, Viperidae, Colubridae, Pythonidae and Boidae come from the family cards on the home page. "Typical" means the usual pattern for the family — individual species can differ, and the species profiles are the authority.</p>
     </section>
 
     <section class="intro-section container reveal" id="compare">
       <div class="section-kicker">03 / VENOM COMPARISON</div>
-      <div class="intro-layout"><div><h2>Compare two<br><em>snakes' venom.</em></h2></div><div class="intro-text"><p>Pick any two species and compare what the dataset actually records: severity rating, venom types, status, family, typical length and native range. A higher star rating means higher potential medical severity — never a "better" snake, and never a prediction of a bite outcome.</p></div></div>
+      <div class="intro-layout"><div><h2>Compare two<br><em>snakes' venom.</em></h2></div><div class="intro-text"><p>Pick any two of the 326 fully profiled species and compare what the dataset actually records: severity rating, venom types, status, family, typical length and native range. A higher star rating means higher potential medical severity — never a "better" snake, and never a prediction of a bite outcome.</p></div></div>
       <div class="collection-toolbar reveal">
         <div class="toolbar-selects">
           <label><span>SNAKE A</span><select id="compareA" aria-label="First snake to compare"></select></label>
@@ -126,9 +129,9 @@
     </section>
   </main>
 
-  <footer class="site-footer"><div class="container footer-inner"><a class="brand footer-brand" href="index.html"><span class="brand-mark"><svg viewBox="0 0 52 52"><path d="M39 9C26 1 9 10 13 22c2 7 13 8 22 13 9 5 2 15-9 12-5-1-8-4-9-8"/><circle cx="39" cy="9" r="4"/></svg></span><span class="brand-text">SNAKE <b>MANIA</b><small>THE LIVING SNAKE ENCYCLOPEDIA</small></span></a><p>Made for curious minds. Built with respect for wildlife.<br><small>Developed by <b>Md Irfan Mahmud</b> · 4,252 species · 33 families · Photos via iNaturalist &amp; Wikimedia</small><br><span class="sync-badge" role="status">○ Offline encyclopedia — static data</span></p><a href="#top"><span>Back to top</span> ↑</a></div></footer>
+  <footer class="site-footer"><div class="container footer-inner"><a class="brand footer-brand" href="index.html"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 52 52"><path d="M39 9C26 1 9 10 13 22c2 7 13 8 22 13 9 5 2 15-9 12-5-1-8-4-9-8"/><circle cx="39" cy="9" r="4"/></svg></span><span class="brand-text">SNAKE <b>MANIA</b><small>THE LIVING SNAKE ENCYCLOPEDIA</small></span></a><p>Made for curious minds. Built with respect for wildlife.<br><small>Developed by <b>Md Irfan Mahmud</b> · 4,252 checklist species · 326 fully profiled · 33 families · Photos via iNaturalist &amp; Wikimedia</small><br><span class="sync-badge" role="status">○ Static encyclopedia data (326 fully profiled species)</span></p><a href="#top"><span>Back to top</span> ↑</a></div></footer>
 
-  <script defer src="data.js?v=24"></script>
+  <script defer src="data.js?v=25"></script>
   <script defer src="js/venom-lab.js?v=1"></script>
 </body>
 </html>
