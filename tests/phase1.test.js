@@ -313,10 +313,10 @@ async function run() {
     const generatorSrc = fs.readFileSync(path.join(DIR, 'scripts/generate_species_pages.js'), 'utf8');
     const speciesPages = htmlFiles.filter((file) => path.dirname(file) === path.join(DIR, 'species') && path.basename(file) !== 'index.html');
     const staleSpeciesAssets = speciesPages
-      .filter((file) => !fs.readFileSync(file, 'utf8').includes('../style.css?v=28'))
+      .filter((file) => !fs.readFileSync(file, 'utf8').includes('../style.css?v=29'))
       .map((file) => path.relative(DIR, file));
-    const speciesAssetOk = generatorSrc.includes("const VERSION = '28';") && staleSpeciesAssets.length === 0;
-    c.check('stale scoped numbers: no HTML says 35 families; Venom Lab note states 1,538 inferred / 2,389 unknown; species assets use ?v=28',
+    const speciesAssetOk = generatorSrc.includes("const VERSION = '29';") && staleSpeciesAssets.length === 0;
+    c.check('stale scoped numbers: no HTML says 35 families; Venom Lab note states 1,538 inferred / 2,389 unknown; species assets use ?v=29',
       staleFamilyPages.length === 0 && noteOk && speciesAssetOk,
       staleFamilyPages.join(', ') || staleSpeciesAssets.join(', ') || (noteOk ? '' : 'venomDataNote missing 1,538/2,389'));
   }

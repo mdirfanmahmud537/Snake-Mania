@@ -64,7 +64,7 @@ test('empty store renders an honest empty state, not a fake ranking', async () =
   assert.equal(window.document.getElementById('sharedList').children.length, 0);
 });
 
-test('namespaced (signed-in) variant is read when it holds more history', () => {
+test('namespaced (signed-in) variant is NOT read (guest namespace only, shared-browser privacy)', () => {
   const { window } = boot((w) => {
     w.localStorage.setItem('snake-menia-quiz-history', JSON.stringify([{ date: '2026-12-01', diff: 'beginner', score: 3, total: 5 }]));
     w.localStorage.setItem('snake-menia-quiz-history:uabc123', JSON.stringify([
@@ -74,9 +74,8 @@ test('namespaced (signed-in) variant is read when it holds more history', () => 
     w.localStorage.setItem('snake-menia-quiz-stats:uabc123', JSON.stringify({ totalQ: 10, correctQ: 8, days: [], badges: [] }));
   });
   const local = window.SnakeMeniaLeaderboard.readLocalStore(window.localStorage);
-  assert.equal(local.history.length, 2);
-  assert.equal(local.sourceKey, 'snake-menia-quiz-history:uabc123');
-  assert.equal(window.SnakeMeniaLeaderboard.computeLocalSummary(local).accuracy, 80);
+  assert.equal(local.history.length, 1);
+  assert.equal(local.sourceKey, 'snake-menia-quiz-history');
 });
 
 test('corrupt local store degrades to empty, never crashes', () => {

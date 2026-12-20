@@ -66,9 +66,9 @@ test('page states unavailable data honestly (no LD50 / yield numbers)', () => {
 });
 
 test('first aid reuses the verified WHO snakebite steps', () => {
-  assert.match(HTML, /Stay calm, move away/);
+  assert.match(HTML, /Move away, keep still/);
   assert.match(HTML, /No tourniquets, no cutting, no sucking/);
-  assert.match(HTML, /Antivenom works/);
+  assert.match(HTML, /Antivenom is hospital treatment/);
   assert.match(HTML, /who\.int\/news-room\/fact-sheets\/detail\/snakebite-envenoming/);
 });
 

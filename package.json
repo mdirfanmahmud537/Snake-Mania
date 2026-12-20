@@ -32,7 +32,7 @@
     "test:community": "node tests/community.test.js",
     "test:e2e": "node tests/e2e/run.js"
   },
-  "version": "8.0.23",
+  "version": "8.0.24",
   "dependencies": {
     "@capacitor/android": "^8.6.3",
     "@capacitor/app": "^8.1.2",

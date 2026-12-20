@@ -1,5 +1,5 @@
 // SEO suite — Phase I (V4.0): static species pages, sitemap, robots, 404,
-// version unification (?v=28 / CACHE_VERSION v8.0.23).
+// version unification (?v=29 / CACHE_VERSION v8.0.24).
 // Covers: 326 species pages exist and match data.js slugs 1:1, sitemap
 // completeness + every loc resolves to a real file, unique titles/descriptions,
 // valid JSON-LD, canonical + OG tags, photo alt text, related/interactive
@@ -13,7 +13,7 @@ const { execSync } = require('child_process');
 const { JSDOM } = require('jsdom');
 const { DIR, collector, loadData } = require('./helpers');
 
-const BASE = 'https://mdirfanmahmud537.github.io/Snake-Mania';
+const BASE = 'https://snake-menia.pages.dev';
 
 async function run() {
   const c = collector();
@@ -115,7 +115,7 @@ async function run() {
   // 7. No-photo species get honest placeholder
   for (const slug of ['flowerpot-snake', 'silver-boa']) {
     const dom = new JSDOM(fs.readFileSync(path.join(DIR, 'species', slug + '.html'), 'utf8'));
-    c.check(slug + ' has honest no-photo placeholder', dom.window.document.body.textContent.includes('No verified photograph available'));
+    c.check(slug + ' has honest no-photo placeholder', dom.window.document.body.textContent.includes('No verified photograph yet'));
     dom.window.close();
   }
 
@@ -132,9 +132,9 @@ async function run() {
   // Version-agnostic on purpose (same as pwa.test.js): the release process
   // bumps CACHE_VERSION, so pinning a literal version breaks on every bump.
   c.check('sw.js CACHE_VERSION is plain semver (vX.Y.Z)', /const CACHE_VERSION = 'v\d+\.\d+\.\d+'/.test(sw));
-  c.check('sw.js precache uses ?v=28', sw.includes('./style.css?v=28') && sw.includes('./script.js?v=28') && sw.includes('./data.js?v=28'));
+  c.check('sw.js precache uses ?v=29', sw.includes('./style.css?v=29') && sw.includes('./script.js?v=29') && sw.includes('./data.js?v=29'));
   c.check('sw.js precache includes auth.html', sw.includes("'./auth.html'"));
-  c.check('index footer stamp is v8.0.23', fs.readFileSync(path.join(DIR, 'index.html'), 'utf8').includes('v8.0.23'));
+  c.check('index footer stamp is v8.0.24', fs.readFileSync(path.join(DIR, 'index.html'), 'utf8').includes('v8.0.24'));
   c.check('generator passes node --check', (() => { try { execSync(`node --check ${path.join(DIR, 'scripts/generate_species_pages.js')}`); return true; } catch { return false; } })());
   c.check('generator is deterministic (re-run changes nothing)', (() => {
     const before = fs.readFileSync(path.join(DIR, 'species/king-cobra.html'), 'utf8');

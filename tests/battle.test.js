@@ -230,7 +230,7 @@ test('battle.html boots in jsdom: pickers fill, Run produces a result', async ()
   // Tournament: four seeds produce a champion.
   document.getElementById('tourneyBtn').click();
   await new Promise((r) => setTimeout(r, 20));
-  assert.match(document.getElementById('bracketOut').textContent, /Tournament champion:/);
+  assert.match(document.getElementById('bracketOut').textContent, /Tournament simulation champion:/);
 
   // Daily battle runs and records.
   document.getElementById('dailyBtn').click();

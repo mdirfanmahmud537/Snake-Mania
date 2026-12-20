@@ -622,7 +622,7 @@ async function run() {
     // <script> itself lives in body and contains the literal 'No venom'.
     const spContent2 = w2.document.getElementById('spContent').textContent;
     c.check('dynamic template renders a new species honestly (venom unknown, no invented distribution)',
-      spContent2.includes('Venom status unknown') &&
+      spContent2.includes('Venom status unverified') &&
       spContent2.includes('Distribution not yet verified') &&
       !spContent2.includes('No venom'),
       w2.document.title);

@@ -24,18 +24,19 @@ const BUILD = DIST + '.tmp';
 // the build FAILS without it, and fails again if the generated files
 // (sitemap, robots.txt, species pages) embed a different base — so a
 // deployment can never ship wrong canonical / OG / sitemap / robots URLs.
-//   SITE_BASE_URL=https://mdirfanmahmud537.github.io/Snake-Mania node scripts/build_dist.js
+//   SITE_BASE_URL=https://snake-menia.pages.dev node scripts/build_dist.js
 // Local development only: ALLOW_DEV_DEFAULT=1 permits a build with the dev
 // default base below (the already-published GitHub Pages address). The build
 // still verifies the generated files match that base; never deploy such a
 // build to a different host.
-const DEV_DEFAULT_BASE = 'https://mdirfanmahmud537.github.io/Snake-Mania';
+const DEV_DEFAULT_BASE = 'https://snake-menia.pages.dev';
+const CANONICAL_BASE = 'https://snake-menia.pages.dev';
 const SITE_BASE_URL = (process.env.SITE_BASE_URL || '').trim().replace(/\/+$/, '');
 const DEV_BUILD = process.env.ALLOW_DEV_DEFAULT === '1';
 if (!SITE_BASE_URL && !DEV_BUILD) {
   console.error('build_dist FAILED — SITE_BASE_URL is not set.');
   console.error('Production builds require an explicit production URL, e.g.:');
-  console.error('  SITE_BASE_URL=https://mdirfanmahmud537.github.io/Snake-Mania node scripts/build_dist.js');
+  console.error('  SITE_BASE_URL=https://snake-menia.pages.dev node scripts/build_dist.js');
   console.error('For a local development build only: ALLOW_DEV_DEFAULT=1 node scripts/build_dist.js');
   process.exit(1);
 }
@@ -72,7 +73,7 @@ const INCLUDE_FILES = [
   // (font-loader.js is loaded by index.html; auth-check.js + auth-page.js
   // by auth.html; nav-toggle.js by guidelines.html + privacy.html;
   // install-page.js by install.html.)
-  'js/font-loader.js', 'js/auth-check.js', 'js/auth-page.js',
+  'js/font-loader.js', 'js/auth-check.js', 'js/auth-page.js', 'js/site-stats.js',
   'js/nav-toggle.js', 'js/install-page.js', 'js/404.js',
   // Round 2 Universe page scripts (Phases 5–7).
   'js/battle.js', 'js/venom-lab.js', 'js/evolution.js', 'js/time-machine.js',
@@ -154,7 +155,7 @@ for (const f of INCLUDE_SUPABASE) {
 //   * all dist HTML pages (root pages + the 326 species pages) get the
 //     hashed script / stylesheet URLs,
 //   * dist sw.js gets the hashed PRECACHE_URLS (the ROOT sw.js is never
-//     touched — tests/pwa.test.js and tests/seo.test.js pin its ?v=28 list).
+//     touched — tests/pwa.test.js and tests/seo.test.js pin its ?v=29 list).
 // A build with a stale or missing .bundle/ fails loudly instead of
 // shipping unminified files.
 const failures = [];
@@ -185,14 +186,14 @@ const failures = [];
   // 2. Rewrite references in every dist HTML page. The search strings are
   // the exact src/href values used by the pages (with or without the ../
   // species prefix — the substring matches both). Longest first so a
-  // ?v=28 form is never half-rewritten by a bare-name rule.
+  // ?v=29 form is never half-rewritten by a bare-name rule.
   const htmlRewrites = [
-    ['supabase/sync.js?v=28', files['supabase/sync.js']],
-    ['supabase/pagination.js?v=28', files['supabase/pagination.js']],
-    ['js/species-page.js?v=28', files['js/species-page.js']],
-    ['js/capacitor.js?v=28', files['js/capacitor.js']],
-    ['style.css?v=28', files['style.css']],
-    ['script.js?v=28', files['script.js']],
+    ['supabase/sync.js?v=29', files['supabase/sync.js']],
+    ['supabase/pagination.js?v=29', files['supabase/pagination.js']],
+    ['js/species-page.js?v=29', files['js/species-page.js']],
+    ['js/capacitor.js?v=29', files['js/capacitor.js']],
+    ['style.css?v=29', files['style.css']],
+    ['script.js?v=29', files['script.js']],
     ['supabase/site_config.js', files['supabase/site_config.js']],
     ['supabase/storage.js', files['supabase/storage.js']],
     ['supabase/auth.js', files['supabase/auth.js']],
@@ -209,16 +210,16 @@ const failures = [];
     if (html !== before) fs.writeFileSync(f, html, 'utf8');
   }
   // 3. Rewrite the PRECACHE_URLS in the DIST sw.js only. The root sw.js
-  // keeps its ?v=28 list (pinned by tests); the dist worker must precache
+  // keeps its ?v=29 list (pinned by tests); the dist worker must precache
   // the files that actually ship. Entries for files that keep their name
   // (atlas.js, leaflet, geojson, config.js, locales, images) are untouched.
   const swPath = path.join(BUILD, 'sw.js');
   let sw = fs.readFileSync(swPath, 'utf8');
   const swBefore = sw;
   const swRewrites = [
-    ["'./script.js?v=28'", "'./" + files['script.js'] + "'"],
-    ["'./style.css?v=28'", "'./" + files['style.css'] + "'"],
-    ["'./supabase/pagination.js?v=28'", "'./" + files['supabase/pagination.js'] + "'"],
+    ["'./script.js?v=29'", "'./" + files['script.js'] + "'"],
+    ["'./style.css?v=29'", "'./" + files['style.css'] + "'"],
+    ["'./supabase/pagination.js?v=29'", "'./" + files['supabase/pagination.js'] + "'"],
     ["'./dashboard.js'", "'./" + files['dashboard.js'] + "'"],
     ["'./community.js'", "'./" + files['community.js'] + "'"],
     ["'./admin.js'", "'./" + files['admin.js'] + "'"],
@@ -226,11 +227,11 @@ const failures = [];
     // Round 2 integration: sync.js + site_config.js were added to the
     // root precache (passport/dashboard offline auth) — both are bundled
     // to hashed names, so the dist worker must precache the shipped names.
-    ["'./supabase/sync.js?v=28'", "'./" + files['supabase/sync.js'] + "'"],
+    ["'./supabase/sync.js?v=29'", "'./" + files['supabase/sync.js'] + "'"],
     ["'./supabase/site_config.js'", "'./" + files['supabase/site_config.js'] + "'"],
     ["'./supabase/storage.js'", "'./" + files['supabase/storage.js'] + "'"],
     ["'./messages.js'", "'./" + files['messages.js'] + "'"],
-    ["'./js/species-page.js?v=28'", "'./" + files['js/species-page.js'] + "'"],
+    ["'./js/species-page.js?v=29'", "'./" + files['js/species-page.js'] + "'"],
   ];
   for (const [from, to] of swRewrites) sw = sw.split(from).join(to);
   if (sw !== swBefore) fs.writeFileSync(swPath, sw, 'utf8');
@@ -238,8 +239,8 @@ const failures = [];
   // dist HTML page, every precache URL must resolve to a real dist file,
   // and every manifest file must exist in dist.
   const staleForms = [
-    'script.js?v=28', 'style.css?v=28',
-    'supabase/sync.js?v=28', 'supabase/pagination.js?v=28', 'js/species-page.js?v=28',
+    'script.js?v=29', 'style.css?v=29',
+    'supabase/sync.js?v=29', 'supabase/pagination.js?v=29', 'js/species-page.js?v=29',
     'supabase/auth.js"', 'supabase/site_config.js"', 'supabase/storage.js"',
     'community.js"', 'dashboard.js"', 'admin.js"', 'messages.js"',
   ];
@@ -271,16 +272,19 @@ const failures = [];
 // moved, and shipping the wrong base silently is worse than failing.
 (function substituteIndexOg() {
   const p = path.join(BUILD, 'index.html');
-  let html = fs.readFileSync(p, 'utf8');
-  const before = html;
-  html = html.split('content="' + DEV_DEFAULT_BASE + '/og-image.png"').join('content="' + BASE + '/og-image.png"');
-  html = html.split('content="' + DEV_DEFAULT_BASE + '/"').join('content="' + BASE + '/"');
-  if (html !== before) fs.writeFileSync(p, html, 'utf8');
-  if (BASE !== DEV_DEFAULT_BASE && html === before) {
-    failures.push('index.html: could not substitute the dev-default base in the OG tags — the og:url / og:image markup must have changed; update build_dist.js');
+  const html = fs.readFileSync(p, 'utf8');
+  if (!html.includes('<link rel="canonical" href="' + CANONICAL_BASE + '/">')) failures.push('index.html: canonical does not point at ' + CANONICAL_BASE + '/');
+  if (!html.includes('content="' + CANONICAL_BASE + '/"')) failures.push('index.html: og:url does not point at canonical ' + CANONICAL_BASE);
+  if (!html.includes('content="' + CANONICAL_BASE + '/og-image.png"')) failures.push('index.html: og:image does not point at canonical ' + CANONICAL_BASE);
+  // Every public root page with a canonical must canonicalize to Cloudflare,
+  // even when this dist is deployed to the GitHub Pages mirror.
+  for (const f of fs.readdirSync(BUILD).filter((x) => x.endsWith('.html'))) {
+    const page = fs.readFileSync(path.join(BUILD, f), 'utf8');
+    const m = page.match(/<link rel="canonical" href="([^"]+)">/);
+    if (m && !m[1].startsWith(CANONICAL_BASE + '/')) failures.push(f + ': canonical does not point at ' + CANONICAL_BASE + ' (' + m[1] + ')');
+    const og = page.match(/<meta property="og:url" content="([^"]+)">/);
+    if (og && !og[1].startsWith(CANONICAL_BASE + '/')) failures.push(f + ': og:url does not point at ' + CANONICAL_BASE + ' (' + og[1] + ')');
   }
-  if (!html.includes('content="' + BASE + '/"')) failures.push('index.html: og:url does not point at the production base ' + BASE);
-  if (!html.includes('content="' + BASE + '/og-image.png"')) failures.push('index.html: og:image does not point at the production base ' + BASE);
 })();
 
 // The generated files must embed exactly the configured base. A mismatch
@@ -291,13 +295,13 @@ const failures = [];
   const sitemap = fs.readFileSync(path.join(BUILD, 'sitemap.xml'), 'utf8');
   const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
   if (!locs.length) { failures.push('sitemap.xml: no <loc> entries found'); return; }
-  const wrong = locs.filter((l) => !l.startsWith(BASE + '/'));
-  if (wrong.length) failures.push('sitemap.xml: ' + wrong.length + ' <loc> entries do not start with the production base ' + BASE + ' (e.g. ' + wrong[0] + ') — regenerate with SITE_BASE_URL=' + BASE);
+  const wrong = locs.filter((l) => !l.startsWith(CANONICAL_BASE + '/'));
+  if (wrong.length) failures.push('sitemap.xml: ' + wrong.length + ' <loc> entries do not start with canonical ' + CANONICAL_BASE + ' (e.g. ' + wrong[0] + ')');
   const robots = fs.readFileSync(path.join(BUILD, 'robots.txt'), 'utf8');
-  if (!robots.includes('Sitemap: ' + BASE + '/sitemap.xml')) failures.push('robots.txt: Sitemap line does not point at ' + BASE + '/sitemap.xml — regenerate with SITE_BASE_URL=' + BASE);
+  if (!robots.includes('Sitemap: ' + CANONICAL_BASE + '/sitemap.xml')) failures.push('robots.txt: Sitemap line does not point at ' + CANONICAL_BASE + '/sitemap.xml');
   const kc = fs.readFileSync(path.join(BUILD, 'species', 'king-cobra.html'), 'utf8');
-  if (!kc.includes('<link rel="canonical" href="' + BASE + '/species/king-cobra.html">')) failures.push('species/king-cobra.html: canonical URL does not start with the production base ' + BASE + ' — regenerate with SITE_BASE_URL=' + BASE);
-  if (!kc.includes('content="' + BASE + '/species/king-cobra.html"')) failures.push('species/king-cobra.html: og:url does not point at the production base ' + BASE);
+  if (!kc.includes('<link rel="canonical" href="' + CANONICAL_BASE + '/species/king-cobra.html">')) failures.push('species/king-cobra.html: canonical URL does not start with canonical ' + CANONICAL_BASE);
+  if (!kc.includes('content="' + CANONICAL_BASE + '/species/king-cobra.html"')) failures.push('species/king-cobra.html: og:url does not point at canonical ' + CANONICAL_BASE);
 })();
 
 // --- verification (fails the build on any hit) ------------------------------

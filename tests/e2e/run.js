@@ -1304,7 +1304,7 @@ async function run() {
         // a fixed window. The assertion below is UNCHANGED: the 2nd load
         // must show the new data. If the cache never updates, this times
         // out and the check fails with that diagnosis.
-        const dataUrl = copyBase + '/data.js?v=28';
+        const dataUrl = copyBase + '/data.js?v=29';
         let revalidated = false;
         try {
           await pwaPage.waitForFunction(async (u) => {
@@ -1389,7 +1389,7 @@ async function run() {
       // a safe lower bound — markers alone can only ever be 95.
       check('atlas: boundaries render (GeoJSON paths present)', atlasState.paths >= 250, 'paths=' + atlasState.paths);
       check('atlas: country directory lists all 95 countries', atlasState.dirItems === 95, 'items=' + atlasState.dirItems);
-      check('atlas: legend shows dataset disclaimer', /species represented in the Snake Mania dataset/i.test(atlasState.legend), atlasState.legend.slice(0, 100));
+      check('atlas: legend shows dataset disclaimer', /Showing the 326 profiled species/i.test(atlasState.legend), atlasState.legend.slice(0, 100));
       check('atlas: marker-only countries are Singapore + French Guiana (no 110m feature)', JSON.stringify(atlasState.markerOnly.sort()) === JSON.stringify(['French Guiana', 'Singapore']), atlasState.markerOnly.join(','));
       // Popup counts match data.js exactly — computed from data.js at test
       // time, not hardcoded: the science track edits countries[] while
@@ -1527,12 +1527,12 @@ async function run() {
       await offPage.waitForTimeout(2500); // let the SW install + precache
       await offCtx.setOffline(true);
       const cached = await offPage.evaluate(async () => {
-        const urls = ['./js/atlas.js?v=28', './assets/leaflet/leaflet.js?v=28', './assets/leaflet/leaflet.css?v=28', './data/countries-110m.geojson?v=28'];
+        const urls = ['./js/atlas.js?v=29', './assets/leaflet/leaflet.js?v=29', './assets/leaflet/leaflet.css?v=29', './data/countries-110m.geojson?v=29'];
         const ok = {};
         for (const u of urls) {
           try { ok[u] = (await fetch(u)).ok; } catch (e) { ok[u] = false; }
         }
-        const geo = await fetch('./data/countries-110m.geojson?v=28').then((r) => r.json()).catch(() => null);
+        const geo = await fetch('./data/countries-110m.geojson?v=29').then((r) => r.json()).catch(() => null);
         return { ok, features: geo ? geo.features.length : 0, paths: document.querySelectorAll('.leaflet-overlay-pane path').length };
       });
       check('atlas: offline fetch of atlas assets succeeds from cache', Object.values(cached.ok).every(Boolean), JSON.stringify(cached.ok));
@@ -1540,6 +1540,75 @@ async function run() {
       check('atlas: map still rendered while offline', cached.paths >= 250, 'paths=' + cached.paths);
       await offCtx.close();
     }
+    // ---------- 21. Universe + shared pages sweep (25-item spec) ----------
+    {
+      const sweepCtx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+      const sweepPage = await sweepCtx.newPage();
+      const pages = ['battle.html','venom-lab.html','evolution.html','museum.html','time-machine.html','ecosystem.html','myths.html','passport.html','ai-scanner.html','anatomy.html','leaderboard.html','privacy.html','guidelines.html','community.html','dashboard.html'];
+      for (const name of pages) {
+        const errs = [], bad = [];
+        const onErr = (e) => errs.push(String(e));
+        const onConsole = (m) => { if (m.type() === 'error' && !/Content Security Policy|Failed to load resource/.test(m.text())) errs.push(m.text()); };
+        const onResp = (r) => { if (r.status() >= 400 && r.url().startsWith(base)) bad.push(r.url() + ' HTTP ' + r.status()); };
+        sweepPage.on('pageerror', onErr); sweepPage.on('console', onConsole); sweepPage.on('response', onResp);
+        await sweepPage.goto(base + '/' + name, { waitUntil: 'domcontentloaded', timeout: 30000 });
+        await sweepPage.waitForTimeout(700);
+        const shape = await sweepPage.evaluate(() => ({
+          header: !!document.querySelector('header'),
+          footer: !!document.querySelector('footer'),
+          nav: !!document.querySelector('#mainNav, .main-nav, nav'),
+          toggle: !!document.querySelector('#menuToggle'),
+          overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        }));
+        let axeSerious = [];
+        try {
+          const axe = await new AxeBuilder({ page: sweepPage }).analyze();
+          axeSerious = axe.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
+        } catch (e) { axeSerious = [{ id: 'axe-error:' + e.message }]; }
+        check('universe: ' + name + ' header/footer/nav/toggle, no overflow, no local 404, no JS errors, axe serious/critical clean',
+          shape.header && shape.footer && shape.nav && shape.toggle && shape.overflow <= 1 && bad.length === 0 && errs.length === 0 && axeSerious.length === 0,
+          JSON.stringify(shape) + ' bad=' + bad.slice(0,2).join('|') + ' errs=' + errs.slice(0,2).join('|') + ' axe=' + axeSerious.map(v=>v.id).join(','));
+        sweepPage.off('pageerror', onErr); sweepPage.off('console', onConsole); sweepPage.off('response', onResp);
+      }
+      // Responsive widths required by spec + header children inside viewport.
+      for (const w of [360, 390, 768, 1280]) {
+        await sweepPage.setViewportSize({ width: w, height: 900 });
+        await sweepPage.goto(base + '/', { waitUntil: 'domcontentloaded', timeout: 30000 });
+        await sweepPage.locator('.snake-card').first().waitFor({ timeout: 30000 });
+        await sweepPage.waitForTimeout(400);
+        const m = await sweepPage.evaluate(() => {
+          const overflow = document.documentElement.scrollWidth - document.documentElement.clientWidth;
+          const header = document.querySelector('.site-header');
+          let clipped = [];
+          if (header) {
+            header.querySelectorAll('a,button,select').forEach((el) => {
+              const r = el.getBoundingClientRect();
+              const cs = getComputedStyle(el);
+              if (cs.display !== 'none' && cs.visibility !== 'hidden' && r.width > 0 && (r.left < -1 || r.right > innerWidth + 1)) clipped.push(el.id || el.className || el.textContent.trim().slice(0,20));
+            });
+          }
+          const toggle = document.querySelector('#menuToggle');
+          return { overflow, clipped: clipped.slice(0,5), toggleVisible: !!(toggle && getComputedStyle(toggle).display !== 'none' && toggle.getBoundingClientRect().width > 0) };
+        });
+        check('responsive spec: homepage ' + w + 'px no overflow / header not clipped' + (w < 1024 ? ' / hamburger visible' : ''),
+          m.overflow <= 1 && m.clipped.length === 0 && (w >= 1024 || m.toggleVisible),
+          JSON.stringify(m));
+      }
+      // Mobile drawer Escape + focus return.
+      await sweepPage.setViewportSize({ width: 390, height: 844 });
+      await sweepPage.goto(base + '/', { waitUntil: 'domcontentloaded', timeout: 30000 });
+      await sweepPage.locator('.snake-card').first().waitFor({ timeout: 30000 });
+      await sweepPage.locator('#menuToggle').click();
+      await sweepPage.waitForTimeout(300);
+      const opened = await sweepPage.evaluate(() => document.querySelector('#mainNav').classList.contains('open') || document.querySelector('#menuToggle').getAttribute('aria-expanded') === 'true');
+      await sweepPage.keyboard.press('Escape');
+      await sweepPage.waitForTimeout(300);
+      const closedFocus = await sweepPage.evaluate(() => ({ expanded: document.querySelector('#menuToggle').getAttribute('aria-expanded'), focus: document.activeElement && document.activeElement.id }));
+      check('responsive spec: mobile drawer opens, Escape closes + focus returns', opened && closedFocus.expanded === 'false' && closedFocus.focus === 'menuToggle', JSON.stringify({ opened, closedFocus }));
+      await sweepCtx.close();
+    }
+
+
   } finally {
         await pwaCtx.close().catch(() => {});
         copyServer.server.close();
@@ -1634,7 +1703,7 @@ async function run() {
     {
       await gotoStable('/species/silver-boa.html');
       const bodyText = await page.locator('body').innerText();
-      check('images: silver boa page shows honest no-photo placeholder', bodyText.includes('No verified photograph available'), bodyText.slice(0, 120));
+      check('images: silver boa page shows honest no-photo placeholder', bodyText.includes('No verified photograph yet'), bodyText.slice(0, 120));
     }
     // ---------- 23. Native i18n (V8.0 — Google Translate removed) ----------
     // Real-browser checks: selector UI, bn switch, scientific names unchanged,

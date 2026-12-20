@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://mdirfanmahmud537.github.io/Snake-Mania/sitemap.xml
+Sitemap: https://snake-menia.pages.dev/sitemap.xml

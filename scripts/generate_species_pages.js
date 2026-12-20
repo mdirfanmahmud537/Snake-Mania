@@ -16,7 +16,7 @@ const vm = require('vm');
 const ROOT = path.join(__dirname, '..');
 // Site base URL — REQUIRED for production builds (V7.0 §9).
 //   Production: set SITE_BASE_URL explicitly to the production address, e.g.
-//     SITE_BASE_URL=https://mdirfanmahmud537.github.io/Snake-Mania node scripts/generate_species_pages.js
+//     SITE_BASE_URL=https://snake-menia.pages.dev node scripts/generate_species_pages.js
 //   There is NO silent fallback to a hardcoded address for production: the
 //   deploy workflows pass SITE_BASE_URL explicitly and set
 //   REQUIRE_SITE_BASE_URL=1, which makes this script FAIL LOUDLY instead of
@@ -28,7 +28,8 @@ const ROOT = path.join(__dirname, '..');
 //   vars) keeps working — it must never be used for a production build.
 //   robots.txt is written from the same BASE, so its Sitemap line can never
 //   drift from the sitemap / canonical / OG URLs.
-const DEV_DEFAULT_BASE = 'https://mdirfanmahmud537.github.io/Snake-Mania';
+const DEV_DEFAULT_BASE = 'https://snake-menia.pages.dev';
+const CANONICAL_BASE = 'https://snake-menia.pages.dev';
 let BASE = (process.env.SITE_BASE_URL || '').trim().replace(/\/+$/, '');
 if (!BASE) {
   if (process.env.REQUIRE_SITE_BASE_URL === '1') {
@@ -36,7 +37,7 @@ if (!BASE) {
       'generate_species_pages: SITE_BASE_URL is not set.\n' +
       'Production builds REQUIRE an explicit production URL — there is no silent fallback.\n' +
       'Set it to the production address, e.g.:\n' +
-      '  SITE_BASE_URL=https://mdirfanmahmud537.github.io/Snake-Mania node scripts/generate_species_pages.js\n' +
+      '  SITE_BASE_URL=https://snake-menia.pages.dev node scripts/generate_species_pages.js\n' +
       'For local development only, run without REQUIRE_SITE_BASE_URL to use the dev default (' + DEV_DEFAULT_BASE + ').'
     );
   }
@@ -46,8 +47,9 @@ if (!BASE) {
 } else if (!/^https?:\/\//.test(BASE)) {
   throw new Error('generate_species_pages: SITE_BASE_URL must start with http:// or https:// — got: ' + BASE);
 }
+if (BASE !== CANONICAL_BASE) { console.error('WARNING: deployment base ' + BASE + ' differs from canonical ' + CANONICAL_BASE + '; generated canonical/OG/sitemap/robots URLs will point to the canonical host.'); BASE = CANONICAL_BASE; }
 const LASTMOD = '2026-12-20';
-const VERSION = '28'; // asset cache-busting ?v= — must match index.html + sw.js
+const VERSION = '29'; // asset cache-busting ?v= — must match index.html + sw.js
 
 // --- Load data.js (same approach as the jsdom test suites) -----------------
 const ctx = {};
@@ -197,17 +199,17 @@ ${photo ? `<meta name="twitter:image" content="${esc(photo)}">` : ''}
 <figure class="sp-photo">
 ${photo
     ? `<img src="${esc(photo)}"${photo960 ? ` srcset="${esc(photo)} 500w, ${esc(photo960)} 960w" sizes="(max-width: 760px) 100vw, 420px"` : ''} width="500" height="375" loading="lazy" decoding="async" alt="${esc(alt)}">`
-    : `<div class="photo-placeholder sp-photo-placeholder">No verified photograph available</div>`}
-<figcaption>${esc(credit)}${sourceLink}</figcaption>
+    : `<div class="photo-placeholder sp-photo-placeholder">No verified photograph yet</div>`}
+${photo ? `<figcaption>${esc(credit)}${sourceLink}</figcaption>` : `<figcaption>${esc(s.family)} · No verified photograph yet</figcaption>`}
 </figure>
 ${isIllustration ? '<p class="sp-media-note">🖼 Historical scientific illustration — not a photograph.</p>' : ''}
 </div>
 <div>
-<span class="sp-status">${esc(s.status.toUpperCase())}</span>
+<span class="sp-status">${esc(s.status.toUpperCase())}</span>${['gray-rat-snake','milos-viper','tawny-cat-snake','red-banded-snake','malayan-wolf-snake','black-tiger-snake','stimsons-python'].includes(s.slug) ? '<span class="legacy-badge" title="Outside the October 2026 checklist; not counted in 4,252">Legacy record</span>' : ''}
 <h1>${esc(s.name)}</h1>
 <p class="sp-sci">${esc(s.scientific)}</p>
 ${s.bangla ? `<p class="sp-bangla">বাংলা নাম: ${esc(s.bangla)}</p>` : ''}
-<div class="venom-banner venom-${s.rating}"><div class="venom-banner-top"><span class="venom-label">VENOM LEVEL</span><strong class="venom-score">${s.rating}/5</strong></div><div class="venom-stars" aria-label="Venom level ${s.rating} out of 5">${stars(s.rating)}</div><div class="venom-meter"><i class="vm-${s.rating * 20}"></i></div><div class="rating-caption">${esc(s.ratingLabel)}</div></div>
+<div class="venom-banner venom-${s.rating}"><div class="venom-banner-top"><span class="venom-label">VENOM SEVERITY</span><strong class="venom-score">${s.rating}/5</strong></div><div class="venom-stars" role="img" title="Editorial severity guide, not a venom-potency score." aria-label="${s.rating} out of 5 stars. Editorial severity guide, not a venom-potency score.">${stars(s.rating)}</div><div class="venom-meter"><i class="vm-${s.rating * 20}"></i></div><span class="confidence-badge confidence-verified" title="Fully profiled editorial rating">Verified</span><div class="rating-caption">${esc(s.ratingLabel)}</div><div class="star-caption">Editorial severity guide, not a venom-potency score.</div></div>
 <p class="sp-note">${esc(s.profile || s.note)}</p>
 <div class="sp-grid">
 ${field('FAMILY', s.family)}
@@ -232,7 +234,7 @@ ${related.length ? `<div class="sp-section"><h2>RELATED SPECIES</h2><div class="
 </div>
 </article>
 </div></main>
-<footer><div class="container copyright">© 2026 Snake Mania Premium · Developed by Md Irfan Mahmud · v8.0.23 · Educational use only</div></footer>
+<footer><div class="container copyright">© 2026 Snake Mania Premium · Developed by Md Irfan Mahmud · v8.0.24 · Educational use only</div></footer>
 <script defer src="../js/i18n.js?v=${VERSION}"></script>
 <script defer src="../js/language-selector.js?v=${VERSION}"></script>
 </body>

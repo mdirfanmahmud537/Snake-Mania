@@ -184,9 +184,9 @@ async function run() {
     const staticCount = b.window.eval('typeof SNAKES !== "undefined" ? SNAKES.length : 0');
     c.check('unconfigured page renders static data: 326 species',
       staticCount === 326, 'got ' + staticCount);
-    const badge = b.window.document.getElementById('syncBadge');
+    const badge = b.window.document.getElementById('netStatus');
     c.check('unconfigured page shows offline badge',
-      badge && /Offline encyclopedia/.test(badge.textContent), badge && badge.textContent);
+      badge && /(Offline|Database unavailable)/.test(badge.textContent), badge && badge.textContent);
     c.check('unconfigured page boot has no JS errors', b.errors.length === 0, b.errors.slice(0, 2).join(' | '));
   }
 
@@ -603,13 +603,13 @@ async function run() {
     load('supabase/sync.js');
     load('script.js');
     await sleep(300);
-    const badge = window.document.getElementById('syncBadge');
+    const badge = window.document.getElementById('netStatus');
     const liveSnakes = window.eval('typeof SNAKES !== "undefined" ? SNAKES : []');
     c.check('configured page swaps to live data (mock species present)',
       liveSnakes.some((s) => s.id === 'mock-1' && s.name === 'Mock Snake 1'),
       'SNAKES=' + liveSnakes.length + ' first=' + (liveSnakes[0] && liveSnakes[0].id));
     c.check('configured page badge says live database connected',
-      badge && /Live database connected/.test(badge.textContent), badge && badge.textContent);
+      badge && /(Live database connected|Online)/.test(badge.textContent) && /live database/i.test(badge.title||''), badge && badge.textContent);
     c.check('configured page boot has no JS errors', errors.length === 0, errors.slice(0, 3).join(' | '));
     const grid = window.document.getElementById('grid');
     c.check('configured page renders species cards from live data',

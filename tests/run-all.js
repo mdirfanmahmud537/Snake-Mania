@@ -32,6 +32,7 @@ const SUITES = [
   ['Ecosystem Simulator (Phase 6)', './ecosystem.test.js'],
   ['Myth Buster (Phase 6)', './myths.test.js'],
   ['Snake Passport (Phase 6)', './passport.test.js'],
+  ['25-item spec guards (v8.0.24)', './spec25.test.js'],
 ];
 
 // Round 2 Universe suites written with node:test (not the in-process {run}

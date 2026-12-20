@@ -102,7 +102,7 @@ async function run() {
     && !index.includes('Snake Menia'));
   c.check('identifiers/URLs untouched by the rename',
     script.includes('window.SnakeMeniaPagination')
-    && index.includes('https://mdirfanmahmud537.github.io/Snake-Mania/'));
+    && index.includes('https://snake-menia.pages.dev/'));
   c.check('taxonomy singular: 1 genus, not 1 genera',
     script.includes("genusCount===1?'genus':'genera'"));
 

@@ -21,9 +21,9 @@
 //   to 8.0.0 in the §20 pass).
 // - Files that keep their exact names (see KEEP_NAME_MINIFY / COPY_AS_IS)
 //   do so because a test addresses them by URL or name: the e2e
-//   offline-atlas check fetches ./js/atlas.js?v=28,
-//   ./assets/leaflet/leaflet.js?v=28, ./assets/leaflet/leaflet.css?v=28 and
-//   ./data/countries-110m.geojson?v=28 from the page under test; the
+//   offline-atlas check fetches ./js/atlas.js?v=29,
+//   ./assets/leaflet/leaflet.js?v=29, ./assets/leaflet/leaflet.css?v=29 and
+//   ./data/countries-110m.geojson?v=29 from the page under test; the
 //   pwa-deep SWR check + atlas popup counts read <tree>/data.js by name in
 //   both the root and the dist runs; tests/i18n.test.js asserts
 //   dist/js/i18n.js and dist/js/language-selector.js exist by name.
@@ -83,7 +83,7 @@ const RENAME = [
 // dist/js/language-selector.js exist by name. js/atlas.js +
 // assets/leaflet/leaflet.css keep their names because the e2e offline-atlas
 // check fetches their exact URLs from the page under test.
-const KEEP_NAME_MINIFY = ['data.js', 'js/i18n.js', 'js/language-selector.js', 'js/atlas.js', 'assets/leaflet/leaflet.css'];
+const KEEP_NAME_MINIFY = ['data.js', 'js/i18n.js', 'js/language-selector.js', 'js/atlas.js', 'js/site-stats.js', 'assets/leaflet/leaflet.css'];
 // Copy byte-identical (already minified, or quote-sensitive config).
 // supabase/supabase.js is the vendored @supabase/supabase-js UMD (Phase 2):
 // already minified upstream, and re-minifying a UMD global risks breaking
@@ -150,7 +150,7 @@ for (const rel of COPY_AS_IS) {
 // Capacitor native bridge (Phase 2): bundle js/capacitor.src.mjs (ES module
 // importing @capacitor/*) into js/capacitor.js — a self-contained classic
 // IIFE script, minified, keep-name so index.html can reference it with
-// ?v=28 like the other keep-name scripts. The output is written to
+// ?v=29 like the other keep-name scripts. The output is written to
 // .bundle/ AND to the repo root: the root copy is GENERATED (never edit it
 // by hand), committed so the root e2e run and plain static serving work
 // without a build step. manifest.files['js/capacitor.js'] maps to itself.
@@ -192,7 +192,7 @@ for (const rel of COPY_AS_IS) {
     'startQuiz',
     'computeStreak',
     'quizStart',
-    "import('./js/atlas.js?v=28')",
+    "import('./js/atlas.js?v=29')",
     'SNAKES',
   ];
   // esbuild normalises string quotes to double quotes when minifying, so
