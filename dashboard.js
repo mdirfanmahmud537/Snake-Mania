@@ -350,12 +350,17 @@
     try {
       const guestCols = storeParse(KEYS.collections, []);
       const r2 = await Sync.syncCollections(userId, guestCols.concat(getCollections()));
-      if (r2.ok) { storeSet(keyFor(KEYS.collections), JSON.stringify(r2.collections)); if (guestCols.length) storeRemove(KEYS.collections); synced.push(r2.collections.length + ' collections'); }
+      // Persist the merged set even when a rename failed (ok:false):
+      // it carries the cloud ids of collections that did sync, and the
+      // guest copy is only removed on a fully successful merge.
+      if (r2.collections) storeSet(keyFor(KEYS.collections), JSON.stringify(r2.collections));
+      if (r2.ok) { if (guestCols.length) storeRemove(KEYS.collections); synced.push(r2.collections.length + ' collections'); }
     } catch (e) { /* local collections stay */ }
     try {
       const guestJ = storeParse(KEYS.journal, []);
       const r3 = await Sync.syncJournals(userId, guestJ.concat(getJournal()));
-      if (r3.ok) { storeSet(keyFor(KEYS.journal), JSON.stringify(r3.entries)); if (guestJ.length) storeRemove(KEYS.journal); }
+      if (r3.entries) storeSet(keyFor(KEYS.journal), JSON.stringify(r3.entries));
+      if (r3.ok && guestJ.length) storeRemove(KEYS.journal);
     } catch (e) { /* local journal stays */ }
     try {
       const guestR = storeParse(KEYS.recent, []);
@@ -370,8 +375,13 @@
       const guestH = storeParse(KEYS.quizHistory, []);
       const guestS = storeParse(KEYS.quizStats, { totalQ: 0, correctQ: 0, cobraCorrect: 0, days: [], badges: [] });
       const nsS = getQuizStats();
+      // Totals never shrink: pass the totalQ/correctQ pair from whichever
+      // side (guest or namespaced) has the larger totalQ. Passing 0/0
+      // here used to re-derive totals from the 20-run history cap inside
+      // syncQuizPrefs, shrinking them for anyone past 20 quizzes.
+      const biggerS = (guestS.totalQ || 0) >= (nsS.totalQ || 0) ? guestS : nsS;
       const localStats = {
-        totalQ: 0, correctQ: 0, // derived from the merged history inside syncQuizPrefs
+        totalQ: biggerS.totalQ || 0, correctQ: biggerS.correctQ || 0,
         cobraCorrect: Math.max(guestS.cobraCorrect || 0, nsS.cobraCorrect || 0),
         days: uniq((guestS.days || []).concat(nsS.days || [])),
         badges: uniq((guestS.badges || []).concat(nsS.badges || []))
@@ -392,13 +402,13 @@
   function pushCollectionsToCloud() {
     if (!Sync || !Sync.isConfigured() || !syncUserId) return;
     Sync.syncCollections(syncUserId, getCollections()).then(function (r) {
-      if (r.ok) { storeSet(keyFor(KEYS.collections), JSON.stringify(r.collections)); renderCollections(); renderPassport(); renderProgress(); }
+      if (r.collections) { storeSet(keyFor(KEYS.collections), JSON.stringify(r.collections)); renderCollections(); renderPassport(); renderProgress(); }
     }).catch(function () { /* local collections stay */ });
   }
   function pushJournalsToCloud() {
     if (!Sync || !Sync.isConfigured() || !syncUserId) return;
     Sync.syncJournals(syncUserId, getJournal()).then(function (r) {
-      if (r.ok) { storeSet(keyFor(KEYS.journal), JSON.stringify(r.entries)); renderJournal(); renderStats(); }
+      if (r.entries) { storeSet(keyFor(KEYS.journal), JSON.stringify(r.entries)); renderJournal(); renderStats(); }
     }).catch(function () { /* local journal stays */ });
   }
 
@@ -738,7 +748,10 @@
         date: $('journalDate').value,
         speciesId: $('journalSpecies').value,
         country: $('journalCountry').value,
-        notes: $('journalNotes').value.trim().slice(0, 1000)
+        notes: $('journalNotes').value.trim().slice(0, 1000),
+        // Stamp the edit time so the journal merge can tell a newer
+        // local copy from a stale one (see mergeJournalEntries).
+        updatedAt: new Date().toISOString()
       };
       if (!entry.date || !entry.speciesId || !entry.country || !entry.notes) return;
       const entries = getJournal(); entries.push(entry);
@@ -897,7 +910,13 @@
       // Keep the dashboard in sync if the user signs in/out in another tab.
       // Unsubscribed on pagehide (the old auth.js returned a no-op here).
       authUnsub = Auth.onAuthChange(function (session) {
-        if ((session && !currentAccount) || (!session && currentAccount)) window.location.reload();
+        // Reload on ANY account-id change — sign-in, sign-out, and a
+        // direct A→B switch in another tab (which the old in/out
+        // boolean check missed, leaving A's data on screen for B).
+        // Same-id events (token refresh, initial session) are no-ops.
+        const nextId = (session && session.user && session.user.id) || null;
+        const currentId = (currentAccount && currentAccount.id) || null;
+        if (nextId !== currentId) window.location.reload();
       });
       window.addEventListener('pagehide', function () { if (authUnsub) { authUnsub(); authUnsub = null; } });
     })();

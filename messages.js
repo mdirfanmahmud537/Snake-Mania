@@ -482,9 +482,15 @@
         $('convSub').textContent = 'Sign in from the encyclopedia to see your conversations.';
       }
 
-      var wasSignedIn = !!Store.user;
+      // Reload when the signed-in USER changes — compare user IDs, not
+      // just signed-in/out: switching straight from one account to
+      // another must not keep showing the previous account's
+      // conversations. INITIAL_SESSION / TOKEN_REFRESHED for the same
+      // user must not reload.
+      var currentUserId = Store.user ? Store.user.id : null;
       var msgUnsub = window.SnakeMeniaAuth.onAuthChange(function (session) {
-        if (!!session !== wasSignedIn) window.location.reload();
+        var nextUserId = (session && session.user) ? session.user.id : null;
+        if (nextUserId !== currentUserId) window.location.reload();
       });
       window.addEventListener('pagehide', function () {
         if (msgUnsub) { msgUnsub(); msgUnsub = null; }

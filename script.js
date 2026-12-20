@@ -676,9 +676,24 @@ const QUIZ_BADGES=[
 // disabled server-side. A failed prefs write never loses the local run.
 function syncQuizToCloud(hist,stats){
   if(!Sync||!Sync.isConfigured()||!syncUserId)return;
+  // Route the write-through through the MERGE (syncQuizPrefs), never a
+  // blind saveQuizPrefs overwrite: a stale local copy (another device
+  // played since, history capped at 20) must not shrink the cloud
+  // totals. The merged result is written back locally so this device
+  // adopts the larger totals too — unless a newer run or an account
+  // switch landed while the merge was in flight.
+  const uid=syncUserId;
+  const sentHist=JSON.stringify(hist||[]),sentStats=JSON.stringify(stats||{});
   try{
-    var p=Sync.saveQuizPrefs(syncUserId,hist,stats);
-    if(p&&typeof p.catch==='function')p.catch(function(){});
+    var p=Sync.syncQuizPrefs(uid,hist,stats);
+    if(p&&typeof p.then==='function')p.then(function(r){
+      if(!r||!r.ok||syncUserId!==uid)return;
+      if(JSON.stringify(storeParse(LKEY('snake-menia-quiz-history'),[]))!==sentHist)return;
+      if(JSON.stringify(storeParse(LKEY('snake-menia-quiz-stats'),{}))!==sentStats)return;
+      storeSet(LKEY('snake-menia-quiz-history'),JSON.stringify(r.history));
+      storeSet(LKEY('snake-menia-quiz-stats'),JSON.stringify(r.stats));
+      renderQuizMeta();
+    }).catch(function(){});
   }catch(e){/* local quiz history is the fallback */}
 }
 // Shared local bookkeeping for a finished run (both modes): history (cap
@@ -815,7 +830,7 @@ const COUNTRY_GEO={'Afghanistan':[33,65],'Algeria':[28,3],'Angola':[-12,18],'Arg
 let atlasApi=null;let atlasLoadPromise=null;let atlasVenom='all';let atlasContinent='all';
 const COUNTRY_CONTINENTS={'Afghanistan':['Asia'],'Algeria':['Africa'],'Angola':['Africa'],'Argentina':['South America'],'Armenia':['Asia'],'Australia':['Oceania'],'Bahamas':['North America'],'Bangladesh':['Asia'],'Belize':['North America'],'Bhutan':['Asia'],'Bolivia':['South America'],'Botswana':['Africa'],'Brazil':['South America'],'Brunei':['Asia'],'Cambodia':['Asia'],'Cameroon':['Africa'],'Canada':['North America'],'Chile':['South America'],'China':['Asia'],'Colombia':['South America'],'Costa Rica':['North America'],'Cuba':['North America'],'DR Congo':['Africa'],'Dominican Republic':['North America'],'Ecuador':['South America'],'Egypt':['Africa','Asia'],'Ethiopia':['Africa'],'France':['Europe'],'French Guiana':['South America'],'Georgia':['Asia','Europe'],'Germany':['Europe'],'Ghana':['Africa'],'Greece':['Europe'],'Guatemala':['North America'],'Guyana':['South America'],'Honduras':['North America'],'India':['Asia'],'Indonesia':['Asia','Oceania'],'Iran':['Asia'],'Israel':['Asia'],'Italy':['Europe'],'Jamaica':['North America'],'Japan':['Asia'],'Jordan':['Asia'],'Kazakhstan':['Asia','Europe'],'Kenya':['Africa'],'Kyrgyzstan':['Asia'],'Laos':['Asia'],'Libya':['Africa'],'Madagascar':['Africa'],'Malaysia':['Asia'],'Mexico':['North America'],'Mongolia':['Asia'],'Morocco':['Africa'],'Mozambique':['Africa'],'Myanmar':['Asia'],'Namibia':['Africa'],'Nepal':['Asia'],'New Caledonia':['Oceania'],'New Zealand':['Oceania'],'Nicaragua':['North America'],'Nigeria':['Africa'],'Oman':['Asia'],'Pakistan':['Asia'],'Palestine':['Asia'],'Panama':['North America'],'Papua New Guinea':['Oceania'],'Paraguay':['South America'],'Peru':['South America'],'Philippines':['Asia'],'Portugal':['Europe'],'Puerto Rico':['North America'],'Russia':['Europe','Asia'],'Saudi Arabia':['Asia'],'Singapore':['Asia'],'South Africa':['Africa'],'South Korea':['Asia'],'Spain':['Europe'],'Sri Lanka':['Asia'],'Suriname':['South America'],'Taiwan':['Asia'],'Tajikistan':['Asia'],'Tanzania':['Africa'],'Thailand':['Asia'],'Timor-Leste':['Asia'],'Tunisia':['Africa'],'Turkey':['Asia','Europe'],'Turkmenistan':['Asia'],'Uganda':['Africa'],'United Arab Emirates':['Asia'],'United Kingdom':['Europe'],'United States':['North America'],'Uruguay':['South America'],'Uzbekistan':['Asia'],'Venezuela':['South America'],'Vietnam':['Asia'],'Yemen':['Asia'],'Zambia':['Africa'],'Zimbabwe':['Africa']};
 function countryContinents(name){return new Set(COUNTRY_CONTINENTS[name]||[]);}
-function loadAtlas(){if(atlasApi)return Promise.resolve(atlasApi);if(!atlasLoadPromise){const timeout=new Promise((_,rej)=>setTimeout(()=>rej(new Error('Atlas load timed out')),12000));atlasLoadPromise=Promise.race([import('./js/atlas.js?v=26').then(m=>m.initAtlas({$,esc,announce,flagImg,countryStats,selectCountry,COUNTRY_GEO,COUNTRY_CODES,SNAKES,venom:atlasVenom,continent:atlasContinent,onContinentChange:(c)=>{atlasContinent=c;renderCountryDir(($('countryDirSearch')||{}).value||'');}})).then(a=>{atlasApi=a;return a;}),timeout]).catch(e=>{atlasLoadPromise=null;throw e;});}return atlasLoadPromise;}
+function loadAtlas(){if(atlasApi)return Promise.resolve(atlasApi);if(!atlasLoadPromise){const timeout=new Promise((_,rej)=>setTimeout(()=>rej(new Error('Atlas load timed out')),12000));atlasLoadPromise=Promise.race([import('./js/atlas.js?v=27').then(m=>m.initAtlas({$,esc,announce,flagImg,countryStats,selectCountry,COUNTRY_GEO,COUNTRY_CODES,SNAKES,venom:atlasVenom,continent:atlasContinent,onContinentChange:(c)=>{atlasContinent=c;renderCountryDir(($('countryDirSearch')||{}).value||'');}})).then(a=>{atlasApi=a;return a;}),timeout]).catch(e=>{atlasLoadPromise=null;throw e;});}return atlasLoadPromise;}
 function atlasFocus(name){loadAtlas().then(a=>a.focusCountry(name)).catch(()=>{});}
 function applyAtlasVenom(){if(atlasApi)atlasApi.setVenom(atlasVenom);}
 function countryStats(name){const list=SNAKES.filter(s=>(s.countries||[]).includes(name));const isEnd=s=>['Critically Endangered','Endangered','Vulnerable'].includes(s.conservation);return{total:list.length,ven:list.filter(s=>s.rating>=3).length,mild:list.filter(s=>s.rating>=1&&s.rating<=2).length,non:list.filter(s=>s.rating===0).length,end:list.filter(isEnd).length};}
@@ -830,11 +845,65 @@ function buildAtlas(){const elx=$('map');if(!elx)return;if(window.__SM_EAGER_SEC
   const io=new IntersectionObserver((es)=>{if(es.some(e=>e.isIntersecting)){io.disconnect();renderCountryDir('');loadAtlas().catch(onFail);}}, {rootMargin:'400px'});io.observe(elx);}
 function renderCountryDir(q){const list=$('countryDirList');if(!list)return;const query=(q||'').trim().toLowerCase();const rows=Object.keys(COUNTRY_GEO).map(n=>({n,...countryStats(n)})).filter(r=>r.total>0&&(!query||r.n.toLowerCase().includes(query))&&(atlasContinent==='all'||countryContinents(r.n).has(atlasContinent))).sort((a,b)=>b.total-a.total);list.replaceChildren();rows.forEach(r=>{const li=document.createElement('li');const b=document.createElement('button');b.type='button';b.className='country-dir-item';b.innerHTML=`${flagImg(r.n,'w20')} <span>${esc(r.n)}</span><b>${r.total}</b>`;b.addEventListener('click',()=>{selectCountry(r.n);atlasFocus(r.n);});li.append(b);list.append(li);});}
 // --- Recently viewed ---
-function getRecent(){return storeParse(LKEY('snake-menia-recent'),[]).filter(id=>SNAKES.some(s=>s.id===id)||(window.SnakeMeniaPagination&&window.SnakeMeniaPagination.getCachedRowById(id)));}
+// getRecent() returns the validated stored ids ONLY — no SNAKES/cache
+// filter. DB-only species (the 4,252 checklist) are not in the curated
+// in-memory set and may not be in the page cache, so filtering here
+// made recordRecent() destructively prune them from storage on the
+// next view. Rendering resolves what it can synchronously and
+// hydrates the misses from the DB (see renderRecent).
+function getRecent(){
+  const stored=storeParse(LKEY('snake-menia-recent'),[]);
+  const out=[],seen=new Set();
+  (Array.isArray(stored)?stored:[]).forEach(id=>{
+    if(typeof id!=='string'||!/^[A-Za-z0-9][A-Za-z0-9_-]*$/.test(id)||seen.has(id))return;
+    seen.add(id);out.push(id);
+  });
+  return out.slice(0,10);
+}
 let lastRecentPush=0;
 function recordRecent(id){let r=getRecent().filter(x=>x!==id);r.unshift(id);r=r.slice(0,10);storeSet(LKEY('snake-menia-recent'),JSON.stringify(r));renderRecent();syncRecentToCloud(r);}
 function syncRecentToCloud(r){if(!Sync||!Sync.isConfigured()||!syncUserId)return;const now=Date.now();if(now-lastRecentPush<30000)return;lastRecentPush=now;try{var p=Sync.syncRecentlyViewed(syncUserId,r||getRecent());if(p&&typeof p.catch==='function')p.catch(function(){});}catch(e){/* local recents are the fallback */}}
-function renderRecent(){const sec=$('recently'),row=$('recentRow');if(!sec||!row)return;const r=getRecent();sec.hidden=!r.length;row.replaceChildren();r.forEach(id=>{const s=SNAKES.find(x=>x.id===id)||(window.SnakeMeniaPagination&&window.SnakeMeniaPagination.getCachedRowById(id));if(!s)return;const b=document.createElement('button');b.type='button';b.className='recent-item';b.innerHTML=`${s.image?`<img src="${thumbUrl(s.image,330)}" alt="" loading="lazy">`:''}<span>${esc(s.name)}</span>`;b.addEventListener('click',()=>openDetail(s));row.append(b);});}
+let recentRenderToken=0;
+function renderRecent(){
+  const sec=$('recently'),row=$('recentRow');if(!sec||!row)return;
+  const token=++recentRenderToken;
+  const ids=getRecent();
+  const P=window.SnakeMeniaPagination||null;
+  const resolved=new Map();
+  ids.forEach(id=>{
+    let s=SNAKES.find(x=>x.id===id)||null;
+    if(!s&&P&&typeof P.getCachedRowById==='function'){try{s=P.getCachedRowById(id)||null;}catch(e){s=null;}}
+    if(s&&s.name)resolved.set(id,s);
+  });
+  const paint=(pending)=>{
+    const items=ids.map(id=>resolved.get(id)).filter(Boolean);
+    row.replaceChildren();
+    items.forEach(s=>{
+      const b=document.createElement('button');b.type='button';b.className='recent-item';
+      b.innerHTML=`${s.image?`<img src="${thumbUrl(s.image,330)}" alt="" loading="lazy">`:''}<span>${esc(s.name)}</span>`;
+      b.addEventListener('click',()=>openDetail(s));row.append(b);
+    });
+    // Hide only if nothing resolves: while hydration is still pending
+    // the section stays up (empty) rather than flashing hidden→shown.
+    sec.hidden=!items.length&&!pending;
+  };
+  const misses=ids.filter(id=>!resolved.has(id));
+  const canHydrate=misses.length>0&&P&&typeof P.fetchSpeciesById==='function';
+  paint(canHydrate);
+  if(!canHydrate)return;
+  // Hydrate DB-only misses, then repaint in STORED order (paint maps
+  // over ids, not completion order). The token drops a stale repaint
+  // when a newer renderRecent (new view, account switch) superseded
+  // this one. The section hides only if nothing resolves at all.
+  Promise.all(misses.map(id=>Promise.resolve()
+    .then(()=>P.fetchSpeciesById(id))
+    .then(r=>{
+      const s=r&&(r.species||r.row||(r.ok?null:r));
+      if(s&&s.name&&(s.id===id||s.slug===id))resolved.set(id,s);
+    })
+    .catch(()=>{})
+  )).then(()=>{if(token===recentRenderToken)paint();});
+}
 // --- Snake of the Day (deterministic by date) ---
 function dailySnake(){const d=new Date();const key=d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();return SNAKES[key%SNAKES.length];}
 function renderDaily(){const card=$('dailyCard');if(!card)return;const s=dailySnake();card.replaceChildren();const info=el('div','daily-info');const date=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});info.append(el('span','detail-status','TODAY · '+date.toUpperCase()));info.append(el('h2','',s.name),el('p','scientific',s.scientific));info.insertAdjacentHTML('beforeend',ratingMarkup(s));info.append(el('p','detail-note',s.note));const b=el('button','btn btn-primary','Explore profile ↗');b.type='button';b.addEventListener('click',()=>openDetail(s));info.append(b);card.append(makePhoto(s),info);}
@@ -901,7 +970,7 @@ const favSpot=$('favSpot');if(favSpot)favSpot.addEventListener('click',()=>{setQ
 // (expired refresh token -> clean sign-out, no retry loop). The auth-state
 // subscription is stored and unsubscribed on pagehide (fixes the old no-op cleanup).
 const Auth=window.SnakeMeniaAuth||null;
-let authSession=null,authRole=null,authUnsub=null,authMigrated=false;
+let authSession=null,authRole=null,authUnsub=null,authMigrated=false,authEventSeq=0;
 function authInitial(name){const c=String(name||'?').trim().charAt(0).toUpperCase();return c||'?';}
 function renderAuthArea(){
   const area=$('authArea');if(!area)return;
@@ -920,7 +989,7 @@ function renderAuthArea(){
   menu.append(dash,comm);
   if(authRole==='admin'){const adm=el('a','','🛡 Admin');adm.href='admin.html';menu.append(adm);}
   const out=el('button','','Sign out');out.type='button';
-  out.addEventListener('click',async()=>{try{await Auth.signOut();}catch(e){}authSession=null;authRole=null;authMigrated=false;resetLocalSessionData();renderAuthArea();showToast('Signed out');});
+  out.addEventListener('click',async()=>{try{await Auth.signOut();}catch(e){}authEventSeq++;authSession=null;authRole=null;authMigrated=false;resetLocalSessionData();renderAuthArea();showToast('Signed out');});
   menu.append(out);
   btn.addEventListener('click',e=>{e.stopPropagation();const open=menu.hidden;menu.hidden=!open;btn.setAttribute('aria-expanded',String(open));});
   area.append(btn,menu);
@@ -942,7 +1011,12 @@ function authErr(id,msg){const e=$(id);if(!e)return;e.textContent=msg||'';e.hidd
 async function migrateGuestData(){
   if(authMigrated||!authSession||!Auth)return;
   authMigrated=true;
-  syncUserId=authSession.user.id;
+  // Capture the account id up front: if the account switches (or signs
+  // out) while a merge below is in flight, this run must not write the
+  // old account's merged data into the new account's namespaced keys.
+  const uid=authSession.user.id;
+  const stillCurrent=()=>syncUserId===uid&&!!authSession&&!!authSession.user&&authSession.user.id===uid;
+  syncUserId=uid;
   let favN=0,colN=0;
   if(Sync&&Sync.isConfigured()){
     // Two-way merge (union, no duplicates, cloud wins on conflict) for every
@@ -950,28 +1024,46 @@ async function migrateGuestData(){
     // local key. The legacy guest keys are then removed so a different
     // account signing in later never inherits this guest data.
     try{
-      const r=await Sync.mergeFavourites(syncUserId,[...favs]);
+      const nsFavs=storeParse(LKEY('snake-menia-favs'),[]);
+      const r=await Sync.mergeFavourites(uid,[...favs,...(Array.isArray(nsFavs)?nsFavs:[])]);
+      if(!stillCurrent())return;
       if(r.ok){try{localStorage.removeItem('snake-menia-favs');}catch(e){}favs.clear();(r.ids||[]).forEach(id=>favs.add(id));saveFavs();favN=(r.ids||[]).length;}
     }catch(e){/* local favourites stay */}
     try{
       const cols=storeParse('snake-menia-collections',[]);
-      const r2=await Sync.syncCollections(syncUserId,cols);
-      if(r2.ok){try{localStorage.removeItem('snake-menia-collections');}catch(e){}storeSet(LKEY('snake-menia-collections'),JSON.stringify(r2.collections));colN=r2.collections.length;}
+      const nsCols=storeParse(LKEY('snake-menia-collections'),[]);
+      const r2=await Sync.syncCollections(uid,(Array.isArray(cols)?cols:[]).concat(Array.isArray(nsCols)?nsCols:[]));
+      if(!stillCurrent())return;
+      if(r2.collections)storeSet(LKEY('snake-menia-collections'),JSON.stringify(r2.collections));
+      if(r2.ok){try{localStorage.removeItem('snake-menia-collections');}catch(e){}colN=r2.collections.length;}
     }catch(e){/* local collections stay */}
     try{
       const hist=storeParse('snake-menia-quiz-history',[]);
+      const nsHist=storeParse(LKEY('snake-menia-quiz-history'),[]);
       const st=storeParse('snake-menia-quiz-stats',{totalQ:0,correctQ:0,cobraCorrect:0,days:[],badges:[]});
-      const r3=await Sync.syncQuizPrefs(syncUserId,hist,st);
+      const nsSt=storeParse(LKEY('snake-menia-quiz-stats'),{totalQ:0,correctQ:0,cobraCorrect:0,days:[],badges:[]});
+      // Totals never shrink: the totalQ/correctQ pair comes from the
+      // side (guest or namespaced) with the larger totalQ.
+      const bigger=(st.totalQ||0)>=(nsSt.totalQ||0)?st:nsSt;
+      const localStats={totalQ:bigger.totalQ||0,correctQ:bigger.correctQ||0,
+        cobraCorrect:Math.max(st.cobraCorrect||0,nsSt.cobraCorrect||0),
+        days:[...new Set([...(st.days||[]),...(nsSt.days||[])])],
+        badges:[...new Set([...(st.badges||[]),...(nsSt.badges||[])])]};
+      const r3=await Sync.syncQuizPrefs(uid,(Array.isArray(hist)?hist:[]).concat(Array.isArray(nsHist)?nsHist:[]),localStats);
+      if(!stillCurrent())return;
       if(r3.ok){try{localStorage.removeItem('snake-menia-quiz-history');localStorage.removeItem('snake-menia-quiz-stats');}catch(e){}storeSet(LKEY('snake-menia-quiz-history'),JSON.stringify(r3.history));storeSet(LKEY('snake-menia-quiz-stats'),JSON.stringify(r3.stats));}
     }catch(e){/* local quiz data stays */}
     try{
       const rec=storeParse('snake-menia-recent',[]);
-      const r4=await Sync.syncRecentlyViewed(syncUserId,rec);
-      if(r4.ok){try{localStorage.removeItem('snake-menia-recent');}catch(e){}storeSet(LKEY('snake-menia-recent'),JSON.stringify(r4.ids));}if(false)storeSet(LKEY('snake-menia-recent'),JSON.stringify(r4.ids));
+      const guestRec=(Array.isArray(rec)?rec:[]).filter(id=>typeof id==='string'&&/^[A-Za-z0-9][A-Za-z0-9_-]*$/.test(id));
+      const r4=await Sync.syncRecentlyViewed(uid,guestRec.concat(getRecent()));
+      if(!stillCurrent())return;
+      if(r4.ok){try{localStorage.removeItem('snake-menia-recent');}catch(e){}storeSet(LKEY('snake-menia-recent'),JSON.stringify(r4.ids));}
     }catch(e){/* local recents stay */}
     try{
       const explored=[...new Set([...getRecent(),...favs])];
-      await Sync.syncLearningProgress(syncUserId,explored);
+      await Sync.syncLearningProgress(uid,explored);
+      if(!stillCurrent())return;
     }catch(e){/* learning progress stays local */}
     // Guest keys are removed per-merge above, only after that merge
     // succeeded — a failed merge keeps its guest copy for the next sign-in.
@@ -988,9 +1080,10 @@ async function migrateGuestData(){
     renderRecent();renderQuizMeta();
     const bestEl=$('quizBest');if(bestEl){const bk=LKEY('snake-menia-quiz-best');const b=storeGet(bk);if(b)bestEl.textContent='Best score: '+b+'/5';}
   }else{
-    try{const r=await Auth.migrateGuestFavourites([...favs]);favN=r.migrated||0;}catch(e){/* local favourites stay */}
-    try{const cols=storeParse('snake-menia-collections',[]);const r2=await Auth.migrateGuestCollections(cols);colN=r2.migrated||0;}catch(e){/* local collections stay */}
+    try{const r=await Auth.migrateGuestFavourites([...favs]);if(!stillCurrent())return;favN=r.migrated||0;}catch(e){/* local favourites stay */}
+    try{const cols=storeParse('snake-menia-collections',[]);const r2=await Auth.migrateGuestCollections(cols);if(!stillCurrent())return;colN=r2.migrated||0;}catch(e){/* local collections stay */}
   }
+  if(!stillCurrent())return;
   if(favN>0||colN>0){
     const parts=[];
     if(favN>0)parts.push(favN+' favourite'+(favN>1?'s':''));
@@ -1073,18 +1166,40 @@ async function initAuth(){
   if(restored.expired)showToast('Your session expired — please sign in again');
   if(restored.session){
     authSession=restored.session;
-    try{const r=await Auth.getUserRole(authSession.user.id);authRole=r.role;}catch(e){authRole=null;}
-    renderAuthArea();
-    migrateGuestData();
+    const restoredId=authSession.user.id; // capture before the await
+    try{const r=await Auth.getUserRole(restoredId);if(authSession&&authSession.user&&authSession.user.id===restoredId)authRole=r.role;}catch(e){if(authSession&&authSession.user&&authSession.user.id===restoredId)authRole=null;}
+    if(authSession&&authSession.user&&authSession.user.id===restoredId){
+      renderAuthArea();
+      migrateGuestData();
+    }
   }
   // Subscribe to auth changes (sign-in/out, token refresh, other tabs).
+  // Compare user IDS, not a signed-in boolean: a direct A→B switch is
+  // still "signed in", and the old boolean check left A's in-memory
+  // data (favs, recents, quiz) in place for B and never migrated B.
   authUnsub=Auth.onAuthChange(async session=>{
-    const wasSignedIn=!!authSession;
+    const prevId=(authSession&&authSession.user&&authSession.user.id)||null;
+    const nextId=(session&&session.user&&session.user.id)||null; // capture before any await
+    if(prevId===nextId){authSession=session||null;return;} // same-id event (token refresh / initial session): no-op
+    const seq=++authEventSeq;
     authSession=session||null;
-    if(session){
-      try{const r=await Auth.getUserRole(session.user.id);authRole=r.role;}catch(e){authRole=null;}
-      if(!wasSignedIn)migrateGuestData();
-    }else{authRole=null;authMigrated=false;resetLocalSessionData();}
+    authRole=null;
+    if(nextId){
+      if(prevId){
+        // A→B: drop A's session state first, then migrate for B.
+        authMigrated=false;
+        resetLocalSessionData();
+      }else{
+        authMigrated=false;
+      }
+      renderAuthArea();
+      try{const r=await Auth.getUserRole(nextId);if(seq===authEventSeq)authRole=r.role;}catch(e){if(seq===authEventSeq)authRole=null;}
+      if(seq!==authEventSeq)return; // a newer auth event owns the UI now
+      migrateGuestData();
+    }else{
+      authMigrated=false;
+      resetLocalSessionData();
+    }
     renderAuthArea();
   });
   window.addEventListener('pagehide',()=>{if(authUnsub){authUnsub();authUnsub=null;}});

@@ -21,9 +21,9 @@
 // COUNTRY_GEO) — the documented fallback for small countries/islands.
 'use strict';
 
-const GEOJSON_URL = new URL('../data/countries-110m.geojson?v=26', import.meta.url).href;
-const LEAFLET_JS = new URL('../assets/leaflet/leaflet.js?v=26', import.meta.url).href;
-const LEAFLET_CSS = new URL('../assets/leaflet/leaflet.css?v=26', import.meta.url).href;
+const GEOJSON_URL = new URL('../data/countries-110m.geojson?v=27', import.meta.url).href;
+const LEAFLET_JS = new URL('../assets/leaflet/leaflet.js?v=27', import.meta.url).href;
+const LEAFLET_CSS = new URL('../assets/leaflet/leaflet.css?v=27', import.meta.url).href;
 
 const MODES = {
   total: { label: 'Total snake species', value: (st) => st.total },
@@ -50,6 +50,12 @@ function loadScript(src) {
   });
 }
 
+async function fetchGeoJson() {
+  const res = await fetch(GEOJSON_URL);
+  if (!res.ok) throw new Error('GeoJSON HTTP ' + res.status);
+  return res.json();
+}
+
 function loadCss(href) {
   if (document.querySelector('link[href="' + href + '"]')) return;
   const l = document.createElement('link');
@@ -71,23 +77,57 @@ export async function initAtlas(deps) {
     if (typeof window.L === 'undefined') await loadScript(LEAFLET_JS);
   } catch (e) {
     el.innerHTML = '<p class="map-error" role="alert">The map could not load its local files. The country directory on the right still works. <button type="button" class="btn btn-outline" id="atlasRetry">Try again</button></p>';
-    document.getElementById('atlasRetry').addEventListener('click', () => initAtlas(deps));
+    // initAtlas re-renders this error UI before rethrowing, so the
+    // rejection is already handled on screen — swallow it here instead
+    // of leaving an unhandled promise rejection.
+    document.getElementById('atlasRetry').addEventListener('click', () => { initAtlas(deps).catch(() => {}); });
     throw e;
   }
   const L = window.L;
   let geo;
   try {
-    const res = await fetch(GEOJSON_URL);
-    if (!res.ok) throw new Error('GeoJSON HTTP ' + res.status);
-    geo = await res.json();
+    geo = await fetchGeoJson();
   } catch (e) {
-    // Boundaries failed but Leaflet loaded: markers-only map, honestly noted.
+    // Boundaries failed but Leaflet loaded: markers-only map, honestly
+    // noted, with a visible retry that re-fetches the GeoJSON and adds
+    // the boundaries to this same live map (no teardown, so no
+    // duplicate control/popup listeners).
     el.innerHTML = '';
     const m = L.map('map', { worldCopyJump: true, minZoom: 2, maxZoom: 8 }).setView(HOME_VIEW.center, HOME_VIEW.zoom);
     m.attributionControl.setPrefix('Leaflet · boundaries unavailable (offline?)');
     geo = { type: 'FeatureCollection', features: [] };
     const stateFallback = buildMap(m, geo, deps, true);
     api = finish(m, deps, stateFallback, true);
+    const retryControl = L.control({ position: 'bottomleft' });
+    retryControl.onAdd = () => {
+      const box = document.createElement('div');
+      box.className = 'atlas-boundary-retry';
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn btn-outline atlas-boundary-retry-btn';
+      btn.textContent = 'Boundaries unavailable — Try again';
+      box.appendChild(btn);
+      L.DomEvent.disableClickPropagation(box);
+      btn.addEventListener('click', async () => {
+        if (btn.disabled) return;
+        btn.disabled = true;
+        btn.textContent = 'Loading boundaries…';
+        try {
+          const retryGeo = await fetchGeoJson();
+          stateFallback.addBoundaries(retryGeo);
+          m.attributionControl.setPrefix('Natural Earth (public domain) · Leaflet');
+          api.boundariesFailed = false;
+          retryControl.remove();
+          if (typeof deps.announce === 'function') deps.announce('Country boundaries loaded.');
+        } catch (retryError) {
+          btn.disabled = false;
+          btn.textContent = 'Boundaries unavailable — Try again';
+          if (typeof deps.announce === 'function') deps.announce('Country boundaries still unavailable.');
+        }
+      });
+      return box;
+    };
+    retryControl.addTo(m);
     return api;
   }
   el.innerHTML = '';
@@ -121,23 +161,10 @@ function buildMap(map, geo, deps, boundariesFailed) {
     });
   });
 
-  // --- Feature join -------------------------------------------------------
-  const byA2 = {};
-  const byAdmin = {};
-  const byA3 = {};
-  geo.features.forEach((f) => {
-    const p = f.properties || {};
-    if (p.ISO_A2 && p.ISO_A2 !== '-99' && !p.ISO_A2.includes('-')) byA2[p.ISO_A2] = f;
-    if (p.ADMIN) byAdmin[p.ADMIN] = f;
-    if (p.ISO_A3 && p.ISO_A3 !== '-99') byA3[p.ISO_A3] = f;
-  });
-  // Natural Earth gaps, documented in the header comment.
-  const overrides = { FR: byAdmin.France, TW: byA3.TWN };
-  const featureFor = (name) => {
-    const code = (deps.COUNTRY_CODES[name] || '').toUpperCase();
-    return overrides[code] || byA2[code] || null;
-  };
-  const markerOnly = Object.keys(deps.COUNTRY_GEO).filter((n) => !featureFor(n) && state.stats[n].total > 0);
+  // Feature join + boundary layer live in addBoundaries() below, so the
+  // GeoJSON-failure retry can add boundaries to this live map later.
+  state.featureToName = new Map();
+  state.markerOnly = [];
 
   // --- Choropleth buckets ---------------------------------------------------
   function thresholdsFor(modeKey) {
@@ -242,29 +269,67 @@ function buildMap(map, geo, deps, boundariesFailed) {
   }
 
   // --- Boundaries -----------------------------------------------------------
-  // Precompute the feature -> dataset-country join once (feature objects are
-  // the same references Leaflet passes to onEachFeature).
-  const featureToNamePre = new Map();
-  Object.keys(deps.COUNTRY_GEO).forEach((n) => {
-    const f = featureFor(n);
-    if (f) featureToNamePre.set(f, n);
-  });
-  state.featureToName = featureToNamePre;
-  const geoLayer = L.geoJSON(geo, {
-    style: (f) => styleFor(featureName(f)),
-    onEachFeature: (feature, layer) => {
-      const name = featureToNamePre.get(feature) || null;
-      if (!name) return; // not a dataset country: render neutral, not clickable
-      state.featureToName.set(feature, name);
-      state.featuresByName[name] = layer;
-      const st = state.stats[name];
-      layer.bindTooltip(deps.esc(name) + ' — ' + st.total + ' species', { sticky: true, direction: 'top', className: 'atlas-tip' });
-      layer.on('click', (e) => { select(name, { zoom: false }); openPopup(name, e.latlng); });
-      layer.on('mouseover', () => { if (state.selected !== name) layer.setStyle({ weight: 2, color: '#f2d5a0' }); });
-      layer.on('mouseout', () => { geoLayer.resetStyle(layer); if (state.selected === name) layer.setStyle({ weight: 2.5, color: '#f2d5a0' }); });
-    },
-  }).addTo(map);
-  state.geoLayer = geoLayer;
+  // Builds (or rebuilds, on retry) the choropleth layer from GeoJSON.
+  // Safe to call again on the live map: the old layer is removed, the
+  // feature join / marker-only list are recomputed in place, and markers
+  // are brought back in front of the polygons. Control, popup and zoom
+  // listeners are registered once in buildMap, never here, so a retry
+  // cannot duplicate them.
+  function addBoundaries(geoData) {
+    const byA2 = {};
+    const byAdmin = {};
+    const byA3 = {};
+    (geoData.features || []).forEach((f) => {
+      const p = f.properties || {};
+      if (p.ISO_A2 && p.ISO_A2 !== '-99' && !p.ISO_A2.includes('-')) byA2[p.ISO_A2] = f;
+      if (p.ADMIN) byAdmin[p.ADMIN] = f;
+      if (p.ISO_A3 && p.ISO_A3 !== '-99') byA3[p.ISO_A3] = f;
+    });
+    // Natural Earth gaps, documented in the header comment.
+    const overrides = { FR: byAdmin.France, TW: byA3.TWN };
+    const featureFor = (name) => {
+      const code = (deps.COUNTRY_CODES[name] || '').toUpperCase();
+      return overrides[code] || byA2[code] || null;
+    };
+    // Precompute the feature -> dataset-country join (feature objects are
+    // the same references Leaflet passes to onEachFeature).
+    const featureToNamePre = new Map();
+    Object.keys(deps.COUNTRY_GEO).forEach((n) => {
+      const f = featureFor(n);
+      if (f) featureToNamePre.set(f, n);
+    });
+    state.featureToName = featureToNamePre;
+    state.featuresByName = {};
+    const geoLayer = L.geoJSON(geoData, {
+      style: (f) => styleFor(featureName(f)),
+      onEachFeature: (feature, layer) => {
+        const name = featureToNamePre.get(feature) || null;
+        if (!name) return; // not a dataset country: render neutral, not clickable
+        state.featureToName.set(feature, name);
+        state.featuresByName[name] = layer;
+        const st = state.stats[name];
+        layer.bindTooltip(deps.esc(name) + ' — ' + st.total + ' species', { sticky: true, direction: 'top', className: 'atlas-tip' });
+        layer.on('click', (e) => { select(name, { zoom: false }); openPopup(name, e.latlng); });
+        layer.on('mouseover', () => { if (state.selected !== name) layer.setStyle({ weight: 2, color: '#f2d5a0' }); });
+        layer.on('mouseout', () => { geoLayer.resetStyle(layer); if (state.selected === name) layer.setStyle({ weight: 2.5, color: '#f2d5a0' }); });
+      },
+    });
+    if (state.geoLayer) map.removeLayer(state.geoLayer);
+    geoLayer.addTo(map);
+    state.geoLayer = geoLayer;
+    // Mutate in place: finish() exposes this same array as api.markerOnly.
+    state.markerOnly.length = 0;
+    Object.keys(deps.COUNTRY_GEO)
+      .filter((n) => !featureFor(n) && state.stats[n].total > 0)
+      .forEach((n) => state.markerOnly.push(n));
+    Object.values(state.markersByName).forEach((mk) => { if (mk.bringToFront) mk.bringToFront(); });
+    // During initial build the legend/label layers do not exist yet;
+    // buildMap restyles once at the end. On retry, restyle immediately
+    // so mode/selection/dimming apply to the new polygons.
+    if (state.ready) restyle();
+  }
+  state.addBoundaries = addBoundaries;
+  addBoundaries(geo);
 
   // --- Markers (selection targets, incl. small / marker-only countries) -----
   Object.entries(deps.COUNTRY_GEO).forEach(([name, [lat, lng]]) => {
@@ -369,9 +434,9 @@ function buildMap(map, geo, deps, boundariesFailed) {
 
   state.map = map;
   state.select = select;
-  state.markerOnly = markerOnly;
   state._restyle = restyle;
   state._styleFor = styleFor;
+  state.ready = true;
   restyle();
   return state;
 }

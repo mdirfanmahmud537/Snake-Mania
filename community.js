@@ -434,11 +434,34 @@
     // relationship was found for 'posts' and 'profiles'") — the live
     // database carries an extra posts→profiles FK that the bare embed
     // cannot disambiguate. Never drop the !<fkey> qualifier.
-    async listPosts(limit, offset) {
-      const res = await this.sb.from('posts')
+    // Keyset (cursor) pagination, newest first: order created_at desc,
+    // id desc (id breaks created_at ties deterministically) and page
+    // strictly after the last raw row of the previous page. Offset
+    // paging would skip/duplicate posts when new ones arrive between
+    // pages. Cursor values are quoted for PostgREST (timestamps contain
+    // '+' and ':'), and both come from a previous row, never user input.
+    async listPosts(limit, cursor) {
+      let query = this.sb.from('posts')
         .select('id,user_id,content,image_url,visibility,created_at,profiles!posts_user_id_fkey(display_name,username,is_verified_contributor)')
         .order('created_at', { ascending: false })
-        .range(offset || 0, (offset || 0) + (limit || 30) - 1);
+        .order('id', { ascending: false })
+        .limit(limit || 30);
+      if (cursor && cursor.created_at && cursor.id) {
+        query = query.or('created_at.lt."' + cursor.created_at + '",and(created_at.eq."' + cursor.created_at + '",id.lt."' + cursor.id + '")');
+      }
+      const res = await query;
+      if (res.error) throw res.error;
+      return res.data || [];
+    },
+    // Active announcements (RLS: "public announcements readable" —
+    // is_active rows are readable by everyone, signed in or not).
+    async listAnnouncements() {
+      const res = await this.sb.from('announcements')
+        .select('id,title,body,created_at')
+        .eq('is_active', true)
+        .order('created_at', { ascending: false })
+        .order('id', { ascending: false })
+        .limit(3);
       if (res.error) throw res.error;
       return res.data || [];
     },
@@ -723,9 +746,14 @@
 
   // ---------- rendering ----------
   const FEED_PAGE = 30;
-  let feedOffset = 0;
+  let feedCursor = null;      // {created_at, id} of the last RAW row fetched
   let feedDone = false;
   let feedLoading = false;
+  let seenPostIds = new Set(); // dedupe across pages (and within a page)
+  // Bumped on every reset / single-post view: a load that started before
+  // the reset is stale and must not append its page (or clear the new
+  // load's loading state) when it eventually resolves.
+  let feedGeneration = 0;
   let savedSet = new Set();
 
   function setFeedLoading(on) {
@@ -740,41 +768,102 @@
 
   async function renderFeed(reset) {
     const list = $('feedList');
-    if (reset) { list.replaceChildren(); feedOffset = 0; feedDone = false; savedSet = new Set(); }
+    if (reset) {
+      feedGeneration++;
+      list.replaceChildren(); feedCursor = null; feedDone = false;
+      seenPostIds = new Set(); savedSet = new Set();
+    }
     if (!Store.configured || !Store.sb) { $('feedEmpty').hidden = false; $('feedEmpty').textContent = 'No posts yet — connect Supabase to enable the community.'; updateLoadMore(); return; }
-    if (feedLoading || feedDone) return;
+    // A reset supersedes an in-flight load (generation check below drops
+    // the stale page); a plain "load more" never overlaps another load.
+    if (!reset && (feedLoading || feedDone)) return;
+    if (feedDone) return;
+    const generation = feedGeneration;
     setFeedLoading(true);
     $('feedEmpty').hidden = true;
     try {
       if (Store.user && reset) {
         try { savedSet = new Set(await Store.listSavedIds()); } catch (e) { savedSet = new Set(); }
+        if (generation !== feedGeneration) return;
       }
-      const posts = await Store.listPosts(FEED_PAGE, feedOffset);
+      const rawPosts = await Store.listPosts(FEED_PAGE, feedCursor);
+      if (generation !== feedGeneration) return; // reset while loading: stale page, drop it
       // RLS already hides blocked authors and private profiles; no
       // client-side filtering is applied (hiding in the browser is not
       // security, and the query results are the enforcement).
-      if (posts.length < FEED_PAGE) feedDone = true;
-      feedOffset += posts.length;
-      $('feedEmpty').hidden = feedOffset > 0;
-      if (!feedOffset) $('feedEmpty').textContent = 'No posts yet — be the first to share a sighting.';
-      for (const p of posts) list.append(await buildPostEl(p));
+      // feedDone and the cursor come from the RAW page, before dedupe:
+      // a page full of already-seen rows still advances the cursor.
+      if (rawPosts.length < FEED_PAGE) feedDone = true;
+      if (rawPosts.length) {
+        const lastRaw = rawPosts[rawPosts.length - 1];
+        feedCursor = { created_at: lastRaw.created_at, id: lastRaw.id };
+      }
+      const freshPosts = rawPosts.filter(function (p) {
+        if (seenPostIds.has(p.id)) return false;
+        seenPostIds.add(p.id);
+        return true;
+      });
+      $('feedEmpty').hidden = seenPostIds.size > 0;
+      if (!seenPostIds.size) $('feedEmpty').textContent = 'No posts yet — be the first to share a sighting.';
+      for (const p of freshPosts) {
+        const card = await buildPostEl(p);
+        if (generation !== feedGeneration) return;
+        list.append(card);
+      }
     } catch (e) {
-      $('feedEmpty').hidden = false;
+      if (generation !== feedGeneration) return;
+      $('feedEmpty').hidden = seenPostIds.size > 0;
       $('feedEmpty').textContent = 'Could not load posts (' + friendlyError(e, 'loading posts') + ').';
     } finally {
-      setFeedLoading(false);
-      updateLoadMore();
+      if (generation === feedGeneration) {
+        setFeedLoading(false);
+        updateLoadMore();
+      }
     }
   }
 
+  // Announcements banner: injected above the feed (community.html has no
+  // dedicated container). Active announcements only; textContent-only
+  // rendering, so announcement text can never inject markup. No active
+  // announcements (or a load error) means no banner — never a fake one.
+  async function renderAnnouncements() {
+    if (!Store.configured || !Store.sb) return;
+    const feedList = $('feedList');
+    if (!feedList || !feedList.parentNode) return;
+    let rows;
+    try { rows = await Store.listAnnouncements(); } catch (e) { return; }
+    const old = $('announcementsBanner');
+    if (old) old.remove();
+    if (!rows.length) return;
+    const banner = el('section', 'notice ok');
+    banner.id = 'announcementsBanner';
+    banner.setAttribute('aria-label', 'Announcements');
+    rows.forEach(function (a) {
+      const item = el('div', null);
+      item.append(el('b', null, a.title || 'Announcement'));
+      if (a.created_at) item.append(document.createTextNode(' · ' + timeAgo(a.created_at)));
+      if (a.body) item.append(el('div', null, a.body));
+      banner.append(item);
+    });
+    // Above the tabs (below the notices) so it is visible on arrival,
+    // whichever tab is open; falls back to above the feed itself.
+    const tabs = document.querySelector('.tabs');
+    if (tabs && tabs.parentNode) tabs.parentNode.insertBefore(banner, tabs);
+    else feedList.parentNode.insertBefore(banner, feedList);
+  }
+
   async function renderSinglePost(id) {
+    feedGeneration++; // any in-flight feed page is now stale
+    const generation = feedGeneration;
     const list = $('feedList'); list.replaceChildren();
+    feedCursor = null; seenPostIds = new Set();
     feedDone = true; updateLoadMore();
     $('feedEmpty').hidden = true;
     setFeedLoading(true);
     try {
       if (Store.user) { try { savedSet = new Set(await Store.listSavedIds()); } catch (e) { savedSet = new Set(); } }
       const p = await Store.getPost(id);
+      if (generation !== feedGeneration) return;
       if (!p) {
         $('feedEmpty').hidden = false;
         $('feedEmpty').textContent = 'This post is not available. It may have been deleted, or its author may have blocked you (the database hides it).';
@@ -785,12 +874,16 @@
       back.style.marginBottom = '14px';
       back.addEventListener('click', function () { history.replaceState(null, '', location.pathname); renderFeed(true); });
       list.append(back);
-      list.append(await buildPostEl(p));
+      const card = await buildPostEl(p);
+      if (generation !== feedGeneration) return;
+      seenPostIds.add(p.id);
+      list.append(card);
     } catch (e) {
+      if (generation !== feedGeneration) return;
       $('feedEmpty').hidden = false;
       $('feedEmpty').textContent = 'Could not load this post (' + friendlyError(e, 'loading the post') + ').';
     } finally {
-      setFeedLoading(false);
+      if (generation === feedGeneration) setFeedLoading(false);
     }
   }
 
@@ -833,14 +926,33 @@
     const reactions = await Store.listReactions(p.id).catch(function () { return []; });
     const counts = {};
     reactions.forEach(function (r) { counts[r.type] = (counts[r.type] || 0) + 1; });
-    const myType = Store.user ? (reactions.find(function (r) { return r.user_id === Store.user.id; }) || {}).type : null;
-    REACTION_TYPES.forEach(function (rt) {
-      const btn = el('button', 'btn btn-outline btn-small' + (myType === rt.type ? ' active' : ''));
+    let myType = Store.user ? ((reactions.find(function (r) { return r.user_id === Store.user.id; }) || {}).type || null) : null;
+    const reactionBtns = {};
+    function paintReactionBtn(rt) {
+      const btn = reactionBtns[rt.type];
+      btn.classList.toggle('active', myType === rt.type);
+      btn.setAttribute('aria-pressed', String(myType === rt.type));
       btn.innerHTML = rt.mark + ' ' + rt.label + (counts[rt.type] ? ' ' + counts[rt.type] : '');
+    }
+    REACTION_TYPES.forEach(function (rt) {
+      const btn = el('button', 'btn btn-outline btn-small');
       btn.type = 'button';
+      reactionBtns[rt.type] = btn;
+      paintReactionBtn(rt);
       btn.addEventListener('click', async function () {
         if (!Store.user) { toast('Sign in to react.'); return; }
-        try { await Store.toggleReaction(p.id, rt.type); refreshFeedView(); } catch (e) { toast('Could not react: ' + friendlyError(e, 'reacting')); }
+        // Update THIS card in place from toggleReaction's return value
+        // (the new type, or null when toggled off) — no feed refetch,
+        // no scroll jump, other cards untouched.
+        REACTION_TYPES.forEach(function (t) { reactionBtns[t.type].disabled = true; });
+        try {
+          const result = await Store.toggleReaction(p.id, rt.type);
+          if (myType && counts[myType]) counts[myType]--;
+          if (result) counts[result] = (counts[result] || 0) + 1;
+          myType = result || null;
+          REACTION_TYPES.forEach(paintReactionBtn);
+        } catch (e) { toast('Could not react: ' + friendlyError(e, 'reacting')); }
+        finally { REACTION_TYPES.forEach(function (t) { reactionBtns[t.type].disabled = false; }); }
       });
       actions.append(btn);
     });
@@ -852,7 +964,8 @@
       try {
         if (savedSet.has(p.id)) { await Store.unsavePost(p.id); savedSet.delete(p.id); }
         else { await Store.savePost(p.id); savedSet.add(p.id); }
-        renderSaved(); refreshFeedView();
+        saveBtn.textContent = savedSet.has(p.id) ? '★ Saved' : '☆ Save';
+        renderSaved();
       } catch (e) { toast('Could not save: ' + friendlyError(e, 'saving')); }
     });
     actions.append(saveBtn);
@@ -904,7 +1017,7 @@
       editBtn.addEventListener('click', async function () {
         const next = window.prompt('Edit your post:', p.content);
         if (next === null || !next.trim() || next === p.content) return;
-        try { await Store.updatePost(p.id, next.trim().slice(0, 2000)); refreshFeedView(); } catch (e) { toast('Could not edit: ' + friendlyError(e, 'editing')); }
+        try { await Store.updatePost(p.id, next.trim().slice(0, 2000)); await refreshPostCard(card, p.id); } catch (e) { toast('Could not edit: ' + friendlyError(e, 'editing')); }
       });
       const delBtn = el('button', 'btn btn-outline btn-small', 'Delete');
       delBtn.type = 'button';
@@ -912,8 +1025,12 @@
         if (!window.confirm('Delete your post?')) return;
         try {
           await Store.deletePost(p.id);
-          if (postIdFromHash()) { history.replaceState(null, '', location.pathname); }
-          renderFeed(true);
+          seenPostIds.delete(p.id);
+          if (postIdFromHash()) { history.replaceState(null, '', location.pathname); renderFeed(true); }
+          else {
+            card.remove();
+            if (!seenPostIds.size) { $('feedEmpty').hidden = false; $('feedEmpty').textContent = 'No posts yet — be the first to share a sighting.'; }
+          }
         } catch (e) { toast('Could not delete: ' + friendlyError(e, 'deleting')); }
       });
       actions.append(editBtn, delBtn);
@@ -944,7 +1061,7 @@
           dc.type = 'button'; dc.style.marginLeft = '8px';
           dc.addEventListener('click', async function () {
             if (!window.confirm('Delete your comment?')) return;
-            try { await Store.deleteComment(c.id); refreshFeedView(); } catch (e) { toast('Could not delete: ' + friendlyError(e, 'deleting')); }
+            try { await Store.deleteComment(c.id); await refreshPostCard(card, p.id); } catch (e) { toast('Could not delete: ' + friendlyError(e, 'deleting')); }
           });
           cEl.append(dc);
         } else if (Store.user) {
@@ -978,7 +1095,7 @@
               ev.preventDefault();
               const text = input.value.trim();
               if (!text) return;
-              try { await Store.addComment(p.id, text, c.id); refreshFeedView(); } catch (e2) { toast('Could not reply: ' + friendlyError(e2, 'commenting')); }
+              try { await Store.addComment(p.id, text, c.id); await refreshPostCard(card, p.id); } catch (e2) { toast('Could not reply: ' + friendlyError(e2, 'commenting')); }
             });
             cEl.append(form);
             input.focus();
@@ -1010,7 +1127,7 @@
           ev.preventDefault();
           const text = input.value.trim();
           if (!text) return;
-          try { await Store.addComment(p.id, text); refreshFeedView(); } catch (e2) { toast('Could not comment: ' + friendlyError(e2, 'commenting')); }
+          try { await Store.addComment(p.id, text); await refreshPostCard(card, p.id); } catch (e2) { toast('Could not comment: ' + friendlyError(e2, 'commenting')); }
         });
         commentsWrap.append(form);
       }
@@ -1019,9 +1136,25 @@
     return card;
   }
 
+  // Replace one card with a freshly fetched copy (edit/comment actions):
+  // scroll position and every other card stay exactly where they were.
+  async function refreshPostCard(card, postId) {
+    const fresh = await Store.getPost(postId);
+    if (!fresh) { card.remove(); seenPostIds.delete(postId); return; }
+    const next = await buildPostEl(fresh);
+    if (card.parentNode) card.replaceWith(next);
+  }
+
+  // Full refresh (block/unblock, saved-list removal — changes that can
+  // affect many cards): preserve the scroll position across the reload
+  // instead of dumping the reader back at the top. Restoration is
+  // clamped by the browser if the reloaded first page is shorter than
+  // the pages that were loaded before.
   function refreshFeedView() {
+    const scrollY = window.scrollY;
     const id = postIdFromHash();
-    if (id) renderSinglePost(id); else renderFeed(true);
+    const done = id ? renderSinglePost(id) : renderFeed(true);
+    Promise.resolve(done).then(function () { window.scrollTo(0, scrollY); });
   }
 
   async function renderSaved() {
@@ -1408,14 +1541,19 @@
       }
       const singleId = postIdFromHash();
       if (singleId) renderSinglePost(singleId); else renderFeed(true);
+      renderAnnouncements();
       renderSightings();
 
-      // Refresh only when the signed-in state actually changes (sign-in/out in
-      // another tab). INITIAL_SESSION / TOKEN_REFRESHED must not reload.
+      // Reload when the signed-in USER changes (sign-in/out, or switching
+      // straight from one account to another in another tab) — compare
+      // user IDs, not just signed-in/out, or an account switch would
+      // keep showing the previous account's saved posts, blocks and role.
+      // INITIAL_SESSION / TOKEN_REFRESHED for the same user must not reload.
       // Unsubscribed on pagehide.
-      var wasSignedIn = !!Store.user;
+      var currentUserId = Store.user ? Store.user.id : null;
       var communityUnsub = window.SnakeMeniaAuth.onAuthChange(function (session) {
-        if (!!session !== wasSignedIn) window.location.reload();
+        var nextUserId = (session && session.user) ? session.user.id : null;
+        if (nextUserId !== currentUserId) window.location.reload();
       });
       window.addEventListener('pagehide', function () { if (communityUnsub) { communityUnsub(); communityUnsub = null; } });
     })();

@@ -131,15 +131,17 @@
   // counts of species whose diet field mentions a prey group. No counts
   // are invented; if a group is never mentioned, it reports 0.
   function dietMentions(list) {
+    // Word boundaries + explicit plurals: a bare /rat/ also matches
+    // "vertebrates"/"invertebrates", and /ant/ matches "important" etc.
     var groups = {
-      'Rodents': /rodent|rat|mouse|mice/i,
-      'Birds': /bird/i,
-      'Frogs & amphibians': /frog|toad|amphibian/i,
-      'Fish': /fish|eel/i,
-      'Lizards': /lizard/i,
-      'Other snakes': /other snake/i,
-      'Eggs': /egg/i,
-      'Insects & arthropods': /insect|arthropod|ant|termite/i
+      'Rodents': /\b(?:rodents?|rats?|mouse|mice)\b/i,
+      'Birds': /\bbirds?\b/i,
+      'Frogs & amphibians': /\b(?:frogs?|toads?|amphibians?)\b/i,
+      'Fish': /\b(?:fish(?:es)?|eels?)\b/i,
+      'Lizards': /\blizards?\b/i,
+      'Other snakes': /\bother snakes?\b/i,
+      'Eggs': /\beggs?\b/i,
+      'Insects & arthropods': /\b(?:insects?|arthropods?|ants?|termites?)\b/i
     };
     var out = {};
     Object.keys(groups).forEach(function (g) {

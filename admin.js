@@ -29,7 +29,6 @@
   let sb = null;
   let user = null;
   let profile = null;
-  let speciesCache = [];
   let familiesCache = [];
   let countriesCache = [];
   let editingSpeciesId = null;
@@ -128,21 +127,80 @@
   }
 
   // ---------- reference data ----------
+  // Species pickers (images / references / countries) are server-search
+  // comboboxes: the species table has 4,259 rows, so loading it into a
+  // <select> silently truncated at the old 1,000-row limit — most species
+  // were simply unselectable. Now each picker queries the server with
+  // an ilike search (same pattern as the species tab search) and shows
+  // at most 50 matches, with an honest "showing X of Y" note.
+  const SPECIES_COMBOBOXES = [
+    ['imageSpecies', 'imageSpeciesSearch', 'imageSpeciesNote'],
+    ['refSpecies', 'refSpeciesSearch', 'refSpeciesNote'],
+    ['countrySpecies', 'countrySpeciesSearch', 'countrySpeciesNote']
+  ];
+  const speciesComboboxSeq = {};
+  async function searchSpeciesOptions(q) {
+    let query = sb.from('species').select('id,common_name,scientific_name', { count: 'exact' })
+      .order('common_name').order('scientific_name').order('id').limit(50);
+    if (q && q.trim()) {
+      var qe = q.trim().replace(/\\/g, '\\\\').replace(/%/g, '\\%').replace(/_/g, '\\_').replace(/[,()]/g, ' ');
+      query = query.or('common_name.ilike.%' + qe + '%,scientific_name.ilike.%' + qe + '%');
+    }
+    const res = await query;
+    if (res.error) throw res.error;
+    return { rows: res.data || [], total: (res.count === null || res.count === undefined) ? (res.data || []).length : res.count };
+  }
+  async function refreshSpeciesCombobox(selId, searchId, noteId) {
+    const sel = $(selId); const note = $(noteId);
+    if (!sel || !sb) return;
+    const seq = (speciesComboboxSeq[selId] = (speciesComboboxSeq[selId] || 0) + 1);
+    try {
+      const found = await searchSpeciesOptions($(searchId) ? $(searchId).value : '');
+      if (seq !== speciesComboboxSeq[selId]) return; // a newer search superseded this one
+      const previous = sel.value;
+      sel.replaceChildren();
+      const placeholder = el('option', null, found.rows.length ? '— Select a species —' : '— No species match —');
+      placeholder.value = '';
+      sel.append(placeholder);
+      found.rows.forEach(function (sp) {
+        const o = el('option', null, (sp.common_name || sp.scientific_name) + (sp.common_name ? ' (' + sp.scientific_name + ')' : ''));
+        o.value = sp.id; sel.append(o);
+      });
+      // Keep the current selection if it is still among the matches;
+      // otherwise fall back to the placeholder (never silently switch
+      // to a different species).
+      sel.value = found.rows.some(function (sp) { return sp.id === previous; }) ? previous : '';
+      if (note) {
+        note.textContent = found.total > found.rows.length
+          ? 'Showing ' + found.rows.length + ' of ' + found.total + ' matches — type to narrow the search (searched on the server across all species).'
+          : (found.total === 1 ? '1 match.' : found.total + ' matches.');
+      }
+    } catch (e) {
+      if (seq === speciesComboboxSeq[selId] && note) note.textContent = 'Species search failed: ' + (e.message || 'unknown error');
+    }
+  }
+  function setupSpeciesComboboxes() {
+    SPECIES_COMBOBOXES.forEach(function (combo) {
+      const input = $(combo[1]);
+      if (!input) return;
+      let timer = null;
+      input.addEventListener('input', function () {
+        clearTimeout(timer);
+        timer = setTimeout(function () { refreshSpeciesCombobox(combo[0], combo[1], combo[2]); }, 250);
+      });
+    });
+  }
+
   async function loadReferenceData() {
     const fam = await sb.from('families').select('id,name,description').order('name');
     if (!fam.error) familiesCache = fam.data || [];
     const ctry = await sb.from('countries').select('code,name,continent').order('name');
     if (!ctry.error) countriesCache = ctry.data || [];
-    const sp = await sb.from('species').select('id,common_name,scientific_name').order('common_name').limit(1000);
-    if (!sp.error) speciesCache = sp.data || [];
-    // fill species selects
-    ['imageSpecies', 'refSpecies', 'countrySpecies'].forEach(function (id) {
-      const sel = $(id); if (!sel) return;
-      sel.replaceChildren();
-      speciesCache.forEach(function (s) {
-        const o = el('option', null, (s.common_name || s.scientific_name) + (s.common_name ? ' (' + s.scientific_name + ')' : '')); o.value = s.id; sel.append(o);
-      });
-    });
+    // Initial combobox fill: first 50 by name + honest match-count note;
+    // typing in a picker's search box re-queries the server.
+    await Promise.all(SPECIES_COMBOBOXES.map(function (combo) {
+      return refreshSpeciesCombobox(combo[0], combo[1], combo[2]);
+    }));
     const cAdd = $('countryAdd');
     cAdd.replaceChildren();
     countriesCache.forEach(function (c) { const o = el('option', null, c.name + ' (' + c.continent + ')'); o.value = c.code; cAdd.append(o); });
@@ -510,14 +568,36 @@
   }
 
   // ---------- users ----------
+  // Every user_roles row, range-paged: a bare select silently stops at
+  // PostgREST's row cap (1,000), which would show capped-out admins and
+  // moderators as plain "user" — and a role save from that wrong
+  // display could demote them. Order by the unique user_id so pages
+  // cannot overlap or skip.
+  async function fetchAllUserRoles() {
+    const rows = [];
+    const page = 500;
+    for (let from = 0; ; from += page) {
+      const res = await sb.from('user_roles').select('user_id,role').order('user_id').range(from, from + page - 1);
+      if (res.error) throw res.error;
+      rows.push.apply(rows, res.data || []);
+      if (!res.data || res.data.length < page) break;
+    }
+    return rows;
+  }
+
   async function loadUsers() {
     const body = $('usersTableBody'); body.replaceChildren();
     const res = await sb.from('profiles').select('id,username,display_name,is_public,is_verified_contributor,suspended,created_at').order('created_at', { ascending: false }).limit(100);
     if (res.error) { fail(body, res.error); return; }
     // Roles live in user_roles (profiles.role was removed in the V4.0 security migration).
     const rolesMap = {};
-    const rr = await sb.from('user_roles').select('user_id,role');
-    if (!rr.error && rr.data) rr.data.forEach(function (r) { rolesMap[r.user_id] = r.role; });
+    try {
+      (await fetchAllUserRoles()).forEach(function (r) { rolesMap[r.user_id] = r.role; });
+    } catch (e) {
+      // Never render role selects from a failed/partial role load:
+      // defaulting everyone to "user" here could demote an admin.
+      fail(body, e); return;
+    }
     res.data.forEach(function (u) { u.role = rolesMap[u.id] || 'user'; });
     res.data.forEach(function (u) {
       const tr = document.createElement('tr');
@@ -921,7 +1001,7 @@
     const list = $('achievementList'); list.replaceChildren();
     const res = await sb.from('achievements').select('*').order('id');
     if (res.error) { fail(list, res.error); return; }
-    if (!res.data.length) { list.append(el('p', 'empty-note', 'No achievements in the table yet. The app ships with 7 local badges; add them here to manage them server-side.')); return; }
+    if (!res.data.length) { list.append(el('p', 'empty-note', 'No achievements in the table yet. Rows added here are stored only — not shown in the app yet (the app awards its own local badges).')); return; }
     res.data.forEach(function (a) {
       const row = el('div', 'list-row');
       row.append(el('span', null, (a.icon || '') + ' ' + a.name + ' — ' + (a.description || '')));
@@ -945,6 +1025,7 @@
         if (rr.error) { toast('Failed: ' + rr.error.message); return; }
         await audit('announcement.toggle', 'announcements', a.id, { is_active: !a.is_active });
         loadAnnouncements();
+        toast(!a.is_active ? 'Announcement active — shown on the Community page.' : 'Announcement deactivated — hidden from the Community page.');
       });
       row.append(toggle);
       list.append(row);
@@ -1034,10 +1115,12 @@
     $('speciesEditCancel').addEventListener('click', function () { $('speciesEditCard').hidden = true; editingSpeciesId = null; });
     $('speciesArchiveBtn').addEventListener('click', toggleArchiveSpecies);
 
+    setupSpeciesComboboxes();
     $('imageSpecies').addEventListener('change', loadImages);
     $('imageAddForm').addEventListener('submit', async function (e) {
       e.preventDefault();
       const sid = $('imageSpecies').value;
+      if (!sid) { toast('Search for and select a species first.'); return; }
       const Sync = window.SnakeMeniaSync;
       if (!Sync) { toast('Sync module not loaded.'); return; }
       const res = await Sync.addSpeciesImage(sid, {
@@ -1054,6 +1137,7 @@
     $('refAddForm').addEventListener('submit', async function (e) {
       e.preventDefault();
       const sid = $('refSpecies').value;
+      if (!sid) { toast('Search for and select a species first.'); return; }
       const Sync = window.SnakeMeniaSync;
       if (!Sync) { toast('Sync module not loaded.'); return; }
       const res = await Sync.addSpeciesReference(sid, {
@@ -1068,6 +1152,7 @@
     $('countryAddForm').addEventListener('submit', async function (e) {
       e.preventDefault();
       const sid = $('countrySpecies').value;
+      if (!sid) { toast('Search for and select a species first.'); return; }
       const code = $('countryAdd').value;
       const Sync = window.SnakeMeniaSync;
       if (!Sync) { toast('Sync module not loaded.'); return; }
@@ -1093,7 +1178,7 @@
       if (res.error) { toast('Add failed: ' + res.error.message); return; }
       await audit('achievement.create', 'achievements', id, {});
       $('achId').value = ''; $('achName').value = ''; $('achDesc').value = ''; $('achIcon').value = '';
-      loadAchievements(); toast('Achievement added.');
+      loadAchievements(); toast('Achievement stored — not shown in the app yet.');
     });
 
     $('announcementForm').addEventListener('submit', async function (e) {
@@ -1102,7 +1187,7 @@
       if (res.error) { toast('Publish failed: ' + res.error.message); return; }
       await audit('announcement.create', 'announcements', null, { title: $('annTitle').value.trim() });
       $('annTitle').value = ''; $('annBody').value = '';
-      loadAnnouncements(); toast('Announcement published.');
+      loadAnnouncements(); toast('Announcement published — shown on the Community page.');
     });
 
     $('exportJsonBtn').addEventListener('click', async function () {

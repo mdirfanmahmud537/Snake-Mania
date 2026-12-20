@@ -321,7 +321,7 @@
           }
         }).catch(function () { /* stay on guest keys */ });
         if (Auth.onAuthChange) {
-          Auth.onAuthChange(function (_event, session) {
+          Auth.onAuthChange(function (session) {
             syncUserId = (session && session.user) ? session.user.id : null;
             renderAll();
           });
