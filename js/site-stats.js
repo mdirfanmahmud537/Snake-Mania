@@ -4,7 +4,7 @@
 (function(root){
   'use strict';
   var STATS = Object.freeze({
-    asOf: '2026-12-20',
+    asOf: '2026-12-23',
     checklistSpecies: 4252,
     checklistFamilies: 33,
     checklistGenera: 551,
@@ -14,14 +14,14 @@
     profiledChecklistSpecies: 319,
     legacySpecies: 7,
     checklistOnlySpecies: 3933,
-    venomous: 989,
-    nonVenomous: 874,
-    venomUnknown: 2389,
+    venomous: 1781,
+    nonVenomous: 2049,
+    venomUnknown: 422,
     verifiedVenom: 319,
-    speciesLevelSourcedVenom: 6,
+    speciesLevelSourcedVenom: 320,
     familyInferredVenom: 1469,
-    genusInferredVenom: 69,
-    inferredVenom: 1538,
+    genusInferredVenom: 1722,
+    inferredVenom: 3191,
     checklistWithPhoto: 3223,
     checklistWithoutPhoto: 1029,
     allRowsWithPhoto: 3230,
@@ -40,8 +40,8 @@
     checklistOnlyNamed: 3556,
     checklistOnlyRecordedCountry: 3926,
     checklistOnlyConservation: 3169,
-    bangladeshProfiled: 33,
-    bangladeshChecklistRecorded: 76,
+    bangladeshProfiled: 34,
+    bangladeshChecklistRecorded: 88,
     bangladeshConfirmedFauna: 89
   });
   var SPECIES_LEVEL_SOURCED = Object.freeze([

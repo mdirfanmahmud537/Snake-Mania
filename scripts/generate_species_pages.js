@@ -49,7 +49,7 @@ if (!BASE) {
 }
 if (BASE !== CANONICAL_BASE) { console.error('WARNING: deployment base ' + BASE + ' differs from canonical ' + CANONICAL_BASE + '; generated canonical/OG/sitemap/robots URLs will point to the canonical host.'); BASE = CANONICAL_BASE; }
 const LASTMOD = '2026-12-22';
-const VERSION = '32'; // asset cache-busting ?v= — must match index.html + sw.js
+const VERSION = '33'; // asset cache-busting ?v= — must match index.html + sw.js
 
 // --- Load data.js (same approach as the jsdom test suites) -----------------
 const ctx = {};

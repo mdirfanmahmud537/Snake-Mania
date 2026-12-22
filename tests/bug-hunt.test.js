@@ -18,7 +18,7 @@ async function run() {
   c.check('atlas uses real country-to-continent mapping',
     script.includes('COUNTRY_CONTINENTS') && script.includes("'Bangladesh':['Asia']") && script.includes("'Australia':['Oceania']") && !script.includes('_ccCache'));
   c.check('offline fallback settles badge, qualifier, totals and status',
-    script.includes('function settleOfflineFallback') && script.includes('Database unavailable') && script.includes('2,389 venom-unknown species need the live database'));
+    script.includes('function settleOfflineFallback') && script.includes('Database unavailable') && script.includes('422 venom-unknown species need the live database'));
   c.check('browse=local renders curated set immediately',
     script.includes("get('browse')==='local'") && script.includes('Local curated browsing requested'));
   c.check('quiz photo failure is unscored/skip, feedback uses option label',
@@ -38,16 +38,16 @@ async function run() {
   c.check('no nav-open class remains in page scripts',
     !['js/ai-scanner.js','js/anatomy.js','js/leaderboard.js'].some((f) => read(f).includes('nav-open')));
   c.check('previously dead mobile-nav pages load shared toggle',
-    ['museum.html','ecosystem.html','myths.html','passport.html','battle.html'].every((f) => read(f).includes('js/nav-toggle.js?v=32')));
+    ['museum.html','ecosystem.html','myths.html','passport.html','battle.html'].every((f) => read(f).includes('js/nav-toggle.js?v=33')));
   c.check('privacy/dashboard/auth/leaderboard stale copy removed',
     !read('privacy.html').includes('No Supabase backend is connected yet') && !read('privacy.html').includes('Google Translate')
     && !read('dashboard.html').includes('Account sync is not connected yet') && !read('dashboard.html').includes('SETUP_GUIDE.md')
     && !read('auth.html').includes('needs the Google provider enabled') && !read('leaderboard.html').includes('snake-menia-quiz-history'));
   c.check('manifest/sw/package copy and version current',
     read('manifest.webmanifest').includes('4,252 living snake species') && !sw.includes('Snake Menia needs')
-    && sw.includes("CACHE_VERSION = 'v8.0.27'") && JSON.parse(read('package.json')).version === '8.0.27');
+    && sw.includes("CACHE_VERSION = 'v8.0.28'") && JSON.parse(read('package.json')).version === '8.0.28');
   c.check('precache exact versioned URLs + storage.js',
-    ['./js/capacitor.js?v=32','./js/auth-page.js?v=32','./js/nav-toggle.js?v=32','./js/install-page.js?v=32','./supabase/storage.js'].every((u) => sw.includes("'" + u + "'")));
+    ['./js/capacitor.js?v=33','./js/auth-page.js?v=33','./js/nav-toggle.js?v=33','./js/install-page.js?v=33','./supabase/storage.js'].every((u) => sw.includes("'" + u + "'")));
   c.check('accessibility fixes: passport label, anatomy group, contrast, h1s',
     read('js/passport.js').includes("aria-label', 'Countries stamped'") && !read('anatomy.html').includes('role="img"')
     && css.includes('.page-404 a.btn') && css.includes('background:#e07a4a;color:#1e1812')
@@ -56,7 +56,7 @@ async function run() {
     read('js/evolution.js').includes("' genus'") && read('js/evolution.js').includes("' family'")
     && css.includes('.detail-field b .flag-fallback{display:inline-flex}'));
   c.check('footer links/version/emblem fixed',
-    index.includes('href="privacy.html">Privacy') && index.includes('v8.0.27') && !index.includes('NATRICIDAE'));
+    index.includes('href="privacy.html">Privacy') && index.includes('v8.0.28') && !index.includes('NATRICIDAE'));
   c.check('copy honesty: 326 profiled, 324 with a verified image (314 photos + 10 illustrations)',
     index.includes('326 fully profiled (324 with a verified image)')
     && read('README.md').includes('324 with a verified image: 314 photographs + 10 labelled historical illustrations')
@@ -69,8 +69,8 @@ async function run() {
   c.check('details enrichment copy: scoped counts, recorded-in, attribution, unknowns visible',
     index.includes('common name for 3,556') && index.includes('recorded countries for 3,926')
     && index.includes('IUCN conservation category for 3,169')
-    && index.includes('989 + 874 + 2,389 = 4,252 checklist species')
-    && index.includes('inferred from family or genus for 1,538 more')
+    && index.includes('1,781 + 2,049 + 422 = 4,252 checklist species')
+    && index.includes('inferred from family or genus for 3,191 more')
     && index.includes('3,223 checklist species have a verified photo; 1,029 do not yet')
     && index.includes('Reptile Database (CC BY, via ChecklistBank)')
     && index.includes('IUCN Red List (CC BY 4.0, via GBIF)')
