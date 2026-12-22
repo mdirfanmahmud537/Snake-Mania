@@ -1,5 +1,5 @@
 {
-  "description": "Snake Mania Premium — The Living Snake Encyclopedia. All 4,252 living snake species across 33 families, 326 fully profiled, quiz, atlas, PWA and live Supabase backend.",
+  "description": "Snake Mania Premium \u2014 The Living Snake Encyclopedia. All 4,252 living snake species across 33 families, 326 fully profiled, quiz, atlas, PWA and live Supabase backend.",
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
     "@capacitor/cli": "^8.6.3",
@@ -32,7 +32,7 @@
     "test:community": "node tests/community.test.js",
     "test:e2e": "node tests/e2e/run.js"
   },
-  "version": "8.0.26",
+  "version": "8.0.27",
   "dependencies": {
     "@capacitor/android": "^8.6.3",
     "@capacitor/app": "^8.1.2",

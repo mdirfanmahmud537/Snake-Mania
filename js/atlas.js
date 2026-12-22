@@ -21,9 +21,9 @@
 // COUNTRY_GEO) — the documented fallback for small countries/islands.
 'use strict';
 
-const GEOJSON_URL = new URL('../data/countries-110m.geojson?v=31', import.meta.url).href;
-const LEAFLET_JS = new URL('../assets/leaflet/leaflet.js?v=31', import.meta.url).href;
-const LEAFLET_CSS = new URL('../assets/leaflet/leaflet.css?v=31', import.meta.url).href;
+const GEOJSON_URL = new URL('../data/countries-110m.geojson?v=32', import.meta.url).href;
+const LEAFLET_JS = new URL('../assets/leaflet/leaflet.js?v=32', import.meta.url).href;
+const LEAFLET_CSS = new URL('../assets/leaflet/leaflet.css?v=32', import.meta.url).href;
 
 const MODES = {
   total: { label: 'Total snake species', value: (st) => st.total },
@@ -161,6 +161,26 @@ function buildMap(map, geo, deps, boundariesFailed) {
   state.profiledStats = {};
   Object.keys(deps.COUNTRY_GEO).forEach((n) => { state.profiledStats[n] = deps.countryStats(n); });
   state.stats = state.profiledStats;
+  // A country can exist in one dataset and not the other (checklist mode
+  // adds ~92 recorded countries with no profiled stats; profiled mode
+  // then has no stats for them). Every stats read goes through statsFor
+  // so a missing entry is an honest zero in the current scope, never a
+  // TypeError that kills the whole checklist mode (v8.0.27 fix: the
+  // boundary rebuild bound tooltips from profiled stats for
+  // checklist-only countries and threw on st.total).
+  const ZERO_STATS = { total: 0, ven: 0, mild: 0, non: 0, end: 0, unknown: 0, inferred: 0, noPhoto: 0 };
+  function statsFor(name) { return state.stats[name] || ZERO_STATS; }
+  function tooltipText(name) {
+    const st = statsFor(name);
+    return deps.esc(name) + ' — ' + st.total + ' species (' +
+      (state.dataset === 'checklist' ? 'checklist recorded countries' : '326 profiled set') + ')';
+  }
+  function refreshTooltips() {
+    Object.entries(state.featuresByName).forEach(([name, layer]) => {
+      if (layer.setTooltipContent) layer.setTooltipContent(tooltipText(name));
+      else if (layer.bindTooltip) layer.bindTooltip(tooltipText(name), { sticky: true, direction: 'top', className: 'atlas-tip' });
+    });
+  }
   state.allNames = Object.keys(deps.COUNTRY_GEO);
   deps.SNAKES.forEach((s) => {
     (s.countries || []).forEach((c) => {
@@ -197,7 +217,7 @@ function buildMap(map, geo, deps, boundariesFailed) {
   }
 
   function countryVisible(name) {
-    const st = state.stats[name];
+    const st = statsFor(name);
     if (state.venom === 'venomous' && st.ven + st.mild <= 0) return false;
     if (state.venom === 'non' && st.non <= 0) return false;
     if (state.continent !== 'all') {
@@ -209,11 +229,14 @@ function buildMap(map, geo, deps, boundariesFailed) {
   function styleFor(name) {
     const st = state.stats[name];
     // Not a dataset country (or Antarctica etc.): neutral, never clickable.
-    if (!st) return { fillColor: NO_DATA, fillOpacity: 0.55, color: '#e07a4a', weight: 0.5, opacity: 0.5 };
+    // A country known only to the other dataset keeps its boundary but
+    // colours as zero in this scope (its tooltip says which scope).
+    if (!st && !state.allNames.includes(name)) return { fillColor: NO_DATA, fillOpacity: 0.55, color: '#e07a4a', weight: 0.5, opacity: 0.5 };
+    const cur = st || ZERO_STATS;
     const { thresholds } = thresholdsFor(state.mode);
     const fill = state.mode === 'distribution'
-      ? (st.total > 0 ? '#e07a4a' : NO_DATA)
-      : colorFor(MODES[state.mode].value(st), thresholds);
+      ? (cur.total > 0 ? '#e07a4a' : NO_DATA)
+      : colorFor(MODES[state.mode].value(cur), thresholds);
     const selected = state.selected === name;
     const dimmed = !countryVisible(name);
     return {
@@ -227,10 +250,16 @@ function buildMap(map, geo, deps, boundariesFailed) {
   function restyle() {
     if (state.geoLayer) state.geoLayer.setStyle((f) => styleFor(featureName(f)));
     Object.entries(state.markersByName).forEach(([name, m]) => {
-      const show = countryVisible(name);
+      const st = statsFor(name);
+      // Marker size follows the current dataset's count, and a country
+      // with no species in this scope shows no dot (its boundary and
+      // scoped tooltip still explain the zero).
+      if (m.setRadius) m.setRadius(Math.max(3, Math.min(9, 3 + Math.sqrt(st.total) * 1.0)));
+      const show = countryVisible(name) && st.total > 0;
       if (show && !map.hasLayer(m)) m.addTo(map);
       if (!show && map.hasLayer(m)) map.removeLayer(m);
     });
+    refreshTooltips();
     renderLegend();
     refreshLabels();
   }
@@ -241,7 +270,7 @@ function buildMap(map, geo, deps, boundariesFailed) {
 
   // --- Popup ---------------------------------------------------------------
   function popupHtml(name) {
-    const st = state.stats[name];
+    const st = statsFor(name);
     return '<div class="atlas-popup"><div class="atlas-popup-head">' + deps.flagImg(name, 'w40') +
       ' <b>' + deps.esc(name) + '</b></div>' +
       '<p>' + st.total + ' species · ' + st.ven + ' venomous · ' +
@@ -316,8 +345,7 @@ function buildMap(map, geo, deps, boundariesFailed) {
         if (!name) return; // not a dataset country: render neutral, not clickable
         state.featureToName.set(feature, name);
         state.featuresByName[name] = layer;
-        const st = state.stats[name];
-        layer.bindTooltip(deps.esc(name) + ' — ' + st.total + ' species', { sticky: true, direction: 'top', className: 'atlas-tip' });
+        layer.bindTooltip(tooltipText(name), { sticky: true, direction: 'top', className: 'atlas-tip' });
         layer.on('click', (e) => { select(name, { zoom: false }); openPopup(name, e.latlng); });
         layer.on('mouseover', () => { if (state.selected !== name) layer.setStyle({ weight: 2, color: '#f2d5a0' }); });
         layer.on('mouseout', () => { geoLayer.resetStyle(layer); if (state.selected === name) layer.setStyle({ weight: 2.5, color: '#f2d5a0' }); });
@@ -456,15 +484,20 @@ function buildMap(map, geo, deps, boundariesFailed) {
           set.add(st.continent);
         }
       });
-      if (state.geoData) addBoundaries(state.geoData);
     }
+    // Switch dataset/stats BEFORE rebuilding boundaries: addBoundaries
+    // binds tooltips from state.stats, so rebuilding first bound
+    // profiled counts in checklist mode — and threw for checklist-only
+    // countries, which have no profiled entry at all.
     state.dataset = dataset;
     state.stats = dataset === 'checklist' ? state.checklistStats : state.profiledStats;
+    if (dataset === 'checklist' && state.geoData) addBoundaries(state.geoData);
     restyle();
     return { dataset: state.dataset, totalSpecies: dataset === 'checklist' ? state.checklistTotal : 326 };
   };
   state.map = map;
   state.select = select;
+  state._tooltipText = tooltipText;
   state._restyle = restyle;
   state._styleFor = styleFor;
   state.ready = true;
@@ -496,6 +529,7 @@ function finish(map, deps, state, boundariesFailed) {
     getMode() { return state.mode; },
     setDataset(d) { return state.setDataset(d); },
     getDataset() { return state.dataset; },
+    getTooltipText(name) { return state._tooltipText(name); },
     getZoom() { return map.getZoom(); },
     getCenter() { const c = map.getCenter(); return [c.lat, c.lng]; },
     getSelected() { return state.selected; },

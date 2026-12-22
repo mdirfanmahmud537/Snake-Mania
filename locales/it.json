@@ -8,11 +8,11 @@
     "font": null,
     "chromeKeys": 189,
     "editorialKeys": 23,
-    "dynamicKeys": 343,
-    "dynamicTranslated": "0/343",
+    "dynamicKeys": 355,
+    "dynamicTranslated": "0/355",
     "translatedKeys": 189,
-    "totalKeys": 555,
-    "completenessPct": 34,
+    "totalKeys": 567,
+    "completenessPct": 33,
     "phrasesTranslated": "16/16"
   },
   "keys": {
@@ -570,7 +570,19 @@
     "dynamic.toast.removed": "Removed from favourites",
     "dynamic.toast.signedIn": "Signed in successfully",
     "dynamic.toast.signedOut": "Signed out",
-    "dynamic.toast.error": "Something went wrong."
+    "dynamic.toast.error": "Something went wrong.",
+    "dynamic.scope.quiz": "Scope: practice and daily quiz questions are drawn from the 326 fully profiled species only — not all 4,252 checklist species.",
+    "dynamic.scope.daily": "Scope: Snake of the Day is chosen from the 326 fully profiled species only — not all 4,252 checklist species.",
+    "dynamic.scope.spotlight": "Scope: the spotlight picks from the 326 fully profiled species only — not all 4,252 checklist species.",
+    "dynamic.scope.random": "Scope: random picks come from the 326 fully profiled species only — not all 4,252 checklist species.",
+    "dynamic.offlinePack.title": "Offline family packs",
+    "dynamic.offlinePack.note": "Download a family pack to browse its checklist species offline for 30 days. Packs are a dated snapshot (common names, recorded countries, conservation and photo links where verified) — the photos themselves still need internet, and unknowns stay unknown.",
+    "dynamic.offlinePack.choose": "Choose a family pack",
+    "dynamic.offlinePack.download": "Download pack",
+    "dynamic.offlinePack.downloading": "Downloading…",
+    "dynamic.offlinePack.saved": "Saved offline: {family} ({count} species). It stays available for 30 days; download again to refresh it.",
+    "dynamic.offlinePack.failed": "Pack download failed — check your connection and try again. Nothing was saved.",
+    "dynamic.offlinePack.snapshot": "Snapshot generated {date} · {count} species · {size} KB"
   },
   "phrases": {
     "Venomous": "Velenose",
