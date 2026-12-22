@@ -156,13 +156,37 @@ for (const f of INCLUDE_SUPABASE) {
 //     hashed script / stylesheet URLs,
 //   * dist sw.js gets the hashed PRECACHE_URLS (the ROOT sw.js is never
 //     touched — tests/pwa.test.js and tests/seo.test.js pin its ?v=32 list).
-// A build with a stale or missing .bundle/ fails loudly instead of
-// shipping unminified files.
+// A build with a stale .bundle/ fails loudly instead of shipping
+// unminified files. A MISSING .bundle/ is generated automatically:
+// the manual deploy workflows run this script directly on a fresh
+// checkout (no `npm run build`, no `npm ci`), so requiring a manual
+// bundle step made every fresh-checkout deploy fail. If bundle.js
+// cannot run because devDependencies are not installed, install them
+// from the lockfile (`npm ci --ignore-scripts`) and retry once.
 const failures = [];
+(function ensureBundle() {
+  const bundleManifestPath = path.join(ROOT, '.bundle', 'manifest.json');
+  if (fs.existsSync(bundleManifestPath)) return;
+  const { execFileSync } = require('child_process');
+  const runBundle = () => execFileSync(process.execPath,
+    [path.join(__dirname, 'bundle.js')], { stdio: 'inherit', cwd: ROOT });
+  console.log('build_dist: .bundle/manifest.json missing — generating bundle (fresh checkout)');
+  try {
+    runBundle();
+  } catch (firstError) {
+    console.log('build_dist: bundle.js failed (' + firstError.message + ') — installing devDependencies from lockfile and retrying');
+    const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
+    execFileSync(npm, ['ci', '--ignore-scripts'], { stdio: 'inherit', cwd: ROOT });
+    runBundle();
+  }
+  if (!fs.existsSync(bundleManifestPath)) {
+    throw new Error('build_dist: bundle generation did not produce .bundle/manifest.json');
+  }
+})();
 (function applyBundle() {
   const bundleManifestPath = path.join(ROOT, '.bundle', 'manifest.json');
   if (!fs.existsSync(bundleManifestPath)) {
-    failures.push('bundle: .bundle/manifest.json is missing — run `node scripts/bundle.js` (or `npm run build`) before build_dist.js');
+    failures.push('bundle: .bundle/manifest.json still missing after auto-generation — see bundle.js output above');
     return;
   }
   let bundle;

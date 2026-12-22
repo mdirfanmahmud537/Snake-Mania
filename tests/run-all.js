@@ -36,6 +36,7 @@ const SUITES = [
   ['Species route coverage (v8.0.26)', './route-coverage.test.js'],
   ['Atlas + filter scope (v8.0.27)', './atlas-filters.test.js'],
   ['Scope labels + favourites + offline packs (v8.0.27)', './scope-favs-offline.test.js'],
+  ['Fresh-checkout build guards (2026-12-23)', './fresh-build.test.js'],
 ];
 
 // Round 2 Universe suites written with node:test (not the in-process {run}
