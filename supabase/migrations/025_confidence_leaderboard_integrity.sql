@@ -1,6 +1,11 @@
--- Snake Mania Premium — migration 025 (PREPARED 2026-12-20, NOT APPLIED)
--- Apply only after explicit owner approval. Before applying, update
--- js/leaderboard.js to read display_name from the new view (no user_id).
+-- Snake Mania Premium — migration 025 (owner approved apply 2026-12-20)
+-- Client prerequisite DONE: js/leaderboard.js reads display_name from the
+-- new view (no user_id), with legacy-shape fallback until this is applied;
+-- dashboard toggle syncs profiles.show_on_leaderboard best-effort.
+-- Verified on local Postgres fixture 2026-12-20: applies twice
+-- (idempotent), 6 species backfilled species_sourced, opt-in defaults
+-- false, view = best-per-user+difficulty opt-in only, guard rejects
+-- verified results without a trusted session.
 --
 -- 1) Venom confidence: allow species-level sourced basis and backfill the
 --    six seed-008e species. Until this is applied, js/site-stats.js carries
