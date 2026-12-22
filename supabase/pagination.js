@@ -432,7 +432,28 @@
     if (o.photo === 'has') cols += ',species_images!inner(species_id)';
     else if (o.photo === 'none') cols += ',species_images!left(species_id)';
     var q = sb.from('species').select(cols, { count: 'exact' }).eq('archived', false).not('checklist_version', 'is', null); // checklist taxa only — the 7 legacy rows under old names are not separate taxa (see getTotalCount)
-    if (o.search) q = q.ilike(SEARCH_TEXT_COL, '%' + escapeLike(o.search) + '%');
+    if (o.search) {
+      // Name search, plus family-name search: a term matching a family
+      // (e.g. "Elapidae") returns that family's species too, as the
+      // search placeholder promises. Country search stays on the
+      // country filter (a join-wide OR is not expressible here).
+      var term = escapeLike(o.search);
+      var famIds = [];
+      try {
+        var allFams = await getFamilies();
+        if (allFams.ok) {
+          var needle = o.search.toLowerCase();
+          (allFams.list || []).forEach(function (f) {
+            if (f.name && f.name.toLowerCase().indexOf(needle) !== -1) famIds.push(f.id);
+          });
+        }
+      } catch (e) { famIds = []; }
+      if (famIds.length && /^[a-zA-Z0-9 ]+$/.test(o.search)) {
+        q = q.or(SEARCH_TEXT_COL + '.ilike.%' + term + '%,family_id.in.(' + famIds.join(',') + ')');
+      } else {
+        q = q.ilike(SEARCH_TEXT_COL, '%' + term + '%');
+      }
+    }
     if (o.family) {
       var fams = await getFamilies();
       if (!fams.ok) return { error: fams.reason };
@@ -516,7 +537,20 @@
     var famById = (fams.ok && fams.byId) || {};
     var ids = rows.map(function (r) { return r.id; });
     var imagesBySpecies = await fetchPageImages(sb, ids);
-    var mapped = rows.map(function (r) { return mapSpeciesRow(r, { familiesById: famById, imagesBySpecies: imagesBySpecies }); });
+    // Recorded countries for the page rows, so browse cards show the
+    // enriched distribution instead of "Range not yet verified" for the
+    // 3,926 checklist species that have recorded countries (seed 007/008).
+    var countriesBySpecies = {};
+    var countryByCode = {};
+    try {
+      var linksRes = ids.length ? await sb.from('species_countries').select('species_id,country_code').in('species_id', ids) : null;
+      if (linksRes && !linksRes.error && Array.isArray(linksRes.data)) {
+        linksRes.data.forEach(function (l) { (countriesBySpecies[l.species_id] = countriesBySpecies[l.species_id] || []).push(l.country_code); });
+        var countries = await getCountries();
+        if (countries.ok) countryByCode = countries.byCode;
+      }
+    } catch (e) { countriesBySpecies = {}; }
+    var mapped = rows.map(function (r) { return mapSpeciesRow(r, { familiesById: famById, imagesBySpecies: imagesBySpecies, countriesBySpecies: countriesBySpecies, countryByCode: countryByCode }); });
     var out = { ok: true, rows: mapped, total: typeof res.count === 'number' ? res.count : mapped.length, page: o.page, pageSize: o.pageSize, source: 'live' };
     setCachedPage(o, out);
     return out;

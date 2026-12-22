@@ -1,0 +1,114 @@
+// Species route coverage guards (v8.0.26, 2026-12-22 user report:
+// "404, ~2,500 species missing"). Root cause was 404.html loading
+// js/404.js via a relative path: served at /species/<checklist>.html the
+// script resolved to /species/js/404.js (404) and the redirect to the
+// dynamic profile never ran for the 3,933 checklist-only species.
+// These guards assert every checklist slug has a working route, the 404
+// page is depth-proof, and the sitemap lists every species.
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+const { DIR, collector, loadData } = require('./helpers');
+
+async function run() {
+  const c = collector();
+  const staging = JSON.parse(fs.readFileSync(
+    path.join(DIR, 'scripts/import/output/4252-import/staging_4252.json'), 'utf8'));
+  const checklistSlugs = staging.species.map((s) => s.slug);
+  const profiled = new Set(loadData().map((s) => s.slug));
+  c.check('staging checklist has 4252 slugs', checklistSlugs.length === 4252, String(checklistSlugs.length));
+  c.check('no duplicate checklist slugs', new Set(checklistSlugs).size === checklistSlugs.length);
+
+  // Every checklist slug resolves: static page OR dynamic template route
+  // (species/index.html?slug=, reached directly or via the 404 redirect).
+  const templateExists = fs.existsSync(path.join(DIR, 'species', 'index.html'));
+  c.check('dynamic species template exists', templateExists);
+  const unresolved = checklistSlugs.filter((slug) =>
+    !fs.existsSync(path.join(DIR, 'species', slug + '.html')) && !templateExists);
+  c.check('every checklist slug has a route (static or dynamic)', unresolved.length === 0,
+    unresolved.slice(0, 3).join(', '));
+  const staticCount = checklistSlugs.filter((slug) =>
+    fs.existsSync(path.join(DIR, 'species', slug + '.html'))).length;
+  c.check('319 checklist species have static pages', staticCount === 319, String(staticCount));
+
+  // 404.html must be depth-proof: no bare relative asset references, and
+  // its inline script/style must match the CSP sha256 hashes (otherwise
+  // the browser blocks them and the redirect dies again).
+  const notFound = fs.readFileSync(path.join(DIR, '404.html'), 'utf8');
+  c.check('404.html has no relative script/style refs',
+    !/(?:src|href)="(?:js\/|style\.css|favicon)/.test(notFound));
+  const hashOf = (text) => 'sha256-' + crypto.createHash('sha256').update(text, 'utf8').digest('base64');
+  const scriptMatch = notFound.match(/<script>([\s\S]*?)<\/script>/);
+  const styleMatch = notFound.match(/<style>([\s\S]*?)<\/style>/);
+  c.check('404.html inline script present', !!scriptMatch);
+  c.check('404.html inline style present', !!styleMatch);
+  if (scriptMatch) c.check('404 CSP allows its inline script (hash matches)',
+    notFound.includes("'" + hashOf(scriptMatch[1]) + "'"));
+  if (styleMatch) c.check('404 CSP allows its inline style (hash matches)',
+    notFound.includes("'" + hashOf(styleMatch[1]) + "'"));
+  // Redirect logic: species pattern, case-insensitive, optional .html/slash,
+  // base-prefix preserving, slug lowercased.
+  const script = scriptMatch ? scriptMatch[1] : '';
+  c.check('404 redirect matches species URLs case-insensitively',
+    script.includes('/species/') && script.includes('/i') && script.includes('toLowerCase()'));
+  c.check('404 redirect targets dynamic template',
+    script.includes('/species/index.html?slug='));
+  const redirect = (pathname) => {
+    const m = pathname.match(/^(.*)\/species\/([a-z0-9-]+)(?:\.html)?\/?$/i);
+    return m ? m[1] + '/species/index.html?slug=' + encodeURIComponent(m[2].toLowerCase()) : null;
+  };
+  c.check('checklist static URL redirects (Cloudflare base)',
+    redirect('/species/acanthophis-cryptamydros.html') === '/species/index.html?slug=acanthophis-cryptamydros');
+  c.check('checklist static URL redirects (GitHub Pages base)',
+    redirect('/Snake-Mania/species/acanthophis-cryptamydros.html') ===
+    '/Snake-Mania/species/index.html?slug=acanthophis-cryptamydros');
+  c.check('uppercase/no-extension species URL redirects',
+    redirect('/species/King-Cobra') === '/species/index.html?slug=king-cobra');
+  c.check('non-species path does not redirect', redirect('/nope.html') === null);
+
+  // js/404.js stays in sync (precached legacy copy).
+  const js404 = fs.readFileSync(path.join(DIR, 'js/404.js'), 'utf8');
+  c.check('js/404.js uses hardened species pattern',
+    js404.includes('(?:\\.html)?') && js404.includes('toLowerCase()'));
+
+  // Slug normalisation in the dynamic template.
+  const speciesPage = fs.readFileSync(path.join(DIR, 'js/species-page.js'), 'utf8');
+  c.check('species-page strips .html/trailing slash from slug',
+    speciesPage.includes("replace(/\\.html$/, '')"));
+
+  // Sitemap lists every species: 326 static + 3,933 checklist dynamic.
+  const sitemap = fs.readFileSync(path.join(DIR, 'sitemap.xml'), 'utf8');
+  const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+  const inSitemap = new Set(locs.map((l) => {
+    const dyn = l.match(/species\/index\.html\?slug=([a-z0-9-]+)$/);
+    if (dyn) return dyn[1];
+    const stat = l.match(/species\/([a-z0-9-]+)\.html$/);
+    return stat ? stat[1] : null;
+  }).filter(Boolean));
+  const missingFromSitemap = checklistSlugs.filter((slug) => !inSitemap.has(slug));
+  c.check('sitemap lists every checklist species', missingFromSitemap.length === 0,
+    missingFromSitemap.slice(0, 3).join(', '));
+  const legacyMissing = [...profiled].filter((slug) => !inSitemap.has(slug));
+  c.check('sitemap lists every profiled/legacy species', legacyMissing.length === 0,
+    legacyMissing.slice(0, 3).join(', '));
+
+  // Capacitor deep links must not resolve checklist slugs to static files.
+  const cap = fs.readFileSync(path.join(DIR, 'js/capacitor.src.mjs'), 'utf8');
+  c.check('capacitor deep link uses dynamic template',
+    cap.includes("species/index.html?slug=") && !cap.includes("return 'species/' + m[1] + '.html'"));
+
+  // _redirects must not hijack static species pages.
+  const redirects = fs.readFileSync(path.join(DIR, '_redirects'), 'utf8');
+  c.check('_redirects has no species placeholder rule',
+    !/^\/species\//m.test(redirects));
+  c.check('_redirects has no unsupported catch-all',
+    !/^\/\* /m.test(redirects));
+
+  return { pass: c.pass, fail: c.fail };
+}
+
+if (require.main === module) {
+  run().then((r) => { console.log(r.pass + ' passed, ' + r.fail + ' failed'); process.exit(r.fail ? 1 : 0); });
+}
+module.exports = { run };

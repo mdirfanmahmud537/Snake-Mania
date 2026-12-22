@@ -92,6 +92,10 @@ async function run() {
     // is not an executable inline script and is out of scope here).
     const dirty = ['index.html', 'auth.html', '404.html', 'admin.html', 'community.html', 'dashboard.html', 'guidelines.html', 'install.html', 'messages.html', 'offline.html', 'privacy.html'].filter((f) => {
       const s = fs.readFileSync(path.join(DIR, f), 'utf8');
+      // 404.html exception (v8.0.26): it must work at any URL depth, so it
+      // is self-contained inline, authorised by CSP sha256 hashes (never
+      // 'unsafe-inline'); route-coverage.test.js verifies hash == content.
+      if (f === '404.html' && s.includes("'sha256-") && !s.includes('unsafe-inline')) return false;
       return /<script>/.test(s) || /<style>/.test(s) || / style="/.test(s) || /\son\w+="[^"]*"/.test(s);
     });
     c.check('no inline <script>, <style>, style="..." or on*= handlers in root pages', dirty.length === 0, dirty.join(', '));
