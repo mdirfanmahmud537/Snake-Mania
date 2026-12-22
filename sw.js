@@ -22,7 +22,7 @@
 // stay plain semver vX.Y.Z: tests/pwa.test.js asserts that shape.)
 // v8.0.28 (2026-12-23): venom round 3 copy (seed 010 applied) — strip
 // 1,781 / 2,049 / 422 (320 species-level sourced, 3,191 inferred labelled),
-// offline packs mirror seed 010. Cache bump ?v=33 -> 33.
+// offline packs mirror seed 010. Cache bump ?v= 32 -> 33.
 // v8.0.27 (2026-12-23): checklist atlas fix, scope labels, favourites persistence, offline packs refreshed.
 // v8.0.26 (2026-12-22): species-route 404 fix — depth-proof self-contained
 // 404.html (inline, CSP-hashed) redirects every checklist species URL to
