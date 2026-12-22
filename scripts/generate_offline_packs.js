@@ -4,10 +4,15 @@
 // device is offline: packs/manifest.json + packs/<family-slug>.json.
 //
 // SOURCE: scripts/import/output/4252-import/staging_4252.json — the 4,252
-// Reptile Database checklist taxa (1 Oct 2026). The packs carry exactly the
-// checklist data, nothing invented: common names, distribution and
-// conservation are NULL/empty for the 3,933 new species because the
-// checklist has none of those (see SPECIES_EXPANSION_AUDIT.md). Venom is
+// Reptile Database checklist taxa (1 Oct 2026), refreshed with the repo's
+// applied enrichment seeds (parsed directly from supabase/seed/, the same
+// rows the hosted DB carries): seed 005 + 008f verified photos, seeds
+// 007b/008b common names, 007c/008d IUCN conservation, 007d/008c recorded
+// countries and seed 009 Bangladesh links (country names/continents from
+// seeds 001/007a/008a). Fill-only, exactly like the SQL guards: profiled
+// rows are never overwritten and unknowns stay unknown (377 species still
+// have no common name, 7 no recorded country, 764 no IUCN category,
+// 1,029 checklist species no verified photo). Venom is
 // the one enriched field beyond the curated overlay below: seed 006
 // resolved 1,407 of the 3,933 unknowns by family/genus inference and
 // seed 008e (venom round 2, applied 2026-12-20) resolved 137 more
@@ -213,6 +218,77 @@ const venomRound2BySlug = {};
   }
 }
 
+// --- Enrichment seeds 005/007/008/009 mirror --------------------------------
+// Parsed directly from the seed SQL (source of truth, applied to the hosted
+// DB 2026-12-20/22) so the packs can never drift from the live rows. SQL
+// string literals use '' escaping; unescape on parse.
+function sqlUnescape(v) { return v.replace(/''/g, "'"); }
+function parseSeedPairs(file) {
+  const sql = fs.readFileSync(path.join(ROOT, 'supabase', 'seed', file), 'utf8');
+  const out = [];
+  const re = /\('([^']+)',\s*'((?:[^']|'')*)'\)/g;
+  let m;
+  while ((m = re.exec(sql)) !== null) out.push([m[1], sqlUnescape(m[2])]);
+  return out;
+}
+function seedMap(files) {
+  const map = {};
+  files.forEach(function (f) { parseSeedPairs(f).forEach(function (kv) { map[kv[0]] = kv[1]; }); });
+  return map;
+}
+const commonNameBySlug = seedMap(['007b_common_names.sql', '008b_common_names.sql']);
+const conservationBySlug = seedMap(['007c_conservation.sql', '008d_iucn_same_taxon.sql']);
+// Country code -> {name, continent} from seeds 001/007a/008a (insert-if-
+// missing in that order, so first writer wins — mirror it).
+const countryByCode = {};
+['001_reference.sql', '007a_countries.sql', '008a_countries.sql'].forEach(function (f) {
+  const sql = fs.readFileSync(path.join(ROOT, 'supabase', 'seed', f), 'utf8');
+  const re = /insert into (?:public\.)?countries \(code, name, continent\) values \('([a-z]{2})', '((?:[^']|'')*)', '((?:[^']|'')*)'\)/g;
+  let m;
+  while ((m = re.exec(sql)) !== null) {
+    if (!countryByCode[m[1]]) countryByCode[m[1]] = { name: sqlUnescape(m[2]), continent: sqlUnescape(m[3]) };
+  }
+});
+// Recorded-country links: 007d for all, 008c only for species with no
+// existing links (its SQL guard), seed 009 adds 'bd' where absent.
+const countryCodesBySlug = {};
+function addCountryLink(slug, code) {
+  if (!countryByCode[code]) fail('country code ' + code + ' for ' + slug + ' has no countries row in seeds 001/007a/008a');
+  const list = countryCodesBySlug[slug] || (countryCodesBySlug[slug] = []);
+  if (list.indexOf(code) === -1) list.push(code);
+}
+parseSeedPairs('007d_species_countries.sql').forEach(function (kv) { addCountryLink(kv[0], kv[1]); });
+parseSeedPairs('008c_species_countries.sql').forEach(function (kv) {
+  if (!countryCodesBySlug[kv[0]]) addCountryLink(kv[0], kv[1]);
+});
+{
+  const sql009 = fs.readFileSync(path.join(ROOT, 'supabase', 'seed', '009_bangladesh_recorded_countries.sql'), 'utf8');
+  const block = sql009.split('select v.slug')[1] || '';
+  const re = /\('([a-z0-9-]+)'\)/g;
+  let m, n009 = 0;
+  while ((m = re.exec(block.split(') as v(slug)')[0])) !== null) { addCountryLink(m[1], 'bd'); n009++; }
+  if (n009 !== 12) fail('seed 009 parse found ' + n009 + ' rows, expected 12');
+}
+// Verified photos: seed 005 (values form) + 008f (select form), primary
+// image only, fill-only (a species with an image keeps it).
+const imageBySlug = {};
+{
+  const re005 = /values \('([^']+)', '((?:[^']|'')*)', '((?:[^']|'')*)', '((?:[^']|'')*)', '((?:[^']|'')*)', true, 0\)/g;
+  const sql005 = fs.readFileSync(path.join(ROOT, 'supabase', 'seed', '005_species_photos.sql'), 'utf8');
+  let m;
+  while ((m = re005.exec(sql005)) !== null) {
+    imageBySlug[m[1]] = { url: sqlUnescape(m[2]), credit: sqlUnescape(m[3]), license: sqlUnescape(m[4]), source: sqlUnescape(m[5]) };
+  }
+  const re008f = /select '([^']+)', '((?:[^']|'')*)', '((?:[^']|'')*)', '((?:[^']|'')*)', '((?:[^']|'')*)', true, 0 where/g;
+  const sql008f = fs.readFileSync(path.join(ROOT, 'supabase', 'seed', '008f_species_images.sql'), 'utf8');
+  while ((m = re008f.exec(sql008f)) !== null) {
+    if (!imageBySlug[m[1]]) imageBySlug[m[1]] = { url: sqlUnescape(m[2]), credit: sqlUnescape(m[3]), license: sqlUnescape(m[4]), source: sqlUnescape(m[5]) };
+  }
+  if (Object.keys(imageBySlug).length !== 2906) {
+    fail('photo seed parse found ' + Object.keys(imageBySlug).length + ' species, expected 2906 (2874 seed 005 + 32 seed 008f)');
+  }
+}
+
 // --- Map + validate every row ----------------------------------------------
 const seenIds = new Set();
 let nullCommonNames = 0;
@@ -233,6 +309,28 @@ for (const stagingRow of rows) {
   const mapped = mapSpeciesRow(dbRow, {});
   const enriched = enrichRow(mapped, dbRow);
   if (enriched.enriched) enrichedCount++;
+  // Seeds 005/007/008/009 fill-only enrichment (SQL guards: NULL/empty
+  // only, profiled rows untouched).
+  if (mapped.displayNameIsScientific && commonNameBySlug[dbRow.id]) {
+    mapped.name = commonNameBySlug[dbRow.id];
+    mapped.displayNameIsScientific = false;
+  }
+  if (!mapped.conservation && conservationBySlug[dbRow.id]) {
+    mapped.conservation = conservationBySlug[dbRow.id];
+  }
+  const seedCodes = countryCodesBySlug[dbRow.id] || [];
+  seedCodes.forEach(function (code) {
+    const c = countryByCode[code];
+    if (mapped.countries.indexOf(c.name) === -1) mapped.countries.push(c.name);
+    if (c.continent && mapped.continents.indexOf(c.continent) === -1) mapped.continents.push(c.continent);
+  });
+  if (!mapped.image && imageBySlug[dbRow.id]) {
+    mapped.image = imageBySlug[dbRow.id].url;
+    mapped.imageCredit = imageBySlug[dbRow.id].credit;
+    mapped.imageLicense = imageBySlug[dbRow.id].license;
+    mapped.imageSource = imageBySlug[dbRow.id].source;
+    mapped.mediaType = 'photo';
+  }
   // Seed 006 mirror: infer venom only where the rating is still NULL after
   // the curated overlay (SQL guard: rating IS NULL). The 319 profiled
   // species are never touched; venom type stays empty, exactly as the seed
@@ -306,7 +404,14 @@ const manifest = {
   // 008e mirrors above) and 6 are species-level sourced, matching the
   // hosted DB strip: 989 venomous / 874 non-venomous / 2,389 unknown.
   enrichedFromStatic: enrichedCount,
-  scientificOnly: totalRows - enrichedCount,
+  // Snapshot provenance: which applied seeds this pack set mirrors, so the
+  // download UI can label it honestly instead of implying live data.
+  snapshotSeeds: '005 photos + 007/008 details enrichment + 009 Bangladesh (applied 2026-12-20/22)',
+  scientificOnly: null, // filled below from the written packs (no common name)
+  withCommonName: null,
+  withRecordedCountries: null,
+  withConservation: null,
+  withImage: null,
   venomInferred: inferredFamilyCount + inferredGenusCount,
   venomFamilyInferred: inferredFamilyCount,
   venomGenusInferred: inferredGenusCount,
@@ -317,8 +422,7 @@ fs.writeFileSync(path.join(OUT_DIR, 'manifest.json'), JSON.stringify(manifest, n
 
 // --- Strict validation of what was written ----------------------------------
 // Re-read every pack from disk and verify: counts sum to the input, every
-// row is valid, no id appears twice, the null-common-name count matches the
-// import (3,933 new species have none), and the manifest matches the files.
+// row is valid, no id appears twice, the enrichment counts match the applied seeds, and the manifest matches the files.
 let checkRows = 0;
 const checkIds = new Set();
 let checkNullNames = 0;
@@ -327,6 +431,10 @@ let checkNonVenomous = 0;
 let checkVenomUnknown = 0;
 let checkFamilyInferred = 0;
 let checkGenusInferred = 0;
+let checkWithCountries = 0;
+let checkWithConservation = 0;
+let checkWithImage = 0;
+let checkBangladesh = 0;
 for (const fam of manifestFamilies) {
   const pack = JSON.parse(fs.readFileSync(path.join(OUT_DIR, fam.file.split('/')[1]), 'utf8'));
   if (pack.count !== pack.species.length) fail('pack count mismatch: ' + fam.file);
@@ -336,6 +444,10 @@ for (const fam of manifestFamilies) {
     if (checkIds.has(r.id)) fail('duplicate id across packs: ' + r.id);
     checkIds.add(r.id);
     if (r.displayNameIsScientific) checkNullNames++;
+    if (r.countries && r.countries.length) checkWithCountries++;
+    if (r.conservation) checkWithConservation++;
+    if (r.image) checkWithImage++;
+    if (r.countries && r.countries.indexOf('Bangladesh') !== -1) checkBangladesh++;
     // Venom honesty (seeds 006+008e mirrors): an inferred rating is
     // 0-3 with NO invented venom type; an unknown row carries no basis.
     if (r.rating === null || r.rating === undefined) {
@@ -354,7 +466,22 @@ for (const fam of manifestFamilies) {
   }
 }
 if (checkRows !== rows.length) fail('row count mismatch: wrote ' + checkRows + ', staging has ' + rows.length);
-if (checkNullNames !== (totalRows - enrichedCount)) fail('scientific-only count mismatch: ' + checkNullNames + ' vs ' + (totalRows - enrichedCount));
+// Exact enrichment totals after seeds 005/007/008/009 (hosted DB counts,
+// 2026-12-20/22): common name 3,875/4,252 (377 scientific-only), recorded
+// countries 4,245 (7 none), conservation 3,488 (764 none), verified image
+// 3,223 checklist species (1,029 none), Bangladesh recorded-country links
+// 88 checklist species (seed 009). Any drift fails the run.
+if (checkNullNames !== 377) fail('scientific-only count is ' + checkNullNames + ', expected 377');
+if (checkWithCountries !== 4245) fail('species with recorded countries is ' + checkWithCountries + ', expected 4245');
+if (checkWithConservation !== 3488) fail('species with conservation is ' + checkWithConservation + ', expected 3488');
+if (checkWithImage !== 3223) fail('species with a verified image is ' + checkWithImage + ', expected 3223');
+if (checkBangladesh !== 88) fail('Bangladesh recorded-country species is ' + checkBangladesh + ', expected 88');
+manifest.scientificOnly = checkNullNames;
+manifest.withCommonName = totalRows - checkNullNames;
+manifest.withRecordedCountries = checkWithCountries;
+manifest.withConservation = checkWithConservation;
+manifest.withImage = checkWithImage;
+fs.writeFileSync(path.join(OUT_DIR, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n', 'utf8');
 if (enrichedCount !== 319) fail('enriched count is ' + enrichedCount + ', expected 319 (312 exact matches + 7 accepted-name renames)');
 // The packs must reproduce the hosted DB strip exactly (seeds 006+008e):
 // 989 venomous / 874 non-venomous / 2,389 unknown, of which 1,538
@@ -369,7 +496,7 @@ if (checkFamilyInferred !== 1469 || checkGenusInferred !== 69) {
     '), expected 1538 (1469 + 69)');
 }
 
-console.log('offline packs written: ' + families.length + ' families, ' + checkRows + ' species (' + enrichedCount + ' enriched from the curated 326; ' + (checkRows - enrichedCount) + ' scientific-name-only)');
+console.log('offline packs written: ' + families.length + ' families, ' + checkRows + ' species (' + enrichedCount + ' enriched from the curated 326; ' + checkNullNames + ' scientific-name-only; common name ' + (totalRows - checkNullNames) + ', recorded countries ' + checkWithCountries + ', conservation ' + checkWithConservation + ', image ' + checkWithImage + ', Bangladesh ' + checkBangladesh + ')');
 console.log('venom split: ' + checkVenomous + ' venomous / ' + checkNonVenomous + ' non-venomous / ' + checkVenomUnknown + ' unknown (' + (checkFamilyInferred + checkGenusInferred) + ' inferred: ' + checkFamilyInferred + ' family + ' + checkGenusInferred + ' genus) — matches the hosted DB strip');
 console.log('packs total: ' + (totalBytes / 1024).toFixed(0) + ' KB across ' + families.length + ' files + manifest.json');
 console.log('largest pack: ' + manifestFamilies.slice().sort((a, b) => b.bytes - a.bytes)[0].name + ' (' + (manifestFamilies.slice().sort((a, b) => b.bytes - a.bytes)[0].bytes / 1024).toFixed(0) + ' KB, ' + manifestFamilies.slice().sort((a, b) => b.bytes - a.bytes)[0].count + ' species)');
