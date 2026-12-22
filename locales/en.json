@@ -52,7 +52,7 @@
     "stats.venomousMildly": "Venomous & mildly venomous",
     "stats.nonVenomous": "Non-venomous species",
     "stats.venomUnknown": "Venom status not yet verified",
-    "search.placeholder": "Search common name, scientific name, family, country...",
+    "search.placeholder": "Search common name, scientific name or family...",
     "search.label": "Search snake species",
     "search.suggestions": "Search suggestions",
     "search.noResults": "No species match your search.",

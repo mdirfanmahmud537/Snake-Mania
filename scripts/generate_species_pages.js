@@ -48,8 +48,8 @@ if (!BASE) {
   throw new Error('generate_species_pages: SITE_BASE_URL must start with http:// or https:// — got: ' + BASE);
 }
 if (BASE !== CANONICAL_BASE) { console.error('WARNING: deployment base ' + BASE + ' differs from canonical ' + CANONICAL_BASE + '; generated canonical/OG/sitemap/robots URLs will point to the canonical host.'); BASE = CANONICAL_BASE; }
-const LASTMOD = '2026-12-20';
-const VERSION = '30'; // asset cache-busting ?v= — must match index.html + sw.js
+const LASTMOD = '2026-12-22';
+const VERSION = '31'; // asset cache-busting ?v= — must match index.html + sw.js
 
 // --- Load data.js (same approach as the jsdom test suites) -----------------
 const ctx = {};
@@ -297,6 +297,20 @@ const urls = otherPages.map((p) => `  <url>\n    <loc>${BASE}/${p.loc}</loc>\n  
 for (const s of SNAKES) {
   urls.push(`  <url>\n    <loc>${BASE}/species/${s.slug}.html</loc>\n    <lastmod>${LASTMOD}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.8</priority>\n  </url>`);
 }
+// Every checklist species gets a sitemap URL (2026-12-22, user report:
+// species "missing"/404). The 326 profiled keep static pages above; the
+// remaining checklist taxa point at the dynamic template, which renders
+// the live profile by slug. Slug universe = staging_4252.json (the
+// October 2026 Reptile Database checklist import), minus profiled slugs.
+const stagingPath = path.join(ROOT, 'scripts/import/output/4252-import/staging_4252.json');
+const staging = JSON.parse(fs.readFileSync(stagingPath, 'utf8'));
+const profiledSlugs = new Set(SNAKES.map((s) => s.slug));
+let checklistUrls = 0;
+for (const sp of staging.species) {
+  if (!sp.slug || profiledSlugs.has(sp.slug)) continue;
+  urls.push(`  <url>\n    <loc>${BASE}/species/index.html?slug=${sp.slug}</loc>\n    <lastmod>${LASTMOD}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.6</priority>\n  </url>`);
+  checklistUrls++;
+}
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`;
 fs.writeFileSync(path.join(ROOT, 'sitemap.xml'), sitemap, 'utf8');
 
@@ -306,6 +320,6 @@ const robots = `User-agent: *\nAllow: /\n\nSitemap: ${BASE}/sitemap.xml\n`;
 fs.writeFileSync(path.join(ROOT, 'robots.txt'), robots, 'utf8');
 
 console.log(`species pages written: ${written}`);
-console.log(`sitemap urls: ${urls.length} (${SNAKES.length} species + ${urls.length - SNAKES.length} site pages)`);
+console.log(`sitemap urls: ${urls.length} (${SNAKES.length} static species + ${checklistUrls} checklist species + ${urls.length - SNAKES.length - checklistUrls} site pages)`);
 console.log(`robots.txt sitemap: ${BASE}/sitemap.xml`);
 console.log('done.');

@@ -30,7 +30,7 @@
   function stars(rating) { var r = clampRating(rating); return '★'.repeat(r) + '☆'.repeat(5 - r); }
   function safeUrl(url) { try { var u = new URL(String(url || ''), location.href); return (u.protocol === 'https:' || u.protocol === 'http:') ? u.href : '#'; } catch (e) { return '#'; } }
   function slugParam() {
-    try { return (new URLSearchParams(location.search).get('slug') || '').trim().toLowerCase(); }
+    try { return (new URLSearchParams(location.search).get('slug') || '').trim().toLowerCase().replace(/\.html$/, '').replace(/\/+$/, ''); }
     catch (e) { return ''; }
   }
   function showMessage(title, bodyHtml) {

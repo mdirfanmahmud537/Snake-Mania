@@ -75,7 +75,7 @@ import { SplashScreen } from '@capacitor/splash-screen';
     }
     // /species/<slug> or /species/<slug>.html -> species/<slug>.html
     var m = path.match(/^\/species\/([a-z0-9-]+)(\.html)?$/);
-    if (m) return 'species/' + m[1] + '.html';
+    if (m) return 'species/index.html?slug=' + encodeURIComponent(m[1].toLowerCase());
     // Known site pages -> their file, so an App Link to /community.html etc.
     // lands on the right page instead of always Home.
     var pages = ['index.html', 'dashboard.html', 'community.html', 'admin.html', 'auth.html', 'messages.html', 'privacy.html', 'guidelines.html', 'install.html', 'offline.html'];

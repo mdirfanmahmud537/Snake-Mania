@@ -7,11 +7,10 @@
 // missing path keeps the plain 404 page.
 (function () {
   try {
-    var m = location.pathname.match(/\/species\/([a-z0-9-]+)\.html$/);
+    var m = location.pathname.match(/^(.*)\/species\/([a-z0-9-]+)(?:\.html)?\/?$/i);
     if (m) {
-      // Keep any hosting base prefix (e.g. /Snake-Mania on GitHub Pages):
-      // only the /species/<slug>.html tail is replaced.
-      location.replace(location.pathname.replace(/\/species\/[a-z0-9-]+\.html$/, '/species/index.html?slug=' + encodeURIComponent(m[1])));
+      // Keep any hosting base prefix (e.g. /Snake-Mania on GitHub Pages).
+      location.replace(m[1] + '/species/index.html?slug=' + encodeURIComponent(m[2].toLowerCase()));
     }
   } catch (e) { /* stay on the 404 page */ }
 })();
