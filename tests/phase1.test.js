@@ -315,7 +315,7 @@ async function run() {
     const staleSpeciesAssets = speciesPages
       .filter((file) => !fs.readFileSync(file, 'utf8').includes('../style.css?v=32'))
       .map((file) => path.relative(DIR, file));
-    const speciesAssetOk = generatorSrc.includes("const VERSION = '31';") && staleSpeciesAssets.length === 0;
+    const speciesAssetOk = generatorSrc.includes("const VERSION = '32';") && staleSpeciesAssets.length === 0;
     c.check('stale scoped numbers: no HTML says 35 families; Venom Lab note states 1,538 inferred / 2,389 unknown; species assets use ?v=32',
       staleFamilyPages.length === 0 && noteOk && speciesAssetOk,
       staleFamilyPages.join(', ') || staleSpeciesAssets.join(', ') || (noteOk ? '' : 'venomDataNote missing 1,538/2,389'));

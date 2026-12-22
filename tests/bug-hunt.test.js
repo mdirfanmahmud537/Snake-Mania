@@ -45,7 +45,7 @@ async function run() {
     && !read('auth.html').includes('needs the Google provider enabled') && !read('leaderboard.html').includes('snake-menia-quiz-history'));
   c.check('manifest/sw/package copy and version current',
     read('manifest.webmanifest').includes('4,252 living snake species') && !sw.includes('Snake Menia needs')
-    && sw.includes("CACHE_VERSION = 'v8.0.26'") && JSON.parse(read('package.json')).version === '8.0.26');
+    && sw.includes("CACHE_VERSION = 'v8.0.27'") && JSON.parse(read('package.json')).version === '8.0.27');
   c.check('precache exact versioned URLs + storage.js',
     ['./js/capacitor.js?v=32','./js/auth-page.js?v=32','./js/nav-toggle.js?v=32','./js/install-page.js?v=32','./supabase/storage.js'].every((u) => sw.includes("'" + u + "'")));
   c.check('accessibility fixes: passport label, anatomy group, contrast, h1s',
@@ -56,7 +56,7 @@ async function run() {
     read('js/evolution.js').includes("' genus'") && read('js/evolution.js').includes("' family'")
     && css.includes('.detail-field b .flag-fallback{display:inline-flex}'));
   c.check('footer links/version/emblem fixed',
-    index.includes('href="privacy.html">Privacy') && index.includes('v8.0.26') && !index.includes('NATRICIDAE'));
+    index.includes('href="privacy.html">Privacy') && index.includes('v8.0.27') && !index.includes('NATRICIDAE'));
   c.check('copy honesty: 326 profiled, 324 with a verified image (314 photos + 10 illustrations)',
     index.includes('326 fully profiled (324 with a verified image)')
     && read('README.md').includes('324 with a verified image: 314 photographs + 10 labelled historical illustrations')

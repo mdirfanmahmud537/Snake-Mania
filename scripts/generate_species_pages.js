@@ -302,12 +302,40 @@ for (const s of SNAKES) {
 // remaining checklist taxa point at the dynamic template, which renders
 // the live profile by slug. Slug universe = staging_4252.json (the
 // October 2026 Reptile Database checklist import), minus profiled slugs.
+//
+// staging_4252.json is a local import artifact and is NOT committed to
+// the repo, so a fresh CI checkout (deploy-cloudflare.yml run #1,
+// deploy-pages.yml, seo-sync.yml) does not have it. When it is absent,
+// fall back to the checklist slugs already listed in the committed
+// sitemap.xml — that file is generated from staging and sync-checked,
+// so regeneration stays byte-identical. Never silently truncate: if
+// neither source yields checklist slugs, fail loudly.
 const stagingPath = path.join(ROOT, 'scripts/import/output/4252-import/staging_4252.json');
-const staging = JSON.parse(fs.readFileSync(stagingPath, 'utf8'));
 const profiledSlugs = new Set(SNAKES.map((s) => s.slug));
+let checklistSlugs;
+if (fs.existsSync(stagingPath)) {
+  const staging = JSON.parse(fs.readFileSync(stagingPath, 'utf8'));
+  checklistSlugs = staging.species.map((sp) => sp.slug);
+} else {
+  const sitemapPath = path.join(ROOT, 'sitemap.xml');
+  const existing = fs.existsSync(sitemapPath) ? fs.readFileSync(sitemapPath, 'utf8') : '';
+  checklistSlugs = [...existing.matchAll(/species\/index\.html\?slug=([a-z0-9-]+)/g)].map((m) => m[1]);
+  console.error('WARNING: staging_4252.json not found (not committed to the repo) — ' +
+    'reusing ' + checklistSlugs.length + ' checklist slugs from the committed sitemap.xml.');
+  if (checklistSlugs.length === 0) {
+    throw new Error(
+      'generate_species_pages: staging_4252.json is missing AND sitemap.xml lists no ' +
+      'checklist species URLs — refusing to write a truncated sitemap. Restore ' +
+      'scripts/import/output/4252-import/staging_4252.json or the committed sitemap.xml first.'
+    );
+  }
+}
 let checklistUrls = 0;
-for (const sp of staging.species) {
-  if (!sp.slug || profiledSlugs.has(sp.slug)) continue;
+const seenChecklist = new Set();
+for (const slug of checklistSlugs) {
+  if (!slug || profiledSlugs.has(slug) || seenChecklist.has(slug)) continue;
+  seenChecklist.add(slug);
+  const sp = { slug };
   urls.push(`  <url>\n    <loc>${BASE}/species/index.html?slug=${sp.slug}</loc>\n    <lastmod>${LASTMOD}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.6</priority>\n  </url>`);
   checklistUrls++;
 }

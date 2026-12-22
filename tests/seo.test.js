@@ -134,7 +134,7 @@ async function run() {
   c.check('sw.js CACHE_VERSION is plain semver (vX.Y.Z)', /const CACHE_VERSION = 'v\d+\.\d+\.\d+'/.test(sw));
   c.check('sw.js precache uses ?v=32', sw.includes('./style.css?v=32') && sw.includes('./script.js?v=32') && sw.includes('./data.js?v=32'));
   c.check('sw.js precache includes auth.html', sw.includes("'./auth.html'"));
-  c.check('index footer stamp is v8.0.26', fs.readFileSync(path.join(DIR, 'index.html'), 'utf8').includes('v8.0.26'));
+  c.check('index footer stamp is v8.0.27', fs.readFileSync(path.join(DIR, 'index.html'), 'utf8').includes('v8.0.27'));
   c.check('generator passes node --check', (() => { try { execSync(`node --check ${path.join(DIR, 'scripts/generate_species_pages.js')}`); return true; } catch { return false; } })());
   c.check('generator is deterministic (re-run changes nothing)', (() => {
     const before = fs.readFileSync(path.join(DIR, 'species/king-cobra.html'), 'utf8');

@@ -13,10 +13,24 @@ const { DIR, collector, loadData } = require('./helpers');
 
 async function run() {
   const c = collector();
-  const staging = JSON.parse(fs.readFileSync(
-    path.join(DIR, 'scripts/import/output/4252-import/staging_4252.json'), 'utf8'));
-  const checklistSlugs = staging.species.map((s) => s.slug);
   const profiled = new Set(loadData().map((s) => s.slug));
+  // staging_4252.json is a local import artifact, not committed to the
+  // repo — a fresh CI checkout does not have it (deploy-cloudflare.yml
+  // run #1 died on exactly this). Fall back to the committed sitemap:
+  // checklist = 3,933 dynamic-template slugs + profiled minus the 7
+  // legacy records = 4,252.
+  const stagingPath = path.join(DIR, 'scripts/import/output/4252-import/staging_4252.json');
+  let checklistSlugs;
+  if (fs.existsSync(stagingPath)) {
+    const staging = JSON.parse(fs.readFileSync(stagingPath, 'utf8'));
+    checklistSlugs = staging.species.map((s) => s.slug);
+  } else {
+    const LEGACY = ['gray-rat-snake', 'milos-viper', 'tawny-cat-snake', 'red-banded-snake',
+      'malayan-wolf-snake', 'black-tiger-snake', 'stimsons-python'];
+    const xml = fs.readFileSync(path.join(DIR, 'sitemap.xml'), 'utf8');
+    const dynamic = [...xml.matchAll(/species\/index\.html\?slug=([a-z0-9-]+)/g)].map((m) => m[1]);
+    checklistSlugs = [...dynamic, ...[...profiled].filter((s) => !LEGACY.includes(s))];
+  }
   c.check('staging checklist has 4252 slugs', checklistSlugs.length === 4252, String(checklistSlugs.length));
   c.check('no duplicate checklist slugs', new Set(checklistSlugs).size === checklistSlugs.length);
 
@@ -104,6 +118,55 @@ async function run() {
     !/^\/species\//m.test(redirects));
   c.check('_redirects has no unsupported catch-all',
     !/^\/\* /m.test(redirects));
+
+  // Guard: generator must run in a fresh checkout WITHOUT
+  // staging_4252.json (the deploy-cloudflare.yml run #1 ENOENT).
+  // Simulate CI: minimal temp tree with data.js + generator + committed
+  // sitemap, no staging file, production env vars set.
+  const os = require('os');
+  const { execFileSync } = require('child_process');
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'snake-gen-nostaging-'));
+  try {
+    fs.mkdirSync(path.join(tmp, 'scripts'), { recursive: true });
+    fs.mkdirSync(path.join(tmp, 'species'), { recursive: true });
+    fs.copyFileSync(path.join(DIR, 'data.js'), path.join(tmp, 'data.js'));
+    fs.copyFileSync(path.join(DIR, 'sitemap.xml'), path.join(tmp, 'sitemap.xml'));
+    fs.copyFileSync(path.join(DIR, 'scripts/generate_species_pages.js'),
+      path.join(tmp, 'scripts/generate_species_pages.js'));
+    fs.writeFileSync(path.join(tmp, 'species/index.html'), '<!-- dynamic template -->');
+    c.check('temp tree has no staging file (CI simulation)',
+      !fs.existsSync(path.join(tmp, 'scripts/import/output/4252-import/staging_4252.json')));
+    let out = '', err = '', ok = true;
+    try {
+      out = execFileSync('node', [path.join(tmp, 'scripts/generate_species_pages.js')], {
+        encoding: 'utf8',
+        env: { ...process.env, SITE_BASE_URL: 'https://snake-menia.pages.dev', REQUIRE_SITE_BASE_URL: '1' },
+        stdio: ['ignore', 'pipe', 'pipe'],
+      });
+    } catch (e) { ok = false; out = e.stdout || ''; err = e.stderr || String(e); }
+    c.check('generator runs without staging_4252.json (CI checkout)', ok, err.slice(0, 200));
+    const genSitemap = fs.readFileSync(path.join(tmp, 'sitemap.xml'), 'utf8');
+    const genDynamic = [...genSitemap.matchAll(/species\/index\.html\?slug=([a-z0-9-]+)/g)].map((m) => m[1]);
+    c.check('fallback sitemap keeps all 3933 checklist URLs', genDynamic.length === 3933,
+      String(genDynamic.length));
+    c.check('fallback sitemap has no duplicate checklist slugs',
+      new Set(genDynamic).size === genDynamic.length);
+    c.check('generator reports checklist count in fallback mode',
+      out.includes('3933 checklist species'), out.trim().split('\n').slice(-3).join(' | '));
+    // And it must refuse a truncated sitemap when BOTH sources are gone.
+    fs.writeFileSync(path.join(tmp, 'sitemap.xml'), '<urlset></urlset>');
+    let refused = false;
+    try {
+      execFileSync('node', [path.join(tmp, 'scripts/generate_species_pages.js')], {
+        encoding: 'utf8',
+        env: { ...process.env, SITE_BASE_URL: 'https://snake-menia.pages.dev', REQUIRE_SITE_BASE_URL: '1' },
+        stdio: ['ignore', 'pipe', 'pipe'],
+      });
+    } catch (e) { refused = /truncated sitemap/.test(e.stderr || ''); }
+    c.check('generator refuses truncated sitemap when staging + sitemap slugs both absent', refused);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
 
   return { pass: c.pass, fail: c.fail };
 }
