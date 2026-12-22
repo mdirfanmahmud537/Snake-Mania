@@ -278,6 +278,8 @@ body{top:0!important}
 .country-dir-item:hover{background:rgba(224,122,74,.14)}
 .country-dir-item span{flex:1}
 .country-dir-item b{color:#f2d5a0}
+.filter-scope,.country-dir-scope{font-size:11px;color:#b89a72;line-height:1.6;margin:10px 2px 0}
+.country-dir-scope{margin-top:8px}
 .collection-grid,.taxonomy-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:28px}
 .collection-card,.taxonomy-card{min-width:0;padding:20px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,#2a1e13,#241b15);cursor:pointer;text-align:left;color:inherit;transition:transform .3s,border-color .3s}
 .collection-card:hover,.taxonomy-card:hover{transform:translateY(-4px);border-color:rgba(242,213,160,.45)}

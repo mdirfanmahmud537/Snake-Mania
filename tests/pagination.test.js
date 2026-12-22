@@ -460,8 +460,10 @@ async function run() {
       manifest.speciesCount === 4252 && manifest.familyCount === 33 &&
       String(manifest.checklistVersion).indexOf('Reptile Database checklist 1 Oct 2026') === 0,
       manifest.speciesCount + ' species / ' + manifest.familyCount + ' families');
-    c.check('manifest: 319 enriched from the curated 326, 3,933 scientific-only',
-      manifest.enrichedFromStatic === 319 && manifest.scientificOnly === 3933,
+    c.check('manifest: 319 enriched from the curated 326, 377 scientific-only after seeds 007/008',
+      manifest.enrichedFromStatic === 319 && manifest.scientificOnly === 377 &&
+      manifest.withCommonName === 3875 && manifest.withRecordedCountries === 4245 &&
+      manifest.withConservation === 3488 && manifest.withImage === 3223,
       manifest.enrichedFromStatic + ' enriched / ' + manifest.scientificOnly + ' scientific-only');
     let rows = 0;
     let bad = 0;
@@ -522,8 +524,9 @@ async function run() {
     c.check('pack enrichment: King Cobra keeps rating 5 + countries + photo (not "unknown")',
       kc && kc.rating === 5 && kc.venomUnknown === false && kc.countries.length === 10 && !!kc.image);
     const fresh = elapidae.species.find((s) => s.id === 'acanthophis-cryptamydros');
-    c.check('pack honesty: a new Elapidae species is scientific-only + family-inferred venomous (seed 006), no invented venom type',
-      fresh && fresh.displayNameIsScientific === true && fresh.rating === 3 &&
+    c.check('pack refresh: a checklist Elapidae species carries seed 007/005 name, countries, conservation + photo, family-inferred venomous (seed 006), no invented venom type',
+      fresh && fresh.displayNameIsScientific === false && fresh.name === 'Kimberley death adder' &&
+      fresh.countries.includes('Australia') && fresh.conservation === 'Vulnerable' && !!fresh.image && fresh.rating === 3 &&
       fresh.venomBasis === 'family_inferred' && fresh.venomUnknown === false &&
       fresh.venom.length === 0 &&
       fresh.references.length === 1 && fresh.references[0].source === 'reptile-database');
@@ -559,6 +562,21 @@ async function run() {
     c.check('a family page serves from the downloaded pack without network (source pack)',
       pageFromPack.ok && pageFromPack.source === 'pack' && pageFromPack.rows.length === 24,
       'source=' + pageFromPack.source + ' rows=' + pageFromPack.rows.length);
+    // Pack expiry: a downloaded pack stays usable for 30 days (it used to
+    // reuse the 1 h facet TTL and silently expire). Backdate savedAt.
+    {
+      const key = P._internals.PACK_CACHE_KEY;
+      const store = JSON.parse(window.localStorage.getItem(key));
+      store.packs.elapidae.savedAt = Date.now() - 29 * 24 * 60 * 60 * 1000;
+      window.localStorage.setItem(key, JSON.stringify(store));
+      const stillThere = P._internals.getPackRows('elapidae');
+      store.packs.elapidae.savedAt = Date.now() - 31 * 24 * 60 * 60 * 1000;
+      window.localStorage.setItem(key, JSON.stringify(store));
+      const expired = P._internals.getPackRows('elapidae');
+      c.check('downloaded pack served at 29 days, expired at 31 days (30-day TTL)',
+        Array.isArray(stillThere) && stillThere.length === dl.count && expired === null &&
+        P._internals.PACK_CACHE_TTL_MS === 30 * 24 * 60 * 60 * 1000);
+    }
     const badDl = await P.downloadPack('no-such-family');
     c.check('downloadPack for a missing pack returns pack-unavailable, never throws',
       badDl.ok === false && String(badDl.reason || '').indexOf('pack-unavailable') === 0, badDl.reason);

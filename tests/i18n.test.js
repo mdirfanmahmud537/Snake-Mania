@@ -119,11 +119,11 @@ async function run() {
       try {
         const j = readLocale(code);
         if (!j._meta || !j.keys || !j.phrases) missing.push(code + ': bad shape');
-        if (Object.keys(j.keys).length !== 555) missing.push(code + ': ' + Object.keys(j.keys).length + ' keys');
+        if (Object.keys(j.keys).length !== 567) missing.push(code + ': ' + Object.keys(j.keys).length + ' keys');
         if (Object.keys(j.phrases).length !== 16) missing.push(code + ': ' + Object.keys(j.phrases).length + ' phrases');
       } catch (e) { missing.push(code + ': ' + e.message); }
     }
-    c.check('all 22 locale files load: valid JSON, 555 keys, 16 phrases',
+    c.check('all 22 locale files load: valid JSON, 567 keys, 16 phrases',
       ALL_CODES.length === 22 && missing.length === 0,
       ALL_CODES.length + ' files; ' + missing.slice(0, 3).join('; '));
   }
@@ -132,12 +132,12 @@ async function run() {
     for (const code of ALL_CODES) {
       const m = readLocale(code)._meta;
       if (code === 'en' || code === 'bn') {
-        if (m.translatedKeys !== 555 || m.completenessPct !== 100) bad.push(code);
+        if (m.translatedKeys !== 567 || m.completenessPct !== 100) bad.push(code);
       } else {
-        if (m.chromeKeys !== 189 || m.translatedKeys !== 189 || m.dynamicTranslated !== '0/343') bad.push(code + ':' + JSON.stringify(m));
+        if (m.chromeKeys !== 189 || m.translatedKeys !== 189 || m.dynamicTranslated !== '0/355') bad.push(code + ':' + JSON.stringify(m));
       }
     }
-    c.check('completeness honest: en+bn 555/555 (100%), other 20 chrome 189/189 with editorial+dynamic falling back',
+    c.check('completeness honest: en+bn 567/567 (100%), other 20 chrome 189/189 with editorial+dynamic falling back',
       bad.length === 0, bad.slice(0, 3).join('; '));
   }
   {
@@ -184,7 +184,7 @@ async function run() {
   }
   {
     c.check('sw.js precaches i18n core + selector + en/bn dictionaries (CACHE_VERSION semver)',
-      swSrc.includes("'./js/i18n.js?v=31'") && swSrc.includes("'./js/language-selector.js?v=31'")
+      swSrc.includes("'./js/i18n.js?v=32'") && swSrc.includes("'./js/language-selector.js?v=32'")
       && swSrc.includes("'./locales/en.json'") && swSrc.includes("'./locales/bn.json'")
       && /const CACHE_VERSION = 'v\d+\.\d+\.\d+'/.test(swSrc));
     c.check('build_dist.js allowlists i18n scripts + locales dir',

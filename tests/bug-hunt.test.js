@@ -38,7 +38,7 @@ async function run() {
   c.check('no nav-open class remains in page scripts',
     !['js/ai-scanner.js','js/anatomy.js','js/leaderboard.js'].some((f) => read(f).includes('nav-open')));
   c.check('previously dead mobile-nav pages load shared toggle',
-    ['museum.html','ecosystem.html','myths.html','passport.html','battle.html'].every((f) => read(f).includes('js/nav-toggle.js?v=31')));
+    ['museum.html','ecosystem.html','myths.html','passport.html','battle.html'].every((f) => read(f).includes('js/nav-toggle.js?v=32')));
   c.check('privacy/dashboard/auth/leaderboard stale copy removed',
     !read('privacy.html').includes('No Supabase backend is connected yet') && !read('privacy.html').includes('Google Translate')
     && !read('dashboard.html').includes('Account sync is not connected yet') && !read('dashboard.html').includes('SETUP_GUIDE.md')
@@ -47,7 +47,7 @@ async function run() {
     read('manifest.webmanifest').includes('4,252 living snake species') && !sw.includes('Snake Menia needs')
     && sw.includes("CACHE_VERSION = 'v8.0.26'") && JSON.parse(read('package.json')).version === '8.0.26');
   c.check('precache exact versioned URLs + storage.js',
-    ['./js/capacitor.js?v=31','./js/auth-page.js?v=31','./js/nav-toggle.js?v=31','./js/install-page.js?v=31','./supabase/storage.js'].every((u) => sw.includes("'" + u + "'")));
+    ['./js/capacitor.js?v=32','./js/auth-page.js?v=32','./js/nav-toggle.js?v=32','./js/install-page.js?v=32','./supabase/storage.js'].every((u) => sw.includes("'" + u + "'")));
   c.check('accessibility fixes: passport label, anatomy group, contrast, h1s',
     read('js/passport.js').includes("aria-label', 'Countries stamped'") && !read('anatomy.html').includes('role="img"')
     && css.includes('.page-404 a.btn') && css.includes('background:#e07a4a;color:#1e1812')

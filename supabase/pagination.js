@@ -46,6 +46,7 @@
   var COUNTRY_CACHE_KEY = 'snake-menia-countries-v1';
   var PAGE_CACHE_TTL_MS = 10 * 60 * 1000; // 10 min — browse lists change rarely
   var FACET_CACHE_TTL_MS = 60 * 60 * 1000; // 1 h
+  var PACK_CACHE_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 days — a downloaded offline pack must outlive the trip it was downloaded for (it previously reused the 1 h facet TTL, so packs silently expired an hour after download)
   var LOOKUP_CACHE_TTL_MS = 24 * 60 * 60 * 1000; // 24 h (families/countries)
   var PAGE_CACHE_MAX_ENTRIES = 10; // stored pages (localStorage)
   var PAGE_CACHE_MAX_BYTES = 1500000; // 1.5 MB — well under the ~5 MB quota
@@ -372,7 +373,12 @@
       return _manifestMem;
     }
     var manifest = await packFetch('packs/manifest.json');
-    if (!manifest || !Array.isArray(manifest.families)) return null;
+    if (!manifest || !Array.isArray(manifest.families)) {
+      // Offline with an expired cached manifest: the stale snapshot is
+      // still the honest best available (its generatedAt says how old).
+      if (cached && cached.manifest && Array.isArray(cached.manifest.families)) { _manifestMem = cached.manifest; return _manifestMem; }
+      return null;
+    }
     _manifestMem = manifest;
     storeSet(FACET_CACHE_KEY, JSON.stringify({ savedAt: Date.now(), manifest: manifest }));
     return manifest;
@@ -382,19 +388,29 @@
     if (!store || !store.packs) return null;
     var pack = store.packs[familySlug];
     if (!pack || !Array.isArray(pack.species)) return null;
-    if (pack.savedAt && (Date.now() - pack.savedAt) > FACET_CACHE_TTL_MS) return null;
+    if (pack.savedAt && (Date.now() - pack.savedAt) > PACK_CACHE_TTL_MS) return null;
     return pack.species;
   }
-  function storePackRows(familySlug, species) {
+  function storePackRows(familySlug, species, generatedAt) {
     var store = storeParse(PACK_CACHE_KEY, null) || { packs: {} };
     if (!store.packs) store.packs = {};
-    store.packs[familySlug] = { savedAt: Date.now(), species: species };
+    store.packs[familySlug] = { savedAt: Date.now(), generatedAt: generatedAt || null, species: species };
     var serialized = JSON.stringify(store);
     while (serialized.length > PACK_CACHE_MAX_BYTES && Object.keys(store.packs).length > 1) {
       delete store.packs[Object.keys(store.packs)[0]];
       serialized = JSON.stringify(store);
     }
     storeSet(PACK_CACHE_KEY, serialized);
+    // Honest persistence check: an oversized pack (e.g. Colubridae) can
+    // exceed the localStorage quota, in which case storeSet fell back to
+    // memory and the pack would vanish on reload — report that instead
+    // of claiming it was saved offline.
+    try {
+      var back = storeParse(PACK_CACHE_KEY, null);
+      return !!(back && back.packs && back.packs[familySlug] &&
+        Array.isArray(back.packs[familySlug].species) &&
+        back.packs[familySlug].species.length === species.length);
+    } catch (e) { return false; }
   }
   function slugifyFamily(name) {
     return String(name || '').toLowerCase().trim()
@@ -412,10 +428,10 @@
     var bad = data.species.filter(function (r) { return !validMappedRow(r); });
     if (bad.length) return err('pack-invalid: ' + bad.length + ' row(s) without id/scientific in packs/' + slug + '.json');
     var rows = data.species;
-    storePackRows(slug, rows);
+    if (!storePackRows(slug, rows, data.generatedAt || null)) return err('pack-too-large: packs/' + slug + '.json does not fit this browser\'s offline storage');
     setCachedPage({ page: 1, pageSize: DEFAULT_PAGE_SIZE, family: data.family || '', sort: 'az' },
       { ok: true, rows: rows.slice(0, DEFAULT_PAGE_SIZE), total: rows.length, page: 1, pageSize: DEFAULT_PAGE_SIZE, source: 'pack' });
-    return { ok: true, family: data.family || slug, count: rows.length, source: 'pack' };
+    return { ok: true, family: data.family || slug, count: rows.length, source: 'pack', generatedAt: data.generatedAt || null, expiresInDays: 30 };
   }
 
   // ---------- query building ----------
@@ -756,6 +772,7 @@
       PACK_CACHE_KEY: PACK_CACHE_KEY,
       FACET_CACHE_KEY: FACET_CACHE_KEY,
       PAGE_CACHE_TTL_MS: PAGE_CACHE_TTL_MS,
+      PACK_CACHE_TTL_MS: PACK_CACHE_TTL_MS,
       PAGE_CACHE_MAX_ENTRIES: PAGE_CACHE_MAX_ENTRIES,
       PAGE_CACHE_MAX_BYTES: PAGE_CACHE_MAX_BYTES,
       DB_BROWSE_THRESHOLD: DB_BROWSE_THRESHOLD,
