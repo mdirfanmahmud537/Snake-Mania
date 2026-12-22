@@ -24,12 +24,12 @@ t('pressure pad trained only',index.includes('pressure-pad immobilisation by a t
 t('ticker aria-hidden',index.includes('class="ticker" aria-hidden="true"'));
 t('section numbers removed',!/>0[1-8] ·/.test(index));
 t('developed-by visible count <=2',((index.match(/Developed by Md Irfan Mahmud/g)||[]).length)<=2);
-t('migration 025 prepared not applied note',read('supabase/migrations/025_confidence_leaderboard_integrity.sql').includes('NOT APPLIED'));
+t('migration 025 approved + client reads display_name with legacy fallback',read('supabase/migrations/025_confidence_leaderboard_integrity.sql').includes('owner approved apply')&&read('js/leaderboard.js').includes('select=display_name')&&read('js/leaderboard.js').includes('select=user_id')&&read('dashboard.js').includes('show_on_leaderboard'));
 t('leaderboard local label + server difficulty',read('js/leaderboard.js').includes('Local scores from this browser only')&&read('js/leaderboard.js').includes('difficulty=eq.'));
 t('auth resend + no signin minlength',read('supabase/auth.js').includes('resendVerification')&&!read('auth.html').includes('id="password" required minlength'));
 t('dashboard import/export v2',read('dashboard.js').includes('schemaVersion: 2')&&read('dashboard.js').includes('Import my data (JSON)'));
 t('bangla first aid + collections keys',(()=>{const bn=JSON.parse(read('locales/bn.json'));return !!(bn.keys&&bn.keys['dynamic.firstAid.step2']&&bn.keys['dynamic.collections.bangladeshDesc']);})());
-t('bangladesh scope 33/326/89',index.includes('89 confirmed')&&script.includes('33 of 326 profiled species'));
+t('bangladesh scope 34/326/89',index.includes('89 confirmed')&&script.includes('34 of 326 profiled species'));
 t('sitemap/robots canonical',read('sitemap.xml').includes('https://snake-menia.pages.dev/species/king-cobra.html')&&read('robots.txt').includes('Sitemap: https://snake-menia.pages.dev/sitemap.xml'));
 t('species page confidence legacy',read('species/king-cobra.html').includes('confidence-badge')&&read('species/milos-viper.html').includes('Legacy record'));
 return{pass,fail};}

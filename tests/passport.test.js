@@ -68,7 +68,7 @@ async function run() {
     const countries = P.countryList(SNAKES);
     c.check('95 countries derived from species data', countries.length === 95, 'got ' + countries.length);
     const links = countries.reduce((a, ct) => a + ct.total, 0);
-    c.check('1,660 country links in total', links === 1660, 'got ' + links);
+    c.check('1,661 country links in total', links === 1661, 'got ' + links);
     const aus = countries.find((ct) => ct.country === 'Australia');
     c.check('Australia has 56 species, continent Oceania',
       aus && aus.total === 56 && aus.continent === 'Oceania');

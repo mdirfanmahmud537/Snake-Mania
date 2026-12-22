@@ -268,11 +268,10 @@ async function run() {
         dailyLoading: /Picking today's snake/.test(document.getElementById('dailyCard').textContent),
         spotlightLoading: /will appear here/.test(document.getElementById('spotlightCard').textContent),
       }));
-      // v8.0.16: regions/collections/habitats are cheap card grids and
-      // build eagerly (no empty gaps); the heavy tree/taxonomy/daily/
-      // spotlight sections stay lazy.
-      check('eager: regions/collections/habitats built at load; heavy sections still lazy',
-        lazyEmpty.regions === 7 && lazyEmpty.collections === 14 && lazyEmpty.habitats === 8 &&
+      // v8.0.25 perf: regions/collections/habitats joined the lazy
+      // sections (built near viewport, asserted below after scrolling).
+      check('lazy: regions/collections/habitats + heavy sections unbuilt at load',
+        lazyEmpty.regions === 0 && lazyEmpty.collections === 0 && lazyEmpty.habitats === 0 &&
         lazyEmpty.tree === 0 && lazyEmpty.taxonomy === 0 && lazyEmpty.genus === 0 &&
         lazyEmpty.dailyLoading && lazyEmpty.spotlightLoading, JSON.stringify(lazyEmpty));
       await page.locator('#regions').scrollIntoViewIfNeeded();
@@ -1304,7 +1303,7 @@ async function run() {
         // a fixed window. The assertion below is UNCHANGED: the 2nd load
         // must show the new data. If the cache never updates, this times
         // out and the check fails with that diagnosis.
-        const dataUrl = copyBase + '/data.js?v=29';
+        const dataUrl = copyBase + '/data.js?v=30';
         let revalidated = false;
         try {
           await pwaPage.waitForFunction(async (u) => {
@@ -1527,12 +1526,12 @@ async function run() {
       await offPage.waitForTimeout(2500); // let the SW install + precache
       await offCtx.setOffline(true);
       const cached = await offPage.evaluate(async () => {
-        const urls = ['./js/atlas.js?v=29', './assets/leaflet/leaflet.js?v=29', './assets/leaflet/leaflet.css?v=29', './data/countries-110m.geojson?v=29'];
+        const urls = ['./js/atlas.js?v=30', './assets/leaflet/leaflet.js?v=30', './assets/leaflet/leaflet.css?v=30', './data/countries-110m.geojson?v=30'];
         const ok = {};
         for (const u of urls) {
           try { ok[u] = (await fetch(u)).ok; } catch (e) { ok[u] = false; }
         }
-        const geo = await fetch('./data/countries-110m.geojson?v=29').then((r) => r.json()).catch(() => null);
+        const geo = await fetch('./data/countries-110m.geojson?v=30').then((r) => r.json()).catch(() => null);
         return { ok, features: geo ? geo.features.length : 0, paths: document.querySelectorAll('.leaflet-overlay-pane path').length };
       });
       check('atlas: offline fetch of atlas assets succeeds from cache', Object.values(cached.ok).every(Boolean), JSON.stringify(cached.ok));

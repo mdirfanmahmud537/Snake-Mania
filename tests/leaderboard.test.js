@@ -121,6 +121,9 @@ test('names show only for public profiles; everyone else is anonymous', () => {
   assert.equal(LB.displayNameFor({ user_id: 'user-a' }, profiles), 'Asha');
   assert.equal(LB.displayNameFor({ user_id: 'user-b' }, profiles), 'Anonymous player');
   assert.equal(LB.displayNameFor({ user_id: 'user-c' }, profiles), 'Anonymous player');
+  // migration 025 view: display_name on the row wins, no user_id needed
+  assert.equal(LB.displayNameFor({ display_name: 'Opted In' }, {}), 'Opted In');
+  assert.equal(LB.displayNameFor({ display_name: '  ' }, {}), 'Anonymous player');
   assert.equal(LB.shortId('91ef11f5-c0fc-4572-ba3b-2248a328d7a0'), '…d7a0');
 });
 
@@ -129,10 +132,10 @@ test('fetchShared returns ranked rows with resolved public names', async () => {
   const calls = [];
   const stubFetch = (url) => {
     calls.push(url);
-    if (url.includes('/rest/v1/leaderboard')) {
+    if (url.includes('/rest/v1/leaderboard') && url.includes('select=display_name')) {
       return Promise.resolve({ ok: true, json: () => Promise.resolve([
-        { user_id: 'user-a', difficulty: 'beginner', score: 4, total: 5, duration_seconds: 60, created_at: '2026-12-07T10:00:00Z' },
-        { user_id: 'user-b', difficulty: 'beginner', score: 5, total: 5, duration_seconds: 90, created_at: '2026-12-07T09:00:00Z' }
+        { display_name: 'Asha', difficulty: 'beginner', score: 4, total: 5, duration_seconds: 60, created_at: '2026-12-07T10:00:00Z' },
+        { display_name: 'Anonymous player', difficulty: 'beginner', score: 5, total: 5, duration_seconds: 90, created_at: '2026-12-07T09:00:00Z' }
       ]) });
     }
     if (url.includes('/rest/v1/profiles')) {
@@ -146,7 +149,8 @@ test('fetchShared returns ranked rows with resolved public names', async () => {
   const data = await window.SnakeMeniaLeaderboard.fetchShared(
     { supabaseUrl: 'https://example.supabase.co', supabaseAnonKey: 'anon-key' }, stubFetch);
   assert.equal(data.status, 'ok');
-  assert.equal(data.rows[0].user_id, 'user-b'); // 5/5 ranks first
+  assert.equal(data.rows[0].display_name, 'Anonymous player'); // 5/5 ranks first
+  assert.equal(data.rows[0].user_id, undefined); // 025 view exposes no user_id
   assert.equal(data.rows[0].rank, 1);
   assert.equal(window.SnakeMeniaLeaderboard.displayNameFor(data.rows[0], data.profiles), 'Anonymous player');
   assert.equal(window.SnakeMeniaLeaderboard.displayNameFor(data.rows[1], data.profiles), 'Asha');
@@ -168,6 +172,34 @@ test('fetchShared empty view reports empty; failure reports unavailable', async 
   const unconfigured = await window.SnakeMeniaLeaderboard.fetchShared(null, null);
   assert.equal(unconfigured.status, 'unavailable');
   assert.equal(unconfigured.reason, 'not-configured');
+});
+
+
+test('fetchShared falls back to legacy view shape before migration 025', async () => {
+  const { window } = boot();
+  const calls = [];
+  const stubFetch = (url) => {
+    calls.push(url);
+    if (url.includes('select=display_name')) {
+      return Promise.resolve({ ok: false, status: 400, json: () => Promise.resolve({ message: 'column leaderboard.display_name does not exist' }) });
+    }
+    if (url.includes('/rest/v1/leaderboard')) {
+      return Promise.resolve({ ok: true, json: () => Promise.resolve([
+        { user_id: 'user-a', difficulty: 'beginner', score: 4, total: 5, duration_seconds: 60, created_at: '2026-12-07T10:00:00Z' }
+      ]) });
+    }
+    if (url.includes('/rest/v1/profiles')) {
+      return Promise.resolve({ ok: true, json: () => Promise.resolve([
+        { id: 'user-a', display_name: 'Asha', is_public: true }
+      ]) });
+    }
+    return Promise.reject(new Error('unexpected url ' + url));
+  };
+  const data = await window.SnakeMeniaLeaderboard.fetchShared(
+    { supabaseUrl: 'https://example.supabase.co', supabaseAnonKey: 'anon-key' }, stubFetch);
+  assert.equal(data.status, 'ok');
+  assert.equal(window.SnakeMeniaLeaderboard.displayNameFor(data.rows[0], data.profiles), 'Asha');
+  assert.ok(calls[1].includes('select=user_id'));
 });
 
 test('page is CSP-clean: current CSP meta, no inline handlers/scripts/styles', () => {

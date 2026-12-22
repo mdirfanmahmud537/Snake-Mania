@@ -66,10 +66,14 @@ async function run() {
     script.includes('if(!large)box.append(statusBadge(s));'));
 
   // 4. Empty sections & initial loading
-  c.check('regions/collections/habitats build eagerly at boot',
-    script.includes('buildRegions();buildCollections();buildHabitats();initLazySections();')
-    && !script.includes("{id:'regions'") && !script.includes("{id:'collections'")
-    && !script.includes("{id:'habitats'"));
+  // v8.0.25 perf: regions/collections/habitats moved into LAZY_SECTIONS
+  // (IntersectionObserver, 600px rootMargin; anchor nav + eager test mode
+  // still build them before use). Supersedes the v8.0.16 eager contract.
+  c.check('regions/collections/habitats build lazily near viewport',
+    script.includes("{id:'regions',build:()=>buildRegions()}")
+    && script.includes("{id:'collections',build:()=>buildCollections()}")
+    && script.includes("{id:'habitats',build:()=>buildHabitats()}")
+    && !script.includes('buildRegions();buildCollections();buildHabitats();initLazySections();'));
   c.check('header status stays Online while the database is loaded',
     script.includes('Database unavailable') && script.includes('const dbOn=dbBrowse||liveSpeciesOn;'));
   c.check('counters paint immediately (4,252 hero, 4252/989/874/2389 strip)',
