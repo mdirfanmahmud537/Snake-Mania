@@ -16208,6 +16208,7 @@ const SNAKES = [
     "imageCredit": "Wikimedia / Dhaval Momaya (CC BY-SA 3.0)",
     "countries": [
       "Afghanistan",
+      "Bangladesh",
       "India",
       "Pakistan",
       "Sri Lanka"

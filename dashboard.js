@@ -556,8 +556,24 @@
     $('publicToggle').addEventListener('change', function () {
       const p = getProfile(); p.isPublic = $('publicToggle').checked; storeSet(keyFor(KEYS.profile), JSON.stringify(p)); toast('Privacy setting saved');
     });
-    $('leaderboardToggle').addEventListener('change', function () {
-      const p = getProfile(); p.showOnLeaderboard = $('leaderboardToggle').checked; storeSet(keyFor(KEYS.profile), JSON.stringify(p)); toast('Privacy setting saved');
+    $('leaderboardToggle').addEventListener('change', async function () {
+      const p = getProfile(); p.showOnLeaderboard = $('leaderboardToggle').checked; storeSet(keyFor(KEYS.profile), JSON.stringify(p));
+      // Migration 025: sync opt-in to profiles.show_on_leaderboard so the
+      // leaderboard view can enforce it server-side. Best effort — before
+      // 025 is applied the column does not exist and the local preference
+      // is kept; the toast stays honest about which happened.
+      if (currentAccount && window.SnakeMeniaAuth && window.SnakeMeniaAuth.isConfigured()) {
+        try {
+          const sb = await window.SnakeMeniaAuth.loadClient();
+          const r = await sb.from('profiles').update({ show_on_leaderboard: p.showOnLeaderboard }).eq('id', currentAccount.id);
+          if (r && r.error) throw r.error;
+          toast('Leaderboard preference saved to your account');
+          return;
+        } catch (err) { /* column may not exist yet (pre-025) */ }
+        toast('Preference saved in this browser; account sync starts once the database update is applied');
+        return;
+      }
+      toast('Privacy setting saved');
     });
 
     $('clearLocalBtn').addEventListener('click', function () {

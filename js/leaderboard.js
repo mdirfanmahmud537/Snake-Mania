@@ -7,10 +7,11 @@
 // `leaderboard` view (verified quiz_results only, migration 001) — practice
 // scores NEVER appear there. If the shared view is unreachable or empty,
 // the page says so; it never invents rankings, names or scores.
-// Names: shown only for public profiles (profiles.is_public). Everyone else
-// appears as "Anonymous player". NOTE: the dashboard's "show on leaderboard"
-// toggle is stored locally only (snake-menia-profile) and no profiles column
-// enforces it server-side yet — see leaderboard.html.
+// Names: migration 025 view returns display_name directly (opt-in only,
+// no user_id). Until 025 is applied hosted, fetchShared falls back to the
+// legacy view shape (user_id + public-profile lookup) so this client works
+// before and after the migration. Dashboard toggle syncs to
+// profiles.show_on_leaderboard when the column exists.
 (function () {
   'use strict';
 
@@ -135,6 +136,7 @@
   }
 
   function displayNameFor(row, profileMap) {
+    if (row && typeof row.display_name === 'string' && row.display_name.trim()) return row.display_name;
     var p = profileMap && row && profileMap[row.user_id];
     if (p && p.is_public && p.display_name) return p.display_name;
     return 'Anonymous player';
@@ -159,25 +161,39 @@
       Authorization: 'Bearer ' + config.supabaseAnonKey,
       Accept: 'application/json'
     };
-    var url = base + '/rest/v1/leaderboard?select=user_id,difficulty,score,total,duration_seconds,created_at' +
-      (difficulty && difficulty !== 'all' ? '&difficulty=eq.' + encodeURIComponent(difficulty) : '') + '&order=score.desc,total.desc,created_at.asc&limit=100';
+    var diffQ = (difficulty && difficulty !== 'all' ? '&difficulty=eq.' + encodeURIComponent(difficulty) : '');
+    var orderQ = '&order=score.desc,total.desc,created_at.asc&limit=100';
+    // Migration 025 view: display_name, no user_id. Try it first; a
+    // pre-025 database rejects the unknown column, then fall back to the
+    // legacy shape so the board keeps working until 025 is applied.
+    var url = base + '/rest/v1/leaderboard?select=display_name,difficulty,score,total,duration_seconds,created_at' + diffQ + orderQ;
     return fetchImpl(url, { headers: headers }).then(function (res) {
-      if (!res || !res.ok) return { status: 'unavailable', rows: [], reason: 'request-failed' };
-      return res.json();
-    }).then(function (rows) {
-      if (!Array.isArray(rows)) return { status: 'unavailable', rows: [], reason: 'bad-response' };
-      if (!rows.length) return { status: 'empty', rows: [], reason: null };
-      var ids = Array.from(new Set(rows.map(function (r) { return r.user_id; }).filter(Boolean)));
-      var purl = base + '/rest/v1/profiles?select=id,display_name,is_public&id=in.(' + ids.join(',') + ')';
-      return fetchImpl(purl, { headers: headers }).then(function (res2) {
-        if (!res2 || !res2.ok) return { status: 'ok', rows: rankRows(rows), reason: null, profiles: {} };
-        return res2.json();
-      }).then(function (profiles) {
-        var map = {};
-        if (Array.isArray(profiles)) profiles.forEach(function (p) { if (p && p.id) map[p.id] = p; });
-        return { status: 'ok', rows: rankRows(rows), reason: null, profiles: map };
-      }).catch(function () {
+      if (res && res.ok) return res.json().then(function (rows) {
+        if (!Array.isArray(rows)) return { status: 'unavailable', rows: [], reason: 'bad-response' };
+        if (!rows.length) return { status: 'empty', rows: [], reason: null, profiles: {} };
         return { status: 'ok', rows: rankRows(rows), reason: null, profiles: {} };
+      });
+      var legacyUrl = base + '/rest/v1/leaderboard?select=user_id,difficulty,score,total,duration_seconds,created_at' + diffQ + orderQ;
+      return fetchImpl(legacyUrl, { headers: headers }).then(function (res1) {
+        if (!res1 || !res1.ok) return { status: 'unavailable', rows: [], reason: 'request-failed' };
+        return res1.json();
+      }).then(function (rows) {
+        if (!rows || rows.status) return rows;
+        if (!Array.isArray(rows)) return { status: 'unavailable', rows: [], reason: 'bad-response' };
+        if (!rows.length) return { status: 'empty', rows: [], reason: null, profiles: {} };
+        var ids = Array.from(new Set(rows.map(function (r) { return r.user_id; }).filter(Boolean)));
+        var purl = base + '/rest/v1/profiles?select=id,display_name,is_public&id=in.(' + ids.join(',') + ')';
+        return fetchImpl(purl, { headers: headers }).then(function (res2) {
+          if (!res2 || !res2.ok) return { status: 'ok', rows: rankRows(rows), reason: null, profiles: {} };
+          return res2.json();
+        }).then(function (profiles) {
+          if (profiles && profiles.status) return profiles;
+          var map = {};
+          if (Array.isArray(profiles)) profiles.forEach(function (p) { if (p && p.id) map[p.id] = p; });
+          return { status: 'ok', rows: rankRows(rows), reason: null, profiles: map };
+        }).catch(function () {
+          return { status: 'ok', rows: rankRows(rows), reason: null, profiles: {} };
+        });
       });
     }).catch(function () {
       return { status: 'unavailable', rows: [], reason: 'request-failed' };
