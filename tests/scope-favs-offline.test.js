@@ -91,7 +91,7 @@ async function run() {
   // Pack snapshot honesty: manifest provenance + refreshed counts.
   const manifest = JSON.parse(read('packs/manifest.json'));
   c.check('pack manifest labels its seed snapshot + generated date',
-    /005/.test(manifest.snapshotSeeds || '') && /007\/008/.test(manifest.snapshotSeeds || '') &&
+    /005/.test(manifest.snapshotSeeds || '') && /007\/008/.test(manifest.snapshotSeeds || '') && /010 venom/.test(manifest.snapshotSeeds || '') &&
     !!manifest.generatedAt);
   return c;
 }
