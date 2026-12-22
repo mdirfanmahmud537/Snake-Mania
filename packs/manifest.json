@@ -2,251 +2,252 @@
   "version": 1,
   "checklistVersion": "Reptile Database checklist 1 Oct 2026 (data deadline 15 Sep 2026)",
   "citation": "Uetz P., Freed P., Kudera J. & Hošek J. (eds.) The Reptile Database, http://www.reptile-database.org, accessed 7 Dec 2026",
-  "generatedAt": "2026-12-22T18:08:32Z",
+  "generatedAt": "2026-12-22T19:17:26.679Z",
   "speciesCount": 4252,
   "familyCount": 33,
   "enrichedFromStatic": 319,
-  "snapshotSeeds": "005 photos + 007/008 details enrichment + 009 Bangladesh (applied 2026-12-20/22)",
+  "snapshotSeeds": "005 photos + 007/008 details enrichment + 009 Bangladesh + 010 venom round 3 (applied 2026-12-20/22/23)",
   "scientificOnly": 377,
   "withCommonName": 3875,
   "withRecordedCountries": 4245,
   "withConservation": 3488,
   "withImage": 3223,
-  "venomInferred": 1538,
+  "venomInferred": 3191,
   "venomFamilyInferred": 1469,
-  "venomGenusInferred": 69,
-  "totalBytes": 5072398,
+  "venomGenusInferred": 1722,
+  "venomSpeciesSourced": 314,
+  "totalBytes": 5115593,
   "families": [
     {
       "name": "Acrochordidae",
       "slug": "acrochordidae",
       "file": "packs/acrochordidae.json",
       "count": 3,
-      "bytes": 5161
+      "bytes": 5165
     },
     {
       "name": "Aniliidae",
       "slug": "aniliidae",
       "file": "packs/aniliidae.json",
       "count": 1,
-      "bytes": 1774
+      "bytes": 1778
     },
     {
       "name": "Anomalepididae",
       "slug": "anomalepididae",
       "file": "packs/anomalepididae.json",
       "count": 23,
-      "bytes": 26028
+      "bytes": 26032
     },
     {
       "name": "Anomochilidae",
       "slug": "anomochilidae",
       "file": "packs/anomochilidae.json",
       "count": 3,
-      "bytes": 3585
+      "bytes": 3589
     },
     {
       "name": "Atractaspididae",
       "slug": "atractaspididae",
       "file": "packs/atractaspididae.json",
       "count": 68,
-      "bytes": 81601
+      "bytes": 82770
     },
     {
       "name": "Boidae",
       "slug": "boidae",
       "file": "packs/boidae.json",
       "count": 67,
-      "bytes": 88752
+      "bytes": 88756
     },
     {
       "name": "Bolyeriidae",
       "slug": "bolyeriidae",
       "file": "packs/bolyeriidae.json",
       "count": 2,
-      "bytes": 2719
+      "bytes": 2723
     },
     {
       "name": "Colubridae",
       "slug": "colubridae",
       "file": "packs/colubridae.json",
       "count": 2210,
-      "bytes": 2586157
+      "bytes": 2625360
     },
     {
       "name": "Cyclocoridae",
       "slug": "cyclocoridae",
       "file": "packs/cyclocoridae.json",
       "count": 8,
-      "bytes": 9659
+      "bytes": 9663
     },
     {
       "name": "Cylindrophiidae",
       "slug": "cylindrophiidae",
       "file": "packs/cylindrophiidae.json",
       "count": 15,
-      "bytes": 17275
+      "bytes": 17279
     },
     {
       "name": "Elapidae",
       "slug": "elapidae",
       "file": "packs/elapidae.json",
       "count": 408,
-      "bytes": 521285
+      "bytes": 521289
     },
     {
       "name": "Elapoidea",
       "slug": "elapoidea",
       "file": "packs/elapoidea.json",
       "count": 4,
-      "bytes": 4497
+      "bytes": 4657
     },
     {
       "name": "Gerrhopilidae",
       "slug": "gerrhopilidae",
       "file": "packs/gerrhopilidae.json",
       "count": 29,
-      "bytes": 29697
+      "bytes": 29701
     },
     {
       "name": "Homalopsidae",
       "slug": "homalopsidae",
       "file": "packs/homalopsidae.json",
       "count": 61,
-      "bytes": 71462
+      "bytes": 71466
     },
     {
       "name": "Lamprophiidae",
       "slug": "lamprophiidae",
       "file": "packs/lamprophiidae.json",
       "count": 93,
-      "bytes": 108434
+      "bytes": 109494
     },
     {
       "name": "Leptotyphlopidae",
       "slug": "leptotyphlopidae",
       "file": "packs/leptotyphlopidae.json",
       "count": 144,
-      "bytes": 162222
+      "bytes": 162226
     },
     {
       "name": "Loxocemidae",
       "slug": "loxocemidae",
       "file": "packs/loxocemidae.json",
       "count": 1,
-      "bytes": 1780
+      "bytes": 1784
     },
     {
       "name": "Micrelapidae",
       "slug": "micrelapidae",
       "file": "packs/micrelapidae.json",
       "count": 6,
-      "bytes": 7124
+      "bytes": 7128
     },
     {
       "name": "Pareidae",
       "slug": "pareidae",
       "file": "packs/pareidae.json",
       "count": 49,
-      "bytes": 58311
+      "bytes": 58315
     },
     {
       "name": "Prosymnidae",
       "slug": "prosymnidae",
       "file": "packs/prosymnidae.json",
       "count": 19,
-      "bytes": 22433
+      "bytes": 22437
     },
     {
       "name": "Psammodynastidae",
       "slug": "psammodynastidae",
       "file": "packs/psammodynastidae.json",
       "count": 2,
-      "bytes": 3183
+      "bytes": 3187
     },
     {
       "name": "Psammophiidae",
       "slug": "psammophiidae",
       "file": "packs/psammophiidae.json",
       "count": 57,
-      "bytes": 74340
+      "bytes": 74344
     },
     {
       "name": "Pseudaspididae",
       "slug": "pseudaspididae",
       "file": "packs/pseudaspididae.json",
       "count": 2,
-      "bytes": 2631
+      "bytes": 2635
     },
     {
       "name": "Pseudoxyrhophiidae",
       "slug": "pseudoxyrhophiidae",
       "file": "packs/pseudoxyrhophiidae.json",
       "count": 89,
-      "bytes": 104247
+      "bytes": 105738
     },
     {
       "name": "Pythonidae",
       "slug": "pythonidae",
       "file": "packs/pythonidae.json",
       "count": 38,
-      "bytes": 53213
+      "bytes": 53217
     },
     {
       "name": "Tropidophiidae",
       "slug": "tropidophiidae",
       "file": "packs/tropidophiidae.json",
       "count": 37,
-      "bytes": 43066
+      "bytes": 43070
     },
     {
       "name": "Typhlopidae",
       "slug": "typhlopidae",
       "file": "packs/typhlopidae.json",
       "count": 283,
-      "bytes": 307286
+      "bytes": 307290
     },
     {
       "name": "Uropeltidae",
       "slug": "uropeltidae",
       "file": "packs/uropeltidae.json",
       "count": 74,
-      "bytes": 85058
+      "bytes": 85062
     },
     {
       "name": "Viperidae",
       "slug": "viperidae",
       "file": "packs/viperidae.json",
       "count": 412,
-      "bytes": 537919
+      "bytes": 537923
     },
     {
       "name": "Xenodermidae",
       "slug": "xenodermidae",
       "file": "packs/xenodermidae.json",
       "count": 38,
-      "bytes": 43377
+      "bytes": 43381
     },
     {
       "name": "Xenopeltidae",
       "slug": "xenopeltidae",
       "file": "packs/xenopeltidae.json",
       "count": 3,
-      "bytes": 4092
+      "bytes": 4096
     },
     {
       "name": "Xenophidiidae",
       "slug": "xenophidiidae",
       "file": "packs/xenophidiidae.json",
       "count": 2,
-      "bytes": 2592
+      "bytes": 2596
     },
     {
       "name": "Xenotyphlopidae",
       "slug": "xenotyphlopidae",
       "file": "packs/xenotyphlopidae.json",
       "count": 1,
-      "bytes": 1438
+      "bytes": 1442
     }
   ]
 }
