@@ -849,6 +849,15 @@ html.auth-unconfigured .page-auth #unconfiguredState {display:block!important}
 .page-privacy .doc-wrap ul {padding-left:20px}
 .page-privacy .doc-wrap a {color:var(--lime);border-bottom:1px solid rgba(242,213,160,.35)}
 .page-privacy .doc-note {padding:16px 20px;border:1px solid rgba(242,213,160,.4);border-radius:16px;background:rgba(224,122,74,.1);font-size:13px;line-height:1.7;color:#f2d5a0;margin:22px 0}
+/* ---- sources.html page styles (scoped under body.page-sources; Desert Sand doc layout) ---- */
+.page-sources .doc-wrap {padding:44px 0 90px;max-width:780px}
+.page-sources .doc-wrap h1 {font:500 clamp(38px,5vw,58px)/1.05 var(--serif);margin:10px 0 8px}
+.page-sources .doc-wrap h1 em {color:var(--lime)}
+.page-sources .doc-wrap h2 {font:500 26px var(--serif);margin:34px 0 10px;color:#f2d5a0}
+.page-sources .doc-wrap p, .page-sources .doc-wrap li {color:#d8c3a5;font-size:14px;line-height:1.85}
+.page-sources .doc-wrap ul {padding-left:20px}
+.page-sources .doc-wrap a {color:var(--lime);border-bottom:1px solid rgba(242,213,160,.35)}
+.page-sources .doc-note {padding:16px 20px;border:1px solid rgba(242,213,160,.4);border-radius:16px;background:rgba(224,122,74,.1);font-size:13px;line-height:1.7;color:#f2d5a0;margin:22px 0}
 
 /* ---- index.html auth dialog styles (Phase 3 CSP: moved from inline <style>) ---- */
     /* Auth UI (Phase C) — reuses .btn / .detail-dialog tokens from style.css */
