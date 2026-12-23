@@ -511,15 +511,15 @@ async function run() {
     c.check('manifest totalBytes matches the sum of pack bytes',
       manifest.totalBytes === manifest.families.reduce((s, f) => s + f.bytes, 0));
     // Venom consistency: the packs must reproduce the hosted DB strip
-    // after seeds 006+008e+010 — 1,781 / 2,049 / 422, with 3,191 inferred
+    // after seeds 006+008e+010+011 — 1,810 / 2,143 / 299, with 3,260 inferred
     // (1,469 family + 1,722 genus) + 314 species_sourced pack rows.
-    c.check('pack venom split matches the live strip: 1,781 venomous / 2,049 non-venomous / 422 unknown',
-      venomous === 1781 && nonVenomous === 2049 && venomUnknown === 422,
+    c.check('pack venom split matches the live strip: 1,810 venomous / 2,143 non-venomous / 299 unknown',
+      venomous === 1810 && nonVenomous === 2143 && venomUnknown === 299,
       venomous + ' / ' + nonVenomous + ' / ' + venomUnknown);
-    c.check('pack venom basis: 3,191 inferred (1,469 family + 1,722 genus) + 314 species_sourced, seed shape, manifest agrees',
-      familyInferred === 1469 && genusInferred === 1722 && speciesSourced === 314 && inferredShapeBad === 0 &&
-      manifest.venomInferred === 3191 && manifest.venomFamilyInferred === 1469 &&
-      manifest.venomGenusInferred === 1722 && manifest.venomSpeciesSourced === 314,
+    c.check('pack venom basis: 3,260 inferred (1,469 family + 1,722 genus) + 314 species_sourced, seed shape, manifest agrees',
+      familyInferred === 1469 && genusInferred === 1791 && speciesSourced === 368 && inferredShapeBad === 0 &&
+      manifest.venomInferred === 3260 && manifest.venomFamilyInferred === 1469 &&
+      manifest.venomGenusInferred === 1791 && manifest.venomSpeciesSourced === 368,
       familyInferred + ' family + ' + genusInferred + ' genus + ' + speciesSourced + ' species, ' + inferredShapeBad + ' shape problems');
     const elapidae = JSON.parse(fs.readFileSync(path.join(DIR, 'packs', 'elapidae.json'), 'utf8'));
     const kc = elapidae.species.find((s) => s.id === 'king-cobra');

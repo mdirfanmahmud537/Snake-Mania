@@ -76,10 +76,10 @@ async function run() {
     && !script.includes('buildRegions();buildCollections();buildHabitats();initLazySections();'));
   c.check('header status stays Online while the database is loaded',
     script.includes('Database unavailable') && script.includes('const dbOn=dbBrowse||liveSpeciesOn;'));
-  c.check('counters paint immediately (4,252 hero, 4252/1781/2049/422 strip)',
+  c.check('counters paint immediately (4,252 hero, 4252/1810/2143/299 strip)',
     index.includes('<span data-total>4,252</span>')
     && index.includes('data-count="4252" id="totalStat">4252<')
-    && index.includes('data-count="422" id="unknownStat">422<')
+    && index.includes('data-count="299" id="unknownStat">299<')
     && !script.includes('setTotals(null)'));
 
   // 5. Quiz & navigation

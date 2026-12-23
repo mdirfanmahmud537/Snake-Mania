@@ -71,12 +71,12 @@ function makeClient() {
         if (table === 'species') {
           if (isHead) {
             // Rating-count queries report the live checklist-scoped split
-            // (verified against the hosted DB 2026-12-23, after seed 010: 1,781 / 2,049 / 422);
+            // (verified against the hosted DB 2026-12-23, after seed 011: 1,810 / 2,143 / 299);
             // the total-count query reports the 4,252 checklist total.
             const f = this._filters;
-            if (f.some((x) => x[0] === 'gt' && x[1] === 'rating')) return { data: [], error: null, count: 1781 };
-            if (f.some((x) => x[0] === 'eq' && x[1] === 'rating')) return { data: [], error: null, count: 2049 };
-            if (f.some((x) => x[0] === 'is' && x[1] === 'rating')) return { data: [], error: null, count: 422 };
+            if (f.some((x) => x[0] === 'gt' && x[1] === 'rating')) return { data: [], error: null, count: 1810 };
+            if (f.some((x) => x[0] === 'eq' && x[1] === 'rating')) return { data: [], error: null, count: 2143 };
+            if (f.some((x) => x[0] === 'is' && x[1] === 'rating')) return { data: [], error: null, count: 299 };
             return { data: [], error: null, count: 4252 };
           }
           return { data: FIXTURE_SPECIES, error: null, count: 4252 };
@@ -195,15 +195,15 @@ async function run() {
     // Stats strip (live mode): the four values are the checklist-scoped
     // live split and they add up to the total; the unknown is its own
     // visible stat, not folded into the total.
-    const stats = await waitForStats(window, ['4252', '1781', '2049', '422'], 4000);
+    const stats = await waitForStats(window, ['4252', '1810', '2143', '299'], 4000);
     const [st, sv, sn, su] = stats.vals.map((x) => parseInt(x, 10));
-    c.check('stats strip: live values are the checklist split 4252 / 1781 / 2049 / 422',
+    c.check('stats strip: live values are the checklist split 4252 / 1810 / 2143 / 299',
       stats.settled, 'stats=' + JSON.stringify(stats.vals));
     c.check('stats strip: venomous + non-venomous + unknown adds up to the total',
       Number.isFinite(st) && Number.isFinite(sv) && Number.isFinite(sn) && Number.isFinite(su) && sv + sn + su === st,
       `${sv} + ${sn} + ${su} = ${st}`);
     c.check('stats strip: unknown is a visible stat of its own (not hidden or zero)',
-      su === 422, 'unknownStat=' + stats.vals[3]);
+      su === 299, 'unknownStat=' + stats.vals[3]);
     c.check('library filter: a "Venom unknown" quick filter exists',
       !!window.document.querySelector('button.quick-filter[data-filter="unknown"]'), '');
   }

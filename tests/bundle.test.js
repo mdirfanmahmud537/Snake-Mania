@@ -28,7 +28,7 @@ const PINNED = [
   'startQuiz',
   'computeStreak',
   'quizStart',
-  "import('./js/atlas.js?v=35')",
+  "import('./js/atlas.js?v=36')",
   'SNAKES',
 ];
 

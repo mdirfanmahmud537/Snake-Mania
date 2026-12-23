@@ -1,5 +1,5 @@
 // SEO suite — Phase I (V4.0): static species pages, sitemap, robots, 404,
-// version unification (?v=35 / CACHE_VERSION v8.0.25).
+// version unification (?v=36 / CACHE_VERSION v8.0.25).
 // Covers: 326 species pages exist and match data.js slugs 1:1, sitemap
 // completeness + every loc resolves to a real file, unique titles/descriptions,
 // valid JSON-LD, canonical + OG tags, photo alt text, related/interactive
@@ -132,9 +132,9 @@ async function run() {
   // Version-agnostic on purpose (same as pwa.test.js): the release process
   // bumps CACHE_VERSION, so pinning a literal version breaks on every bump.
   c.check('sw.js CACHE_VERSION is plain semver (vX.Y.Z)', /const CACHE_VERSION = 'v\d+\.\d+\.\d+'/.test(sw));
-  c.check('sw.js precache uses ?v=35', sw.includes('./style.css?v=35') && sw.includes('./script.js?v=35') && sw.includes('./data.js?v=35'));
+  c.check('sw.js precache uses ?v=36', sw.includes('./style.css?v=36') && sw.includes('./script.js?v=36') && sw.includes('./data.js?v=36'));
   c.check('sw.js precache includes auth.html', sw.includes("'./auth.html'"));
-  c.check('index footer stamp is v8.0.30', fs.readFileSync(path.join(DIR, 'index.html'), 'utf8').includes('v8.0.30'));
+  c.check('index footer stamp is v8.0.31', fs.readFileSync(path.join(DIR, 'index.html'), 'utf8').includes('v8.0.31'));
   c.check('generator passes node --check', (() => { try { execSync(`node --check ${path.join(DIR, 'scripts/generate_species_pages.js')}`); return true; } catch { return false; } })());
   c.check('generator is deterministic (re-run changes nothing)', (() => {
     const before = fs.readFileSync(path.join(DIR, 'species/king-cobra.html'), 'utf8');

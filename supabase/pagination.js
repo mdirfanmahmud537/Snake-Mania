@@ -647,9 +647,9 @@
   // Hero-stat counts: venomous (rating>0), non-venomous (rating=0) and
   // unknown (rating IS NULL). Three head queries — counts only, no rows.
   // All three are scoped to checklist taxa (checklist_version NOT NULL) so
-  // they sum to the 4,252 checklist total: live values are 1,781 / 2,049 /
-  // 422 (after seed 010 venom round 3: 319 verified + 320 species-level
-  // sourced + 3,191 inferred). The 7 legacy rows are rated but are NOT
+  // they sum to the 4,252 checklist total: live values are 1,810 / 2,143 /
+  // 299 (after seed 011 venom round 4: 319 verified + 374 species-level
+  // sourced + 3,260 inferred). The 7 legacy rows are rated but are NOT
   // checklist taxa, so they are excluded here (unscoped, the split would
   // sum to the 4,259-row total instead — that mismatch is what
   // the user flagged on 2026-12-07: 879 + 854 does not add up to 4,252).

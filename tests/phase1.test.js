@@ -229,16 +229,16 @@ async function run() {
     if (/\bfunction compareCell\b/.test(scriptSrc)) dead.push('compareCell');
     sub.push(['dead code removed (starLabels, compareCell)', dead.length === 0, dead.join(', ') || 'clean']);
     // (e) data-count attributes match computed values (4,252 checklist
-    // total; 1,781 / 2,049 / 422 venom split is the checklist-scoped live
-    // split after seed 010 (319 verified + 320 species-level + 3,191
+    // total; 1,810 / 2,143 / 299 venom split is the checklist-scoped live
+    // split after seed 011 (319 verified + 374 species-level + 3,260
     // inferred) — the 7 legacy rows are rated but not checklist taxa, so
     // an unscoped split would not add up to 4,252; see the qualifier
     // note in the stats section of index.html)
     const countsOk = indexHtml.includes('data-count="4252" id="totalStat"')
-      && indexHtml.includes('data-count="1781" id="venomStat"')
-      && indexHtml.includes('data-count="2049" id="nonStat"')
-      && indexHtml.includes('data-count="422" id="unknownStat"');
-    sub.push(['stat data-count attributes synced (4252/1781/2049/422)', countsOk, '']);
+      && indexHtml.includes('data-count="1810" id="venomStat"')
+      && indexHtml.includes('data-count="2143" id="nonStat"')
+      && indexHtml.includes('data-count="299" id="unknownStat"');
+    sub.push(['stat data-count attributes synced (4252/1810/2143/299)', countsOk, '']);
     const failed = sub.filter(([, ok]) => !ok);
     sub.forEach(([name, ok, extra]) => console.log('      · ' + (ok ? 'ok  ' : 'BAD ') + name + (extra ? ' — ' + extra : '')));
     c.check('Phase-1 polish: Antarctica wording, mobile language selector, keyboard nav, dead code, synced counts',
@@ -260,13 +260,13 @@ async function run() {
       indexHtml.includes('<span data-total>4,252</span>') && indexHtml.includes('<span id="allQuick">4252</span>')
       && indexHtml.includes('data-count="4252" id="totalStat">4252<'),
       '']);
-    // (c) stats strip carries the honest venom qualifier (1,781 + 2,049 + 422
-    // = 4,252 checklist species; 319 verified + 3,191 inferred from family
+    // (c) stats strip carries the honest venom qualifier (1,810 + 2,143 + 299
+    // = 4,252 checklist species; 319 verified + 3,260 inferred from family
     // or genus; the unknown is its own visible stat)
-    sub.push(['stats strip qualifier states the 1,781/2,049/422 split adds up to 4,252',
-      indexHtml.includes('1,781 + 2,049 + 422 = 4,252 checklist species')
-      && indexHtml.includes('inferred from family or genus for 3,191 more')
-      && indexHtml.includes('the other 422 are not yet verified')
+    sub.push(['stats strip qualifier states the 1,810/2,143/299 split adds up to 4,252',
+      indexHtml.includes('1,810 + 2,143 + 299 = 4,252 checklist species')
+      && indexHtml.includes('inferred from family or genus for 3,260 more')
+      && indexHtml.includes('the other 299 are not yet verified')
       && indexHtml.includes('id="unknownStat"'),
       '']);
     // (d) closing a species dialog restores the 4,252 title (was hardcoded 326)
@@ -289,7 +289,7 @@ async function run() {
 
   // 21. Stale scoped-number guard (2026-12-12): family footers must use the
   //     33 checklist families with species (not the 35-row families table),
-  //     and the Venom Lab note must reflect the 3,191 inferred / 422
+  //     and the Venom Lab note must reflect the 3,260 inferred / 299
   //     unknown split after the venom enrichment.
   {
     const htmlFiles = [];
@@ -309,16 +309,16 @@ async function run() {
     const noteStart = venomLabHtml.indexOf('id="venomDataNote"');
     const noteEnd = noteStart === -1 ? -1 : venomLabHtml.indexOf('</p>', noteStart);
     const venomNote = noteStart === -1 || noteEnd === -1 ? '' : venomLabHtml.slice(noteStart, noteEnd);
-    const noteOk = venomNote.includes('3,191') && venomNote.includes('422');
+    const noteOk = venomNote.includes('3,260') && venomNote.includes('299');
     const generatorSrc = fs.readFileSync(path.join(DIR, 'scripts/generate_species_pages.js'), 'utf8');
     const speciesPages = htmlFiles.filter((file) => path.dirname(file) === path.join(DIR, 'species') && path.basename(file) !== 'index.html');
     const staleSpeciesAssets = speciesPages
-      .filter((file) => !fs.readFileSync(file, 'utf8').includes('../style.css?v=35'))
+      .filter((file) => !fs.readFileSync(file, 'utf8').includes('../style.css?v=36'))
       .map((file) => path.relative(DIR, file));
-    const speciesAssetOk = generatorSrc.includes("const VERSION = '35';") && staleSpeciesAssets.length === 0;
-    c.check('stale scoped numbers: no HTML says 35 families; Venom Lab note states 3,191 inferred / 422 unknown; species assets use ?v=35',
+    const speciesAssetOk = generatorSrc.includes("const VERSION = '36';") && staleSpeciesAssets.length === 0;
+    c.check('stale scoped numbers: no HTML says 35 families; Venom Lab note states 3,260 inferred / 299 unknown; species assets use ?v=36',
       staleFamilyPages.length === 0 && noteOk && speciesAssetOk,
-      staleFamilyPages.join(', ') || staleSpeciesAssets.join(', ') || (noteOk ? '' : 'venomDataNote missing 3,191/422'));
+      staleFamilyPages.join(', ') || staleSpeciesAssets.join(', ') || (noteOk ? '' : 'venomDataNote missing 3,260/299'));
   }
 
   console.log(`\nPhase 1: ${c.pass} passed, ${c.fail} failed`);
