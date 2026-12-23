@@ -16,11 +16,13 @@
 // the one enriched field beyond the curated overlay below: seed 006
 // resolved 1,407 of the 3,933 unknowns by family/genus inference and
 // seed 008e (venom round 2, applied 2026-12-20) resolved 137 more
-// (131 inferred, labelled; 6 species-level sourced) and seed 010
+// (131 inferred, labelled; 6 species-level sourced), seed 010
 // (venom round 3, applied 2026-12-23) resolved 1,967 more (1,653
-// genus-inferred, labelled; 314 species-level sourced), and the packs
+// genus-inferred, labelled; 314 species-level sourced) and seed 011
+// (venom round 4, user-approved 2026-12-23) resolved 123 more (69
+// genus-inferred, labelled; 54 species-level sourced), and the packs
 // apply the SAME rules/rows so offline browsing shows the same
-// 1,781 venomous / 2,049 non-venomous / 422 unknown split as the live DB. Each pack row is in the supabase/pagination.js
+// 1,810 venomous / 2,143 non-venomous / 299 unknown split as the live DB. Each pack row is in the supabase/pagination.js
 // mapSpeciesRow() shape, so the loader consumes packs and live DB rows
 // identically.
 //
@@ -242,6 +244,26 @@ const venomRound3BySlug = {};
   }
 }
 
+// --- Venom round 4 (seed 011 mirror) ---------------------------------------
+// Parsed from supabase/seed/011_venom_round4.sql (user-approved 2026-12-23):
+// 123 species, genus_inferred (69) or species_sourced (54). Applied only
+// where rating is still NULL after earlier rounds, like the SQL guard.
+const SEED_011 = path.join(ROOT, 'supabase', 'seed', '011_venom_round4.sql');
+const venomRound4BySlug = {};
+{
+  const sql = fs.readFileSync(SEED_011, 'utf8');
+  const re = /\('([^']+)',\s*(\d+),\s*'([^']+)',\s*'([^']+)',\s*'(genus_inferred|species_sourced)'\)/g;
+  let m;
+  while ((m = re.exec(sql)) !== null) {
+    venomRound4BySlug[m[1]] = {
+      rating: parseInt(m[2], 10), status: m[3], ratingLabel: m[4], basis: m[5],
+    };
+  }
+  if (Object.keys(venomRound4BySlug).length !== 123) {
+    fail('seed 011 parse found ' + Object.keys(venomRound4BySlug).length + ' rows, expected 123');
+  }
+}
+
 // --- Enrichment seeds 005/007/008/009 mirror --------------------------------
 // Parsed directly from the seed SQL (source of truth, applied to the hosted
 // DB 2026-12-20/22) so the packs can never drift from the live rows. SQL
@@ -361,7 +383,7 @@ for (const stagingRow of rows) {
   // species are never touched; venom type stays empty, exactly as the seed
   // leaves species.venom NULL.
   if (mapped.rating === null || mapped.rating === undefined) {
-    const inferred = inferVenom(dbRow.family, dbRow.genus) || venomRound2BySlug[dbRow.id] || venomRound3BySlug[dbRow.id] || null;
+    const inferred = inferVenom(dbRow.family, dbRow.genus) || venomRound2BySlug[dbRow.id] || venomRound3BySlug[dbRow.id] || venomRound4BySlug[dbRow.id] || null;
     if (inferred) {
       mapped.rating = inferred.rating;
       mapped.ratingLabel = inferred.ratingLabel;
@@ -426,13 +448,13 @@ const manifest = {
   // Provenance: 312 exact matches + 7 accepted-name renames carry the
   // curated data.js enrichment (rating/venom/countries/photos); the other
   // 3,933 checklist taxa have no common name / distribution in the packs.
-  // Venom for 3,191 of those 3,933 is family/genus-inferred (seeds 006 +
+  // Venom for 3,260 of those 3,933 is family/genus-inferred (seeds 006 +
   // 008e + 010 mirrors above) and 320 are species-level sourced, matching
-  // the hosted DB strip: 1,781 venomous / 2,049 non-venomous / 422 unknown.
+  // the hosted DB strip: 1,810 venomous / 2,143 non-venomous / 299 unknown.
   enrichedFromStatic: enrichedCount,
   // Snapshot provenance: which applied seeds this pack set mirrors, so the
   // download UI can label it honestly instead of implying live data.
-  snapshotSeeds: '005 photos + 007/008 details enrichment + 009 Bangladesh + 010 venom round 3 (applied 2026-12-20/22/23)',
+  snapshotSeeds: '005 photos + 007/008 details enrichment + 009 Bangladesh + 010 venom round 3 + 011 venom round 4 (applied 2026-12-20/22/23)',
   scientificOnly: null, // filled below from the written packs (no common name)
   withCommonName: null,
   withRecordedCountries: null,
@@ -476,7 +498,7 @@ for (const fam of manifestFamilies) {
     if (r.conservation) checkWithConservation++;
     if (r.image) checkWithImage++;
     if (r.countries && r.countries.indexOf('Bangladesh') !== -1) checkBangladesh++;
-    // Venom honesty (seeds 006+008e+010 mirrors): an inferred rating is
+    // Venom honesty (seeds 006+008e+010+011 mirrors): an inferred rating is
     // 0-3 with NO invented venom type; an unknown row carries no basis.
     if (r.rating === null || r.rating === undefined) {
       checkVenomUnknown++;
@@ -513,19 +535,19 @@ manifest.withImage = checkWithImage;
 fs.writeFileSync(path.join(OUT_DIR, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n', 'utf8');
 if (enrichedCount !== 319) fail('enriched count is ' + enrichedCount + ', expected 319 (312 exact matches + 7 accepted-name renames)');
 // The packs must reproduce the hosted DB strip exactly (seeds
-// 006+008e+010): 1,781 venomous / 2,049 non-venomous / 422 unknown, of
-// which 3,191 inferred (1,469 family + 1,722 genus) and 314 pack rows
-// carry venom_basis species_sourced from seed 010 (the 6 round-2
+// 006+008e+010): 1,810 venomous / 2,143 non-venomous / 299 unknown, of
+// which 3,260 inferred (1,469 family + 1,722 genus) and 314 pack rows
+// carry venom_basis species_sourced from seed 008e (the 6 round-2
 // species-level rows keep NULL basis in the packs, as in the seed; the
 // hosted total is 320 after migration 025's backfill). Drift fails.
-if (checkVenomous !== 1781 || checkNonVenomous !== 2049 || checkVenomUnknown !== 422) {
+if (checkVenomous !== 1810 || checkNonVenomous !== 2143 || checkVenomUnknown !== 299) {
   fail('venom split is ' + checkVenomous + ' / ' + checkNonVenomous + ' / ' + checkVenomUnknown +
-    ', expected 1781 / 2049 / 422 (hosted DB strip after seed 010)');
+    ', expected 1810 / 2143 / 299 (hosted DB strip after seed 011)');
 }
-if (checkFamilyInferred !== 1469 || checkGenusInferred !== 1722 || checkSpeciesSourced !== 314) {
+if (checkFamilyInferred !== 1469 || checkGenusInferred !== 1791 || checkSpeciesSourced !== 368) {
   fail('basis count is family ' + checkFamilyInferred + ' + genus ' + checkGenusInferred +
     ' + species_sourced ' + checkSpeciesSourced +
-    ', expected 1469 + 1722 + 314');
+    ', expected 1469 + 1791 + 368');
 }
 
 console.log('offline packs written: ' + families.length + ' families, ' + checkRows + ' species (' + enrichedCount + ' enriched from the curated 326; ' + checkNullNames + ' scientific-name-only; common name ' + (totalRows - checkNullNames) + ', recorded countries ' + checkWithCountries + ', conservation ' + checkWithConservation + ', image ' + checkWithImage + ', Bangladesh ' + checkBangladesh + ')');
