@@ -84,8 +84,12 @@ async function run() {
     const metaCsp = (indexHtml.match(/Content-Security-Policy" content="([^"]*)"/) || [])[1];
     const headersSrc = fs.readFileSync(path.join(DIR, '_headers'), 'utf8');
     const headerCsp = (headersSrc.match(/Content-Security-Policy: (.*)/) || [])[1];
-    c.check('index.html meta CSP is byte-identical to the _headers CSP',
-      !!metaCsp && !!headerCsp && metaCsp === headerCsp.trim(),
+    // _headers CSP = index meta CSP plus 404.html's two inline hashes
+    // (Cloudflare intersection would otherwise block the 404 redirect;
+    // route-coverage.test.js verifies the hashes match 404 content).
+    const headerBase = headerCsp ? headerCsp.trim().replace(/ 'sha256-[^']+'/g, '') : '';
+    c.check('index.html meta CSP matches _headers CSP apart from 404 hashes',
+      !!metaCsp && !!headerCsp && metaCsp === headerBase,
       'meta=' + metaCsp + ' header=' + headerCsp);
     // No inline <script>, <style>, style="..." or on*= handler attributes
     // in any served root page (the JSON-LD <script type=> in species pages

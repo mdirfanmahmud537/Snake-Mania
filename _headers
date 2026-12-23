@@ -5,17 +5,21 @@
 # _redirects from the publish root only — a copy under public/ would
 # be served as /public/_headers and never applied.
 #
-# The Content-Security-Policy below is byte-identical to the <meta> CSP in
-# index.html (checked 2026-12-07). Browsers enforce the INTERSECTION of a
-# header CSP and a meta CSP, so keeping them identical avoids surprises.
-# GitHub Pages ignores this file; there the meta tag is the only CSP.
+# The Content-Security-Policy below matches the <meta> CSP in index.html
+# plus the two sha256 hashes of 404.html's inline redirect script/style.
+# Browsers enforce the INTERSECTION of a header CSP and a meta CSP: without
+# the hashes here, Cloudflare blocks the 404 redirect and checklist species
+# URLs (/species/<slug>.html) stay on a bare 404 (found live 2026-12-23;
+# GitHub Pages ignores this file, so the redirect worked there). The hashes
+# authorise only that exact script/style; every other page's meta CSP still
+# blocks inline code. route-coverage.test.js guards hash == 404 content.
 #
 # connect-src is narrowed to the project ref wmoublutvtsfwfudvejl.supabase.co
 # (Phase 2, M4): the wildcard *.supabase.co is gone. Realtime opens its
 # WebSocket on wss://wmoublutvtsfwfudvejl.supabase.co.
 
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; img-src 'self' https: data: blob:; font-src https://fonts.gstatic.com; connect-src 'self' https://wmoublutvtsfwfudvejl.supabase.co wss://wmoublutvtsfwfudvejl.supabase.co https://api.inaturalist.org https://en.wikipedia.org https://*.wikimedia.org; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-GtVRJF5d8UfIurXBZlPF/Nnu06sI19OmoYNcMVAnvTU='; style-src 'self' https://fonts.googleapis.com 'sha256-u92cYyNlZNadwkE5ulJbfC8HX4U/iw97KEPUaliGC20='; img-src 'self' https: data: blob:; font-src https://fonts.gstatic.com; connect-src 'self' https://wmoublutvtsfwfudvejl.supabase.co wss://wmoublutvtsfwfudvejl.supabase.co https://api.inaturalist.org https://en.wikipedia.org https://*.wikimedia.org; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()

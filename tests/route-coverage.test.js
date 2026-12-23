@@ -61,6 +61,14 @@ async function run() {
     notFound.includes("'" + hashOf(scriptMatch[1]) + "'"));
   if (styleMatch) c.check('404 CSP allows its inline style (hash matches)',
     notFound.includes("'" + hashOf(styleMatch[1]) + "'"));
+  // Cloudflare serves _headers CSP on every response, and browsers enforce
+  // the intersection with the meta CSP — the hashes must be in _headers too,
+  // or the redirect is blocked there while GitHub Pages works (2026-12-23).
+  const headersSrc = fs.readFileSync(path.join(DIR, '_headers'), 'utf8');
+  if (scriptMatch) c.check('_headers CSP allows 404 inline script (Cloudflare)',
+    headersSrc.includes("'" + hashOf(scriptMatch[1]) + "'"));
+  if (styleMatch) c.check('_headers CSP allows 404 inline style (Cloudflare)',
+    headersSrc.includes("'" + hashOf(styleMatch[1]) + "'"));
   // Redirect logic: species pattern, case-insensitive, optional .html/slash,
   // base-prefix preserving, slug lowercased.
   const script = scriptMatch ? scriptMatch[1] : '';
