@@ -25,9 +25,17 @@
   var cfg = (window.SNAKE_MENIA_CONFIG || {});
   // Bundled locally (Phase 2): supabase/supabase.js is the vendored
   // @supabase/supabase-js 2.120.0 UMD — no CDN fetch, works offline-pinned.
-  // Every page that loads auth.js lives at the site root, so this relative
-  // path resolves from all of them (index/admin/community/dashboard/auth/messages).
-  var SUPABASE_JS_URL = 'supabase/supabase.js';
+  // Depth-proof: resolve supabase.js next to THIS script (auth.js or its
+  // hashed bundle supabase/auth-<hash>.min.js), so pages at any depth
+  // (e.g. species/index.html) load it correctly instead of resolving a
+  // bare 'supabase/supabase.js' against the page URL.
+  var SUPABASE_JS_URL = (function () {
+    try {
+      var src = document.currentScript && document.currentScript.src;
+      if (src) return src.replace(/[^/]*$/, 'supabase.js');
+    } catch (e) { /* fall through to the root-relative default */ }
+    return 'supabase/supabase.js';
+  })();
   var client = null;
   var clientPromise = null;
   var initError = null;

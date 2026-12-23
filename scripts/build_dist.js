@@ -155,7 +155,7 @@ for (const f of INCLUDE_SUPABASE) {
 //   * all dist HTML pages (root pages + the 326 species pages) get the
 //     hashed script / stylesheet URLs,
 //   * dist sw.js gets the hashed PRECACHE_URLS (the ROOT sw.js is never
-//     touched — tests/pwa.test.js and tests/seo.test.js pin its ?v=33 list).
+//     touched — tests/pwa.test.js and tests/seo.test.js pin its ?v=34 list).
 // A build with a stale .bundle/ fails loudly instead of shipping
 // unminified files. A MISSING .bundle/ is generated automatically:
 // the manual deploy workflows run this script directly on a fresh
@@ -210,14 +210,14 @@ const failures = [];
   // 2. Rewrite references in every dist HTML page. The search strings are
   // the exact src/href values used by the pages (with or without the ../
   // species prefix — the substring matches both). Longest first so a
-  // ?v=33 form is never half-rewritten by a bare-name rule.
+  // ?v=34 form is never half-rewritten by a bare-name rule.
   const htmlRewrites = [
-    ['supabase/sync.js?v=33', files['supabase/sync.js']],
-    ['supabase/pagination.js?v=33', files['supabase/pagination.js']],
-    ['js/species-page.js?v=33', files['js/species-page.js']],
-    ['js/capacitor.js?v=33', files['js/capacitor.js']],
-    ['style.css?v=33', files['style.css']],
-    ['script.js?v=33', files['script.js']],
+    ['supabase/sync.js?v=34', files['supabase/sync.js']],
+    ['supabase/pagination.js?v=34', files['supabase/pagination.js']],
+    ['js/species-page.js?v=34', files['js/species-page.js']],
+    ['js/capacitor.js?v=34', files['js/capacitor.js']],
+    ['style.css?v=34', files['style.css']],
+    ['script.js?v=34', files['script.js']],
     ['supabase/site_config.js', files['supabase/site_config.js']],
     ['supabase/storage.js', files['supabase/storage.js']],
     ['supabase/auth.js', files['supabase/auth.js']],
@@ -234,16 +234,16 @@ const failures = [];
     if (html !== before) fs.writeFileSync(f, html, 'utf8');
   }
   // 3. Rewrite the PRECACHE_URLS in the DIST sw.js only. The root sw.js
-  // keeps its ?v=33 list (pinned by tests); the dist worker must precache
+  // keeps its ?v=34 list (pinned by tests); the dist worker must precache
   // the files that actually ship. Entries for files that keep their name
   // (atlas.js, leaflet, geojson, config.js, locales, images) are untouched.
   const swPath = path.join(BUILD, 'sw.js');
   let sw = fs.readFileSync(swPath, 'utf8');
   const swBefore = sw;
   const swRewrites = [
-    ["'./script.js?v=33'", "'./" + files['script.js'] + "'"],
-    ["'./style.css?v=33'", "'./" + files['style.css'] + "'"],
-    ["'./supabase/pagination.js?v=33'", "'./" + files['supabase/pagination.js'] + "'"],
+    ["'./script.js?v=34'", "'./" + files['script.js'] + "'"],
+    ["'./style.css?v=34'", "'./" + files['style.css'] + "'"],
+    ["'./supabase/pagination.js?v=34'", "'./" + files['supabase/pagination.js'] + "'"],
     ["'./dashboard.js'", "'./" + files['dashboard.js'] + "'"],
     ["'./community.js'", "'./" + files['community.js'] + "'"],
     ["'./admin.js'", "'./" + files['admin.js'] + "'"],
@@ -251,28 +251,51 @@ const failures = [];
     // Round 2 integration: sync.js + site_config.js were added to the
     // root precache (passport/dashboard offline auth) — both are bundled
     // to hashed names, so the dist worker must precache the shipped names.
-    ["'./supabase/sync.js?v=33'", "'./" + files['supabase/sync.js'] + "'"],
+    ["'./supabase/sync.js?v=34'", "'./" + files['supabase/sync.js'] + "'"],
     ["'./supabase/site_config.js'", "'./" + files['supabase/site_config.js'] + "'"],
     ["'./supabase/storage.js'", "'./" + files['supabase/storage.js'] + "'"],
     ["'./messages.js'", "'./" + files['messages.js'] + "'"],
-    ["'./js/species-page.js?v=33'", "'./" + files['js/species-page.js'] + "'"],
+    ["'./js/species-page.js?v=34'", "'./" + files['js/species-page.js'] + "'"],
   ];
   for (const [from, to] of swRewrites) sw = sw.split(from).join(to);
   if (sw !== swBefore) fs.writeFileSync(swPath, sw, 'utf8');
   // 4. Verify the rewrite: no stale original reference may survive in any
   // dist HTML page, every precache URL must resolve to a real dist file,
   // and every manifest file must exist in dist.
-  const staleForms = [
-    'script.js?v=33', 'style.css?v=33',
-    'supabase/sync.js?v=33', 'supabase/pagination.js?v=33', 'js/species-page.js?v=33',
-    'supabase/auth.js"', 'supabase/site_config.js"', 'supabase/storage.js"',
-    'community.js"', 'dashboard.js"', 'admin.js"', 'messages.js"',
-  ];
+  // Guard (2026-12-23 Cloudflare hang): species/index.html carried stale
+  // ?v=30 references, the rewrite above only matched the current ?v=, and
+  // the originals ship ONLY under hashed names — so the profile scripts
+  // 404ed on Cloudflare and "Loading species profile…" hung forever.
+  // Any surviving reference to a renamed original, with ANY ?v= (or bare),
+  // must fail the build.
+  const renamedOriginals = Object.entries(files)
+    .filter(([orig, shipped]) => shipped !== orig).map(([orig]) => orig);
   for (const f of htmlFiles) {
     const html = fs.readFileSync(f, 'utf8');
-    for (const s of staleForms) {
-      if (html.includes(s)) failures.push('bundle: stale reference to ' + s + ' survives in dist/' + path.relative(BUILD, f).split(path.sep).join('/'));
+    for (const orig of renamedOriginals) {
+      const re = new RegExp('(?:^|["\'/(])' + orig.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') +
+        '(?:\\?v=[^"\']*)?(?=["\'])');
+      if (re.test(html)) failures.push('bundle: stale reference to renamed original ' + orig +
+        ' survives in dist/' + path.relative(BUILD, f).split(path.sep).join('/') +
+        ' (ships only as ' + files[orig] + ')');
     }
+  }
+  // Every local src/href in the dynamic species template must resolve to a
+  // real dist file — this is the page the 404 redirect sends 3,933
+  // checklist species to, so a single dead asset hangs every profile.
+  const speciesIndex = path.join(BUILD, 'species', 'index.html');
+  const speciesHtml = fs.readFileSync(speciesIndex, 'utf8');
+  for (const m of speciesHtml.matchAll(/(?:src|href)="([^"]+)"/g)) {
+    const ref = m[1];
+    if (/^(?:https?:)?\/\//.test(ref) || /^(?:#|data:|mailto:|tel:)/.test(ref)) continue;
+    const clean = decodeURIComponent(ref.split(/[?#]/)[0]);
+    if (!clean) continue;
+    const target = clean.startsWith('/')
+      ? path.join(BUILD, clean.slice(1))
+      : path.resolve(path.dirname(speciesIndex), clean);
+    const ok = fs.existsSync(target) &&
+      (!fs.statSync(target).isDirectory() || fs.existsSync(path.join(target, 'index.html')));
+    if (!ok) failures.push('bundle: dist/species/index.html references missing local file: ' + ref);
   }
   const swFinal = fs.readFileSync(swPath, 'utf8');
   const pm = swFinal.match(/const PRECACHE_URLS = \[([\s\S]*?)\];/);
