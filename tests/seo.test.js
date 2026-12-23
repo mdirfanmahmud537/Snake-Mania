@@ -1,5 +1,5 @@
 // SEO suite — Phase I (V4.0): static species pages, sitemap, robots, 404,
-// version unification (?v=34 / CACHE_VERSION v8.0.25).
+// version unification (?v=35 / CACHE_VERSION v8.0.25).
 // Covers: 326 species pages exist and match data.js slugs 1:1, sitemap
 // completeness + every loc resolves to a real file, unique titles/descriptions,
 // valid JSON-LD, canonical + OG tags, photo alt text, related/interactive
@@ -36,7 +36,7 @@ async function run() {
   const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
   const speciesLocs = locs.filter((l) => l.includes('/species/'));
   c.check('sitemap has 4259 species locs (326 static + 3933 checklist dynamic)', speciesLocs.length === 4259, String(speciesLocs.length));
-  c.check('sitemap has 4274 urls total (4259 species + 15 public pages)', locs.length === 4274, String(locs.length));
+  c.check('sitemap has 4275 urls total (4259 species + 16 public pages)', locs.length === 4275, String(locs.length));
   const privatePages = ['admin.html', 'auth.html', 'dashboard.html', 'community.html', 'messages.html'];
   const leaked = locs.filter((l) => privatePages.some((p) => l.endsWith('/' + p)));
   c.check('sitemap contains no private pages (admin/auth/dashboard/community/messages)', leaked.length === 0, leaked.join(', '));
@@ -132,9 +132,9 @@ async function run() {
   // Version-agnostic on purpose (same as pwa.test.js): the release process
   // bumps CACHE_VERSION, so pinning a literal version breaks on every bump.
   c.check('sw.js CACHE_VERSION is plain semver (vX.Y.Z)', /const CACHE_VERSION = 'v\d+\.\d+\.\d+'/.test(sw));
-  c.check('sw.js precache uses ?v=34', sw.includes('./style.css?v=34') && sw.includes('./script.js?v=34') && sw.includes('./data.js?v=34'));
+  c.check('sw.js precache uses ?v=35', sw.includes('./style.css?v=35') && sw.includes('./script.js?v=35') && sw.includes('./data.js?v=35'));
   c.check('sw.js precache includes auth.html', sw.includes("'./auth.html'"));
-  c.check('index footer stamp is v8.0.29', fs.readFileSync(path.join(DIR, 'index.html'), 'utf8').includes('v8.0.29'));
+  c.check('index footer stamp is v8.0.30', fs.readFileSync(path.join(DIR, 'index.html'), 'utf8').includes('v8.0.30'));
   c.check('generator passes node --check', (() => { try { execSync(`node --check ${path.join(DIR, 'scripts/generate_species_pages.js')}`); return true; } catch { return false; } })());
   c.check('generator is deterministic (re-run changes nothing)', (() => {
     const before = fs.readFileSync(path.join(DIR, 'species/king-cobra.html'), 'utf8');

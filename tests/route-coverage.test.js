@@ -104,32 +104,50 @@ async function run() {
   // hashed names and build_dist rewrites only the current ?v=, so the
   // profile scripts 404ed on Cloudflare. Every ?v= in the dynamic
   // template, static species pages and top-level HTML must be current.
-  const CURRENT_V = '34';
+  const CURRENT_V = '35';
   const template = fs.readFileSync(path.join(DIR, 'species', 'index.html'), 'utf8');
   const templateVs = [...template.matchAll(/\?v=(\d+)/g)].map((m) => m[1]);
   c.check('species/index.html assets all use current ?v=' + CURRENT_V,
     templateVs.length >= 6 && templateVs.every((v) => v === CURRENT_V), templateVs.join(','));
-  c.check('species/index.html footer is v8.0.29', template.includes('v8.0.29'));
+  c.check('species/index.html footer is v8.0.30', template.includes('v8.0.30'));
   const topHtml = fs.readdirSync(DIR).filter((f) => f.endsWith('.html'));
   const speciesHtmlFiles = fs.readdirSync(path.join(DIR, 'species')).filter((f) => f.endsWith('.html'));
   const staleV = [];
   for (const f of topHtml) {
     const html = fs.readFileSync(path.join(DIR, f), 'utf8');
-    if (/\?v=(?!34\b)\d+/.test(html)) staleV.push(f);
+    if (/\?v=(?!35\b)\d+/.test(html)) staleV.push(f);
   }
   for (const f of speciesHtmlFiles) {
     const html = fs.readFileSync(path.join(DIR, 'species', f), 'utf8');
-    if (/\?v=(?!34\b)\d+/.test(html)) staleV.push('species/' + f);
+    if (/\?v=(?!35\b)\d+/.test(html)) staleV.push('species/' + f);
   }
   c.check('no stale ?v= in species/top-level HTML', staleV.length === 0, staleV.slice(0, 5).join(', '));
   const staleFooter = speciesHtmlFiles.filter((f) => f !== 'index.html' &&
-    !fs.readFileSync(path.join(DIR, 'species', f), 'utf8').includes('v8.0.29'));
-  c.check('all 326 static species footers are v8.0.29', staleFooter.length === 0,
+    !fs.readFileSync(path.join(DIR, 'species', f), 'utf8').includes('v8.0.30'));
+  c.check('all 326 static species footers are v8.0.30', staleFooter.length === 0,
     staleFooter.slice(0, 5).join(', '));
   // auth.js must resolve supabase.js relative to itself, not the page.
   const authSrc = fs.readFileSync(path.join(DIR, 'supabase', 'auth.js'), 'utf8');
   c.check('auth.js supabase.js path is depth-proof (currentScript-relative)',
     authSrc.includes('document.currentScript') && authSrc.includes("'supabase.js'"));
+
+  // Sources & Verification page (2026-12-23): proof of 4,252 + honest
+  // unknowns, linked from homepage stats/footer, precached + in dist.
+  const sourcesHtml = fs.readFileSync(path.join(DIR, 'sources.html'), 'utf8');
+  const indexHtml = fs.readFileSync(path.join(DIR, 'index.html'), 'utf8');
+  const swSrc = fs.readFileSync(path.join(DIR, 'sw.js'), 'utf8');
+  const buildSrc = fs.readFileSync(path.join(DIR, 'scripts', 'build_dist.js'), 'utf8');
+  c.check('sources.html states 4,252 proof (Reptile Database, 33 families, 551 genera)',
+    sourcesHtml.includes('4,252') && sourcesHtml.includes('Reptile Database') &&
+    sourcesHtml.includes('33 families') && sourcesHtml.includes('551 genera') &&
+    sourcesHtml.includes('checklistbank.org') && sourcesHtml.includes('iucnredlist.org'));
+  c.check('sources.html shows honest unknown counts (422/1,029/377/764/7)',
+    ['422','1,029','377','764'].every((n) => sourcesHtml.includes(n)) &&
+    sourcesHtml.includes('Venom status unknown'));
+  c.check('homepage links sources.html from stats strip and footer',
+    (indexHtml.match(/href="sources\.html"/g) || []).length >= 2);
+  c.check('sources.html precached and shipped in dist build',
+    swSrc.includes("'./sources.html'") && buildSrc.includes("'sources.html'"));
 
   // Sitemap lists every species: 326 static + 3,933 checklist dynamic.
   const sitemap = fs.readFileSync(path.join(DIR, 'sitemap.xml'), 'utf8');
