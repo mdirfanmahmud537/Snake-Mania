@@ -38,16 +38,16 @@ async function run() {
   c.check('no nav-open class remains in page scripts',
     !['js/ai-scanner.js','js/anatomy.js','js/leaderboard.js'].some((f) => read(f).includes('nav-open')));
   c.check('previously dead mobile-nav pages load shared toggle',
-    ['museum.html','ecosystem.html','myths.html','passport.html','battle.html'].every((f) => read(f).includes('js/nav-toggle.js?v=33')));
+    ['museum.html','ecosystem.html','myths.html','passport.html','battle.html'].every((f) => read(f).includes('js/nav-toggle.js?v=34')));
   c.check('privacy/dashboard/auth/leaderboard stale copy removed',
     !read('privacy.html').includes('No Supabase backend is connected yet') && !read('privacy.html').includes('Google Translate')
     && !read('dashboard.html').includes('Account sync is not connected yet') && !read('dashboard.html').includes('SETUP_GUIDE.md')
     && !read('auth.html').includes('needs the Google provider enabled') && !read('leaderboard.html').includes('snake-menia-quiz-history'));
   c.check('manifest/sw/package copy and version current',
     read('manifest.webmanifest').includes('4,252 living snake species') && !sw.includes('Snake Menia needs')
-    && sw.includes("CACHE_VERSION = 'v8.0.28'") && JSON.parse(read('package.json')).version === '8.0.28');
+    && sw.includes("CACHE_VERSION = 'v8.0.29'") && JSON.parse(read('package.json')).version === '8.0.29');
   c.check('precache exact versioned URLs + storage.js',
-    ['./js/capacitor.js?v=33','./js/auth-page.js?v=33','./js/nav-toggle.js?v=33','./js/install-page.js?v=33','./supabase/storage.js'].every((u) => sw.includes("'" + u + "'")));
+    ['./js/capacitor.js?v=34','./js/auth-page.js?v=34','./js/nav-toggle.js?v=34','./js/install-page.js?v=34','./supabase/storage.js'].every((u) => sw.includes("'" + u + "'")));
   c.check('accessibility fixes: passport label, anatomy group, contrast, h1s',
     read('js/passport.js').includes("aria-label', 'Countries stamped'") && !read('anatomy.html').includes('role="img"')
     && css.includes('.page-404 a.btn') && css.includes('background:#e07a4a;color:#1e1812')
@@ -56,7 +56,7 @@ async function run() {
     read('js/evolution.js').includes("' genus'") && read('js/evolution.js').includes("' family'")
     && css.includes('.detail-field b .flag-fallback{display:inline-flex}'));
   c.check('footer links/version/emblem fixed',
-    index.includes('href="privacy.html">Privacy') && index.includes('v8.0.28') && !index.includes('NATRICIDAE'));
+    index.includes('href="privacy.html">Privacy') && index.includes('v8.0.29') && !index.includes('NATRICIDAE'));
   c.check('copy honesty: 326 profiled, 324 with a verified image (314 photos + 10 illustrations)',
     index.includes('326 fully profiled (324 with a verified image)')
     && read('README.md').includes('324 with a verified image: 314 photographs + 10 labelled historical illustrations')

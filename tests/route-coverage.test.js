@@ -99,6 +99,38 @@ async function run() {
   c.check('species-page strips .html/trailing slash from slug',
     speciesPage.includes("replace(/\\.html$/, '')"));
 
+  // Asset-version guard (2026-12-23 Cloudflare hang): species/index.html
+  // referenced stale ?v=30 assets; dist ships those files only under
+  // hashed names and build_dist rewrites only the current ?v=, so the
+  // profile scripts 404ed on Cloudflare. Every ?v= in the dynamic
+  // template, static species pages and top-level HTML must be current.
+  const CURRENT_V = '34';
+  const template = fs.readFileSync(path.join(DIR, 'species', 'index.html'), 'utf8');
+  const templateVs = [...template.matchAll(/\?v=(\d+)/g)].map((m) => m[1]);
+  c.check('species/index.html assets all use current ?v=' + CURRENT_V,
+    templateVs.length >= 6 && templateVs.every((v) => v === CURRENT_V), templateVs.join(','));
+  c.check('species/index.html footer is v8.0.29', template.includes('v8.0.29'));
+  const topHtml = fs.readdirSync(DIR).filter((f) => f.endsWith('.html'));
+  const speciesHtmlFiles = fs.readdirSync(path.join(DIR, 'species')).filter((f) => f.endsWith('.html'));
+  const staleV = [];
+  for (const f of topHtml) {
+    const html = fs.readFileSync(path.join(DIR, f), 'utf8');
+    if (/\?v=(?!34\b)\d+/.test(html)) staleV.push(f);
+  }
+  for (const f of speciesHtmlFiles) {
+    const html = fs.readFileSync(path.join(DIR, 'species', f), 'utf8');
+    if (/\?v=(?!34\b)\d+/.test(html)) staleV.push('species/' + f);
+  }
+  c.check('no stale ?v= in species/top-level HTML', staleV.length === 0, staleV.slice(0, 5).join(', '));
+  const staleFooter = speciesHtmlFiles.filter((f) => f !== 'index.html' &&
+    !fs.readFileSync(path.join(DIR, 'species', f), 'utf8').includes('v8.0.29'));
+  c.check('all 326 static species footers are v8.0.29', staleFooter.length === 0,
+    staleFooter.slice(0, 5).join(', '));
+  // auth.js must resolve supabase.js relative to itself, not the page.
+  const authSrc = fs.readFileSync(path.join(DIR, 'supabase', 'auth.js'), 'utf8');
+  c.check('auth.js supabase.js path is depth-proof (currentScript-relative)',
+    authSrc.includes('document.currentScript') && authSrc.includes("'supabase.js'"));
+
   // Sitemap lists every species: 326 static + 3,933 checklist dynamic.
   const sitemap = fs.readFileSync(path.join(DIR, 'sitemap.xml'), 'utf8');
   const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
