@@ -155,7 +155,7 @@ for (const f of INCLUDE_SUPABASE) {
 //   * all dist HTML pages (root pages + the 326 species pages) get the
 //     hashed script / stylesheet URLs,
 //   * dist sw.js gets the hashed PRECACHE_URLS (the ROOT sw.js is never
-//     touched — tests/pwa.test.js and tests/seo.test.js pin its ?v=36 list).
+//     touched — tests/pwa.test.js and tests/seo.test.js pin its ?v=37 list).
 // A build with a stale .bundle/ fails loudly instead of shipping
 // unminified files. A MISSING .bundle/ is generated automatically:
 // the manual deploy workflows run this script directly on a fresh
@@ -210,14 +210,14 @@ const failures = [];
   // 2. Rewrite references in every dist HTML page. The search strings are
   // the exact src/href values used by the pages (with or without the ../
   // species prefix — the substring matches both). Longest first so a
-  // ?v=36 form is never half-rewritten by a bare-name rule.
+  // ?v=37 form is never half-rewritten by a bare-name rule.
   const htmlRewrites = [
-    ['supabase/sync.js?v=36', files['supabase/sync.js']],
-    ['supabase/pagination.js?v=36', files['supabase/pagination.js']],
-    ['js/species-page.js?v=36', files['js/species-page.js']],
-    ['js/capacitor.js?v=36', files['js/capacitor.js']],
-    ['style.css?v=36', files['style.css']],
-    ['script.js?v=36', files['script.js']],
+    ['supabase/sync.js?v=37', files['supabase/sync.js']],
+    ['supabase/pagination.js?v=37', files['supabase/pagination.js']],
+    ['js/species-page.js?v=37', files['js/species-page.js']],
+    ['js/capacitor.js?v=37', files['js/capacitor.js']],
+    ['style.css?v=37', files['style.css']],
+    ['script.js?v=37', files['script.js']],
     ['supabase/site_config.js', files['supabase/site_config.js']],
     ['supabase/storage.js', files['supabase/storage.js']],
     ['supabase/auth.js', files['supabase/auth.js']],
@@ -234,16 +234,16 @@ const failures = [];
     if (html !== before) fs.writeFileSync(f, html, 'utf8');
   }
   // 3. Rewrite the PRECACHE_URLS in the DIST sw.js only. The root sw.js
-  // keeps its ?v=36 list (pinned by tests); the dist worker must precache
+  // keeps its ?v=37 list (pinned by tests); the dist worker must precache
   // the files that actually ship. Entries for files that keep their name
   // (atlas.js, leaflet, geojson, config.js, locales, images) are untouched.
   const swPath = path.join(BUILD, 'sw.js');
   let sw = fs.readFileSync(swPath, 'utf8');
   const swBefore = sw;
   const swRewrites = [
-    ["'./script.js?v=36'", "'./" + files['script.js'] + "'"],
-    ["'./style.css?v=36'", "'./" + files['style.css'] + "'"],
-    ["'./supabase/pagination.js?v=36'", "'./" + files['supabase/pagination.js'] + "'"],
+    ["'./script.js?v=37'", "'./" + files['script.js'] + "'"],
+    ["'./style.css?v=37'", "'./" + files['style.css'] + "'"],
+    ["'./supabase/pagination.js?v=37'", "'./" + files['supabase/pagination.js'] + "'"],
     ["'./dashboard.js'", "'./" + files['dashboard.js'] + "'"],
     ["'./community.js'", "'./" + files['community.js'] + "'"],
     ["'./admin.js'", "'./" + files['admin.js'] + "'"],
@@ -251,11 +251,11 @@ const failures = [];
     // Round 2 integration: sync.js + site_config.js were added to the
     // root precache (passport/dashboard offline auth) — both are bundled
     // to hashed names, so the dist worker must precache the shipped names.
-    ["'./supabase/sync.js?v=36'", "'./" + files['supabase/sync.js'] + "'"],
+    ["'./supabase/sync.js?v=37'", "'./" + files['supabase/sync.js'] + "'"],
     ["'./supabase/site_config.js'", "'./" + files['supabase/site_config.js'] + "'"],
     ["'./supabase/storage.js'", "'./" + files['supabase/storage.js'] + "'"],
     ["'./messages.js'", "'./" + files['messages.js'] + "'"],
-    ["'./js/species-page.js?v=36'", "'./" + files['js/species-page.js'] + "'"],
+    ["'./js/species-page.js?v=37'", "'./" + files['js/species-page.js'] + "'"],
   ];
   for (const [from, to] of swRewrites) sw = sw.split(from).join(to);
   if (sw !== swBefore) fs.writeFileSync(swPath, sw, 'utf8');

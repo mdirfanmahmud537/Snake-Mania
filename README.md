@@ -1,6 +1,6 @@
 # Snake Mania Premium — The Living Snake Encyclopedia
 
-**Developed by Md Irfan Mahmud · Version 8.0.31** (service-worker cache `v8.0.31`, asset `?v=36`)
+**Developed by Md Irfan Mahmud · Version 8.0.31** (service-worker cache `v8.0.31`, asset `?v=37`)
 
 ![Snake Mania](og-image.png)
 
@@ -64,7 +64,7 @@ To deploy with a different base URL, pass it as the workflow's `site_base_url` i
 
 ## Release checklist
 
-Every release that changes a file the service worker precaches **MUST** bump `CACHE_VERSION` in `sw.js` (currently `v8.0.31`) — and bump the `?v=` query strings in the HTML pages together with it (the numbers differ by design: `?v=36` alongside cache `v8.0.31`). This rule exists because the v8.0.0 → v8.0.1 incident (2026-12-03) proved the failure mode: a fix that changed precached files (`script.js`, `auth.html`, `index.html`) shipped without a version bump, so browsers kept the old service worker and its old cache and kept serving the pre-fix pages (including a stale "Continue with Google" button) long after the fix was pushed. The worker only updates when `sw.js` itself changes, so no release that touches a precached asset may ship without a bump — no exceptions. (There is no automated test for this: a test that fails when `CACHE_VERSION` is unchanged while precached files changed cannot be written soundly — the check is a human step in this list.)
+Every release that changes a file the service worker precaches **MUST** bump `CACHE_VERSION` in `sw.js` (currently `v8.0.31`) — and bump the `?v=` query strings in the HTML pages together with it (the numbers differ by design: `?v=37` alongside cache `v8.0.31`). This rule exists because the v8.0.0 → v8.0.1 incident (2026-12-03) proved the failure mode: a fix that changed precached files (`script.js`, `auth.html`, `index.html`) shipped without a version bump, so browsers kept the old service worker and its old cache and kept serving the pre-fix pages (including a stale "Continue with Google" button) long after the fix was pushed. The worker only updates when `sw.js` itself changes, so no release that touches a precached asset may ship without a bump — no exceptions. (There is no automated test for this: a test that fails when `CACHE_VERSION` is unchanged while precached files changed cannot be written soundly — the check is a human step in this list.)
 
 Release steps:
 
