@@ -20,8 +20,12 @@
 // asset. Also bump the ?v= query strings in index.html to match.
 // (V8.0 final pass: unified to v8.0.0. The value must
 // stay plain semver vX.Y.Z: tests/pwa.test.js asserts that shape.)
-// v8.0.31 (2026-12-23): Sources & Verification page (proof of 4,252 + honest
-// unknown counts), linked from stats strip/footer/about. Cache bump ?v= 34 -> 35.
+// v8.0.31 (2026-12-23, polish fold-in 2026-12-25): Sources & Verification
+// page (proof of 4,252 + honest unknown counts), venom round 4 copy
+// (1,810 / 2,143 / 299; 319 verified + 374 species-level sourced + 3,260
+// inferred + 299 unknown = 4,252), Desert Sand selection/scrollbar polish.
+// This comment change ships with the remaining v8.0.31 batches so the
+// worker updates and re-precaches index.html/style.css fresh. ?v=36.
 // v8.0.29 (2026-12-23): species/index.html stale ?v=30 assets fixed (Cloudflare
 // profile hang), auth.js depth-proof supabase.js path. Cache bump ?v= 33 -> 34.
 // v8.0.28 (2026-12-23): venom round 3 copy (seed 010 applied) — strip

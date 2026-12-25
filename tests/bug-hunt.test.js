@@ -70,6 +70,7 @@ async function run() {
     index.includes('common name for 3,556') && index.includes('recorded countries for 3,926')
     && index.includes('IUCN conservation category for 3,169')
     && index.includes('1,810 + 2,143 + 299 = 4,252 checklist species')
+    && index.includes('species-level sourced for 374 more') && !index.includes('species-level sourced for 320 more')
     && index.includes('inferred from family or genus for 3,260 more')
     && index.includes('3,223 checklist species have a verified photo; 1,029 do not yet')
     && index.includes('Reptile Database (CC BY, via ChecklistBank)')

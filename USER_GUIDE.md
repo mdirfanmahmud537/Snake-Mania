@@ -1,4 +1,4 @@
-# Snake Mania Premium — User Guide (v8.0.20)
+# Snake Mania Premium — User Guide (v8.0.31)
 
 How to use your account, the community, and your data. Everything here
 describes what the site actually does — nothing is faked, and nothing

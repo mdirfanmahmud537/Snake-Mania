@@ -1,6 +1,6 @@
 # Snake Mania Premium — The Living Snake Encyclopedia
 
-**Developed by Md Irfan Mahmud · Version 8.0.23** (service-worker cache `v8.0.23`)
+**Developed by Md Irfan Mahmud · Version 8.0.31** (service-worker cache `v8.0.31`, asset `?v=36`)
 
 ![Snake Mania](og-image.png)
 
@@ -18,12 +18,12 @@ A responsive, animated snake encyclopedia: **4,252 recognised living snake speci
 - **Species profiles (326 fully profiled)** — tap any card to open the detail view: venom banner + meter, length, habitat, diet, behaviour, activity, conservation, Bangla name (15 species), references, related species, shareable link (`#species/king-cobra`). 326 static species pages (the fully profiled set) with unique titles, JSON-LD, canonical + OG tags.
 - **Compare any 2 of the 326 fully profiled snakes** — side-by-side table (venom, length, diet, family, …).
 - **Snake Quiz** — Beginner (5) / Intermediate (5) / Expert (8) + Daily challenge, 8 question types, explanation after every answer, local history (20 runs), best per difficulty, 7 badges, streaks. Verified (server-scored) quiz sessions exist in the database (migration 007); the local quiz is practice only.
-- **World atlas** — self-hosted Leaflet dark map (no tile server), 95 curated-set country markers, popups, searchable country directory, Bangladesh explorer (33 curated species). Offline fallback shows the directory.
+- **World atlas** — self-hosted Leaflet dark map (no tile server), 95 curated-set country markers, popups, searchable country directory, Bangladesh explorer (34 profiled species recorded there; 89 confirmed nationally). Offline fallback shows the directory.
 - **Regions & taxonomy explorers** — 6 continent cards; taxonomy explorer covers all 33 checklist families / 551 genera, and the family tree draws the 326 fully profiled species (18 families / 107 genera).
 - **Native i18n** — UI chrome in 22 languages from the header (189/189 chrome keys in every language, including the venom-unknown labels), with RTL support and zero Google Translate requests. Full editorial + dynamic strings are translated for English and Bangla (513/513); the other 20 languages fall back to English for editorial/dynamic text, and species data stays in English. English/Bangla work offline from first visit; other languages work offline after first use.
 - **Desert Sand theme** — dark brown `#171310`, terracotta `#e07a4a`, sand gold `#f2d5a0`. Responsive from 320 px up; no horizontal overflow at 320/375/390/768/1024/1440/1920 (verified in a real browser).
 - **PWA** — installable (`manifest.webmanifest`, icons incl. maskable), service worker with revision-aware precache, offline page, install button, online/offline indicator. Never caches auth/API traffic.
-- **Backend (Supabase, live)** — sign up / sign in / Google OAuth / password reset, dashboard (favourites, collections, journal, learning progress, notifications), community (posts, saved posts, follow requests, reactions, moderation, followers-only visibility, nested replies, verified contributors), 1:1 messaging with read receipts, admin dashboard (atomic species publish flow with optimistic locking, roles via `user_roles`, suspension, audit logs, account-deletion queue), private storage buckets with signed URLs + EXIF stripping, server-side rate limits, trusted quiz sessions (server-picked questions, server-calculated scores). Migrations 001–024 applied to the hosted project; the live database holds 4,252 checklist species (4,259 rows incl. 7 legacy name rows) / 3,230 species rows with a verified photo (1,029 without) / 187 countries in the countries table (95 curated-set countries) / 33 checklist families. See [Honest status](#honest-status-of-live-features) for the live-test results and the known open issues.
+- **Backend (Supabase, live)** — sign up / sign in / Google OAuth / password reset, dashboard (favourites, collections, journal, learning progress, notifications), community (posts, saved posts, follow requests, reactions, moderation, followers-only visibility, nested replies, verified contributors), 1:1 messaging with read receipts, admin dashboard (atomic species publish flow with optimistic locking, roles via `user_roles`, suspension, audit logs, account-deletion queue), private storage buckets with signed URLs + EXIF stripping, server-side rate limits, trusted quiz sessions (server-picked questions, server-calculated scores). Migrations 001–025 applied to the hosted project; the live database holds 4,252 checklist species (4,259 rows incl. 7 legacy name rows) / 3,230 species rows with a verified photo (1,029 without) / 187 countries in the countries table (95 curated-set countries) / 33 checklist families. See [Honest status](#honest-status-of-live-features) for the live-test results and the known open issues.
 
 ## Tech stack
 
@@ -31,7 +31,7 @@ A responsive, animated snake encyclopedia: **4,252 recognised living snake speci
 |---|---|
 | Frontend | Vanilla HTML/CSS/JS (no framework; runs with no build step, `npm run build` assembles `dist/` for production) |
 | Data | `data.js` (326 fully profiled species, 700 KB) + `data/verification.json` (field-level evidence, schema v2) — live DB holds 4,252 species |
-| Backend | Supabase (PostgreSQL 16 + Auth + Storage + Realtime) — migrations `001`–`024` in `supabase/migrations/`; project `snake-menia` live since 2026-12-03 |
+| Backend | Supabase (PostgreSQL 16 + Auth + Storage + Realtime) — migrations `001`–`025` in `supabase/migrations/`; project `snake-menia` live since 2026-12-03 |
 | Tests | jsdom 31.0.1 (in-repo suites), PostgreSQL 16 (migration + RLS suites), Playwright 1.65.1 + axe-core (real-browser E2E) |
 | CI / deploy | GitHub Actions (`ci.yml`, `deploy-pages.yml`, `deploy-cloudflare.yml` — all Node 24; GitHub Pages + Cloudflare auto-deploy from `main`; the manual `deploy-cloudflare.yml` workflow is a fallback) |
 | Node | **≥ 22.22.2** (jsdom 31 requires it; CI uses Node 24 LTS) |
@@ -64,7 +64,7 @@ To deploy with a different base URL, pass it as the workflow's `site_base_url` i
 
 ## Release checklist
 
-Every release that changes a file the service worker precaches **MUST** bump `CACHE_VERSION` in `sw.js` (currently `v8.0.23`) — and bump the `?v=` query strings in the HTML pages together with it (the numbers differ by design: `?v=28` alongside cache `v8.0.23`). This rule exists because the v8.0.0 → v8.0.1 incident (2026-12-03) proved the failure mode: a fix that changed precached files (`script.js`, `auth.html`, `index.html`) shipped without a version bump, so browsers kept the old service worker and its old cache and kept serving the pre-fix pages (including a stale "Continue with Google" button) long after the fix was pushed. The worker only updates when `sw.js` itself changes, so no release that touches a precached asset may ship without a bump — no exceptions. (There is no automated test for this: a test that fails when `CACHE_VERSION` is unchanged while precached files changed cannot be written soundly — the check is a human step in this list.)
+Every release that changes a file the service worker precaches **MUST** bump `CACHE_VERSION` in `sw.js` (currently `v8.0.31`) — and bump the `?v=` query strings in the HTML pages together with it (the numbers differ by design: `?v=36` alongside cache `v8.0.31`). This rule exists because the v8.0.0 → v8.0.1 incident (2026-12-03) proved the failure mode: a fix that changed precached files (`script.js`, `auth.html`, `index.html`) shipped without a version bump, so browsers kept the old service worker and its old cache and kept serving the pre-fix pages (including a stale "Continue with Google" button) long after the fix was pushed. The worker only updates when `sw.js` itself changes, so no release that touches a precached asset may ship without a bump — no exceptions. (There is no automated test for this: a test that fails when `CACHE_VERSION` is unchanged while precached files changed cannot be written soundly — the check is a human step in this list.)
 
 Release steps:
 

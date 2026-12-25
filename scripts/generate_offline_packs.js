@@ -449,7 +449,8 @@ const manifest = {
   // curated data.js enrichment (rating/venom/countries/photos); the other
   // 3,933 checklist taxa have no common name / distribution in the packs.
   // Venom for 3,260 of those 3,933 is family/genus-inferred (seeds 006 +
-  // 008e + 010 mirrors above) and 320 are species-level sourced, matching
+  // 008e + 010 + 011 mirrors above) and 374 are species-level sourced
+  // (368 pack rows carry the basis; 6 round-2 rows keep NULL basis), matching
   // the hosted DB strip: 1,810 venomous / 2,143 non-venomous / 299 unknown.
   enrichedFromStatic: enrichedCount,
   // Snapshot provenance: which applied seeds this pack set mirrors, so the
@@ -535,11 +536,11 @@ manifest.withImage = checkWithImage;
 fs.writeFileSync(path.join(OUT_DIR, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n', 'utf8');
 if (enrichedCount !== 319) fail('enriched count is ' + enrichedCount + ', expected 319 (312 exact matches + 7 accepted-name renames)');
 // The packs must reproduce the hosted DB strip exactly (seeds
-// 006+008e+010): 1,810 venomous / 2,143 non-venomous / 299 unknown, of
-// which 3,260 inferred (1,469 family + 1,722 genus) and 314 pack rows
-// carry venom_basis species_sourced from seed 008e (the 6 round-2
-// species-level rows keep NULL basis in the packs, as in the seed; the
-// hosted total is 320 after migration 025's backfill). Drift fails.
+// 006+008e+010+011): 1,810 venomous / 2,143 non-venomous / 299 unknown,
+// of which 3,260 inferred (1,469 family + 1,791 genus) and 368 pack rows
+// carry venom_basis species_sourced (the 6 round-2 species-level rows
+// keep NULL basis in the packs, as in the seed; the hosted species-level
+// total is 374 = 368 + 6). 319 verified + 374 + 3,260 + 299 = 4,252.
 if (checkVenomous !== 1810 || checkNonVenomous !== 2143 || checkVenomUnknown !== 299) {
   fail('venom split is ' + checkVenomous + ' / ' + checkNonVenomous + ' / ' + checkVenomUnknown +
     ', expected 1810 / 2143 / 299 (hosted DB strip after seed 011)');
