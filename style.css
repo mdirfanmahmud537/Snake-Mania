@@ -1417,3 +1417,27 @@ body.page-myths .myth-grid{grid-template-columns:repeat(auto-fit,minmax(min(300p
 html{scrollbar-color:#c96f3f #1e1812;scrollbar-width:thin}
 ::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-track{background:#1e1812}::-webkit-scrollbar-thumb{background:#c96f3f;border-radius:999px;border:2px solid #1e1812}::-webkit-scrollbar-thumb:hover{background:#e07a4a}
 .stat-qualifier a{color:var(--gold);text-decoration:underline;text-underline-offset:3px}.stat-qualifier a:hover{color:var(--lime)}
+
+/* v8.0.32 mobile header + bottom-nav fix (2026-12-26 screenshots):
+   Online text was cut, Sign in wrapped inside a circle, bottom nav
+   overlapped card text. Compact header, dot-only status, pill sign-in,
+   body padding = nav height + safe-area. Desert Sand kept. */
+@media(max-width:760px){
+  .site-header .nav-wrap{gap:6px}
+  .site-header .brand{gap:7px;min-width:0;flex-shrink:1}
+  .brand-text{white-space:nowrap}
+  .menu-toggle{flex-shrink:0}
+  .site-header .lang-selector-btn{flex-shrink:0;white-space:nowrap}
+  .net-status{flex-shrink:0;margin-left:2px;max-width:14px;overflow:hidden;white-space:nowrap}
+  .auth-area{flex-shrink:0;margin-left:2px}
+  .auth-signin-btn,#authSigninBtn{white-space:nowrap;border-radius:999px;padding:8px 12px;min-height:40px;line-height:1}
+  body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+  .mobile-nav{padding-bottom:calc(6px + env(safe-area-inset-bottom,0px))}
+}
+@media(max-width:420px){
+  .brand-text{font-size:13px;letter-spacing:.08em}
+  .brand-mark{width:34px;height:34px;border-radius:11px}
+  .auth-signin-btn,#authSigninBtn{padding:8px 10px;font-size:11px}
+}
+
+.scope-label{display:block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--gold);margin:2px 0 6px}
