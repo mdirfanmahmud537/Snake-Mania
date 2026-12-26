@@ -1,5 +1,12 @@
 # Changelog — Snake Mania Premium
 
+## v8.0.38 — 2026-12-26 (UI layout/localization)
+- Hero: Bengali number/word spacing, archive label above illustration, CTA flex-wrap/gap.
+- Cards equal-height flex column with actions pinned bottom; modal sticky media + metadata chips; quiz mode gap; snakebite 3x2 desktop grid.
+- Dark offline-pack select; footer Install/Back-to-top nowrap and subtitle restored on mobile.
+- Language panel scrolls without clipping Urdu; font preconnect/fallbacks; More/hero labels i18n (585 keys, en+bn complete); numerals re-render on language switch.
+- Tests: full suite 1101 passed + route-coverage fix re-run 40/0 (1102/0 effective); dist build clean.
+
 ## v8.0.34 — 2026-12-26 (deeper bug-audit round, local, not pushed)
 - Canonical/SEO: canonical/OG/JSON-LD/sitemap URLs extensionless (Cloudflare direct 200, no .html 308); checklist sitemap + 404 redirect now /species/?slug= (one hop shorter); CSP hash recomputed. Guessed checklist .html URL still 404+JS redirect (no stubs/worker — decision).
 - i18n: locale generator source synced with current scope phrasing (319+3,933=4,252, 326 incl. 7 legacy) so regeneration no longer reverts non-English locales; fallback guards.
