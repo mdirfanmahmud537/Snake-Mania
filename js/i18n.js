@@ -138,6 +138,14 @@
     var font = LANGS[code] && LANGS[code].font;
     if (!font || fontsLoaded[font]) return;
     fontsLoaded[font] = true;
+    if (!document.querySelector('link[data-i18n-font-preconnect]')) {
+      ['https://fonts.googleapis.com', 'https://fonts.gstatic.com'].forEach(function (href) {
+        var pre = document.createElement('link');
+        pre.rel = 'preconnect'; pre.href = href; pre.crossOrigin = 'anonymous';
+        pre.setAttribute('data-i18n-font-preconnect', '1');
+        document.head.appendChild(pre);
+      });
+    }
     var link = document.createElement('link');
     link.rel = 'stylesheet';
     link.href = 'https://fonts.googleapis.com/css2?family=' + encodeURIComponent(font).replace(/%20/g, '+') + '&display=swap';
@@ -251,6 +259,18 @@
     }
   }
 
+  function applyNumbers(root) {
+    var els = root.querySelectorAll ? root.querySelectorAll('[data-i18n-number],[data-count]') : [];
+    els.forEach(function (el) {
+      var raw = el.getAttribute('data-i18n-number') || el.getAttribute('data-count');
+      var n = Number(raw);
+      if (!Number.isFinite(n)) return;
+      var pad = Number(el.getAttribute('data-i18n-pad') || 0);
+      try { el.textContent = new Intl.NumberFormat(currentLang, pad ? { minimumIntegerDigits: pad, useGrouping: false } : undefined).format(n); }
+      catch (e) { el.textContent = fmtNum(n); }
+    });
+  }
+
   function applyTo(root) {
     root = root || document.body;
     if (!root || !enDict) return;
@@ -267,6 +287,7 @@
     applyAttributes(root);
     applyReverse(root);
     applyTemplates();
+    applyNumbers(root);
   }
 
   function observe() {
