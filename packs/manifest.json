@@ -19,7 +19,7 @@
   "venomSpeciesSourcedBasisRows": 368,
   "venomSpeciesSourcedNullBasisRows": 6,
   "venomSpeciesSourcedTotal": 374,
-  "totalBytes": 5118305,
+  "totalBytes": 5118340,
   "families": [
     {
       "name": "Acrochordidae",
@@ -40,7 +40,7 @@
       "slug": "anomalepididae",
       "file": "packs/anomalepididae.json",
       "count": 23,
-      "bytes": 26032
+      "bytes": 26033
     },
     {
       "name": "Anomochilidae",
@@ -54,7 +54,7 @@
       "slug": "atractaspididae",
       "file": "packs/atractaspididae.json",
       "count": 68,
-      "bytes": 82855
+      "bytes": 82858
     },
     {
       "name": "Boidae",
@@ -75,7 +75,7 @@
       "slug": "colubridae",
       "file": "packs/colubridae.json",
       "count": 2210,
-      "bytes": 2627724
+      "bytes": 2627739
     },
     {
       "name": "Cyclocoridae",
@@ -131,7 +131,7 @@
       "slug": "leptotyphlopidae",
       "file": "packs/leptotyphlopidae.json",
       "count": 144,
-      "bytes": 162328
+      "bytes": 162332
     },
     {
       "name": "Loxocemidae",
@@ -208,7 +208,7 @@
       "slug": "typhlopidae",
       "file": "packs/typhlopidae.json",
       "count": 283,
-      "bytes": 307290
+      "bytes": 307302
     },
     {
       "name": "Uropeltidae",
