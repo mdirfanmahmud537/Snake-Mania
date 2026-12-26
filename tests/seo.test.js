@@ -1,5 +1,5 @@
 // SEO suite — Phase I (V4.0): static species pages, sitemap, robots, 404,
-// version unification (?v=38 / CACHE_VERSION v8.0.25).
+// version unification (?v=39 / CACHE_VERSION v8.0.25).
 // Covers: 326 species pages exist and match data.js slugs 1:1, sitemap
 // completeness + every loc resolves to a real file, unique titles/descriptions,
 // valid JSON-LD, canonical + OG tags, photo alt text, related/interactive
@@ -42,7 +42,8 @@ async function run() {
   c.check('sitemap contains no private pages (admin/auth/dashboard/community/messages)', leaked.length === 0, leaked.join(', '));
   const missing = locs.filter((l) => {
     const rel = l.replace(BASE + '/', '').split('?')[0];
-    return !fs.existsSync(path.join(DIR, rel === '' ? 'index.html' : rel));
+    const file = rel === '' ? 'index.html' : rel === 'species/' ? 'species/index.html' : rel + '.html';
+    return !fs.existsSync(path.join(DIR, file));
   });
   c.check('every sitemap loc resolves to a real file', missing.length === 0, missing.slice(0, 3).join(', '));
   c.check('sitemap lastmod present', sitemap.includes('<lastmod>2026-12-26</lastmod>'));
@@ -65,7 +66,7 @@ async function run() {
     titles.set(title, (titles.get(title) || []).concat(s.slug));
     descs.set(desc, (descs.get(desc) || []).concat(s.slug));
     if (!title.includes(s.name) || !title.includes(s.scientific)) missingCanon++;
-    if (!d.querySelector('link[rel="canonical"]')?.getAttribute('href')?.endsWith('/species/' + s.slug + '.html')) missingCanon++;
+    if (!d.querySelector('link[rel="canonical"]')?.getAttribute('href')?.endsWith('/species/' + s.slug)) missingCanon++;
     if (!d.querySelector('meta[property="og:title"]')) missingOg++;
     const ld = d.querySelector('script[type="application/ld+json"]');
     try {
@@ -132,9 +133,9 @@ async function run() {
   // Version-agnostic on purpose (same as pwa.test.js): the release process
   // bumps CACHE_VERSION, so pinning a literal version breaks on every bump.
   c.check('sw.js CACHE_VERSION is plain semver (vX.Y.Z)', /const CACHE_VERSION = 'v\d+\.\d+\.\d+'/.test(sw));
-  c.check('sw.js precache uses ?v=38', sw.includes('./style.css?v=38') && sw.includes('./script.js?v=38') && sw.includes('./data.js?v=38'));
+  c.check('sw.js precache uses ?v=39', sw.includes('./style.css?v=39') && sw.includes('./script.js?v=39') && sw.includes('./data.js?v=39'));
   c.check('sw.js precache includes auth.html', sw.includes("'./auth.html'"));
-  c.check('index footer stamp is v8.0.33', fs.readFileSync(path.join(DIR, 'index.html'), 'utf8').includes('v8.0.33'));
+  c.check('index footer stamp is v8.0.34', fs.readFileSync(path.join(DIR, 'index.html'), 'utf8').includes('v8.0.34'));
   c.check('generator passes node --check', (() => { try { execSync(`node --check ${path.join(DIR, 'scripts/generate_species_pages.js')}`); return true; } catch { return false; } })());
   c.check('generator is deterministic (re-run changes nothing)', (() => {
     const before = fs.readFileSync(path.join(DIR, 'species/king-cobra.html'), 'utf8');

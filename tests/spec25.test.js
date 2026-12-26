@@ -30,7 +30,7 @@ t('auth resend + no signin minlength',read('supabase/auth.js').includes('resendV
 t('dashboard import/export v2',read('dashboard.js').includes('schemaVersion: 2')&&read('dashboard.js').includes('Import my data (JSON)'));
 t('bangla first aid + collections keys',(()=>{const bn=JSON.parse(read('locales/bn.json'));return !!(bn.keys&&bn.keys['dynamic.firstAid.step2']&&bn.keys['dynamic.collections.bangladeshDesc']);})());
 t('bangladesh scope 34/326/89',index.includes('89 confirmed')&&script.includes('34 of 326 profiled species'));
-t('sitemap/robots canonical',read('sitemap.xml').includes('https://snake-menia.pages.dev/species/king-cobra.html')&&read('robots.txt').includes('Sitemap: https://snake-menia.pages.dev/sitemap.xml'));
+t('sitemap/robots canonical',read('sitemap.xml').includes('https://snake-menia.pages.dev/species/king-cobra')&&read('robots.txt').includes('Sitemap: https://snake-menia.pages.dev/sitemap.xml'));
 t('species page confidence legacy',read('species/king-cobra.html').includes('confidence-badge')&&read('species/milos-viper.html').includes('Legacy record'));
 return{pass,fail};}
 if(require.main===module)run().then(r=>process.exit(r.fail?1:0));

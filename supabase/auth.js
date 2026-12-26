@@ -11,6 +11,27 @@
 //   getUserRole(), migrateGuestFavourites(), migrateGuestCollections(),
 //   requestAccountDeletion()
 //
+// Token storage (audited 2026-12-26): persistSession keeps the access +
+// refresh token in localStorage under supabase-js's default key
+// (sb-<project-ref>-auth-token). A static site has no server to set an
+// httpOnly cookie, so any XSS on this origin could read the token; the
+// mitigations are the strict CSP on every page, no third-party scripts,
+// and textContent-only rendering of user data. sessionStorage was
+// rejected: it would sign users out on every tab close / PWA restart.
+// Do NOT rename the storage key — that silently signs everyone out.
+//
+// Flow type (audited 2026-12-26): pinned to 'implicit' below. PKCE is
+// technically feasible on a static site (the code verifier lives in
+// localStorage and detectSessionInUrl exchanges ?code=), but flipping
+// now would (a) break every already-sent implicit email link
+// ("Not a valid PKCE flow url"), and (b) break email verification /
+// password reset when the link is opened in a different browser or on
+// a phone, because the verifier only exists where the request started.
+// A safe PKCE move needs the Supabase email templates switched to
+// token_hash links (dashboard step) plus a live cross-device test.
+// auth-page.js already recognises ?code= callbacks and the
+// PASSWORD_RECOVERY event, so the flip stays a one-line change.
+//
 // Session rules:
 //   * getSession() handles an expired/invalid refresh token by signing out
 //     cleanly once and reporting { expired: true } — it never retries in a loop.
@@ -22,7 +43,11 @@
 
 (function () {
   'use strict';
-  var cfg = (window.SNAKE_MENIA_CONFIG || {});
+  // Read the config fresh on every use, never capture it at script load:
+  // pages load config.js and auth.js as separate deferred scripts, and a
+  // load-order slip (config after auth) used to leave cfg permanently
+  // empty — isConfigured() false forever with no error anywhere.
+  function getCfg() { return (typeof window !== 'undefined' && window.SNAKE_MENIA_CONFIG) || {}; }
   // Bundled locally (Phase 2): supabase/supabase.js is the vendored
   // @supabase/supabase-js 2.120.0 UMD — no CDN fetch, works offline-pinned.
   // Depth-proof: resolve supabase.js next to THIS script (auth.js or its
@@ -40,10 +65,20 @@
   var clientPromise = null;
   var initError = null;
   var initRetried = false;
+  // Last auth event seen by the recorder attached at client creation.
+  // PASSWORD_RECOVERY fires from detectSessionInUrl during client init,
+  // before any page can subscribe via onAuthChange() — recording it here
+  // is the only reliable way for auth.html to tell a recovery callback
+  // apart from a plain sign-in (required once PKCE links carry no
+  // type=recovery hash).
+  var lastAuthEvent = null;
 
   function isConfigured() {
+    var cfg = getCfg();
     return Boolean(cfg.supabaseUrl && cfg.supabaseAnonKey);
   }
+
+  function getLastAuthEvent() { return lastAuthEvent; }
 
   function getInitError() { return initError; }
 
@@ -61,10 +96,13 @@
     try {
       if (window.SnakeMeniaSite && typeof window.SnakeMeniaSite.getSiteBase === 'function') {
         var base = window.SnakeMeniaSite.getSiteBase();
-        if (base) return base;
+        // The deploy override / meta tag is trusted input, but a stray
+        // non-http(s) value must never become an auth redirect target.
+        if (base && /^https?:\/\//i.test(base)) return base;
       }
     } catch (e) { /* fall through to the legacy behaviour */ }
-    if (cfg.redirectBase) return String(cfg.redirectBase).replace(/\/$/, '');
+    var cfgBase = getCfg().redirectBase;
+    if (cfgBase && /^https?:\/\//i.test(String(cfgBase))) return String(cfgBase).replace(/\/$/, '');
     if (typeof window !== 'undefined' && window.location) return window.location.origin;
     return '';
   }
@@ -78,19 +116,28 @@
     clientPromise = new Promise(function (resolve, reject) {
       function make() {
         try {
+          var cfg = getCfg();
           client = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, {
-            auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+            auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'implicit' }
           });
+          try {
+            client.auth.onAuthStateChange(function (event) { lastAuthEvent = event; });
+          } catch (e) { /* recorder is best-effort; auth itself must not fail */ }
           resolve(client);
         } catch (e) { fail(e); }
       }
-      function fail(err) { initError = err; clientPromise = null; initRetried = false; reject(err); }
+      function fail(err) { initError = err; clientPromise = null; reject(err); }
       if (window.supabase && window.supabase.createClient) { make(); return; }
       function loadScript(onOk, onFail) {
         var s = document.createElement('script');
+        var settled = false;
+        // A stalled fetch (dead network, captive portal) fires neither
+        // onload nor onerror; without a timeout loadClient() — and every
+        // page awaiting restoreSession() — hangs forever.
+        var timer = setTimeout(function () { if (!settled) { settled = true; onFail(); } }, 10000);
         s.src = SUPABASE_JS_URL;
-        s.onload = onOk;
-        s.onerror = onFail;
+        s.onload = function () { if (!settled) { settled = true; clearTimeout(timer); onOk(); } };
+        s.onerror = function () { if (!settled) { settled = true; clearTimeout(timer); onFail(); } };
         document.head.appendChild(s);
       }
       loadScript(function () {
@@ -121,7 +168,7 @@
     // signup metadata — the database trigger always creates role 'user'
     // (see supabase/migrations/005_auth.sql).
     return sb.auth.signUp({
-      email: email, password: password,
+      email: String(email || '').trim(), password: password,
       options: { data: { display_name: String(displayName || '').trim().slice(0, 60) }, emailRedirectTo: authPageUrl() }
     });
   }
@@ -129,7 +176,7 @@
   async function signIn(email, password) {
     if (!isConfigured()) return { configured: false };
     var sb = await loadClient();
-    return sb.auth.signInWithPassword({ email: email, password: password });
+    return sb.auth.signInWithPassword({ email: String(email || '').trim(), password: password });
   }
 
   async function signInWithGoogle() {
@@ -150,8 +197,7 @@
   // Supabase dashboard AND flipped googleSignInEnabled in config.js.
   function isGoogleSignInEnabled() {
     try {
-      var cfg = (typeof window !== 'undefined' && window.SNAKE_MENIA_CONFIG) || {};
-      return cfg.googleSignInEnabled === true;
+      return getCfg().googleSignInEnabled === true;
     } catch (e) { return false; }
   }
 
@@ -179,7 +225,7 @@
   async function resendVerification(email) {
     if (!isConfigured()) return { configured: false };
     var sb = await loadClient();
-    return sb.auth.resend({ type: 'signup', email: email, options: { emailRedirectTo: authPageUrl() } });
+    return sb.auth.resend({ type: 'signup', email: String(email || '').trim(), options: { emailRedirectTo: authPageUrl() } });
   }
 
   async function resetPassword(email) {
@@ -187,7 +233,7 @@
     var sb = await loadClient();
     // Supabase appends #access_token=...&type=recovery; auth.html detects
     // that hash and shows the set-new-password form.
-    return sb.auth.resetPasswordForEmail(email, { redirectTo: authPageUrl() });
+    return sb.auth.resetPasswordForEmail(String(email || '').trim(), { redirectTo: authPageUrl() });
   }
 
   async function updatePassword(newPassword) {
@@ -197,8 +243,10 @@
   }
 
   function isRefreshTokenError(err) {
+    var code = String((err && err.code) || '');
+    if (/^refresh_token_(not_found|already_used|expired|revoked)$/.test(code)) return true;
     var m = String((err && err.message) || err || '');
-    return /invalid refresh token|refresh token (not found|expired|revoked)|refresh_token/i.test(m);
+    return /invalid refresh token|refresh token (not found|expired|revoked|already used)/i.test(m);
   }
 
   async function getSession() {
@@ -209,7 +257,10 @@
       if (isRefreshTokenError(res.error)) {
         // Expired/invalid session: sign out cleanly ONCE and report it.
         // No silent retry loop — the caller shows "session expired, sign in again".
-        try { await sb.auth.signOut(); } catch (e) { /* already signed out */ }
+        // scope:'local' — an expired token on THIS device must not
+        // revoke the user's sessions on every other device (the
+        // supabase-js default signOut scope is global).
+        try { await sb.auth.signOut({ scope: 'local' }); } catch (e) { /* already signed out */ }
         return { configured: true, session: null, expired: true };
       }
       throw res.error;
@@ -235,7 +286,7 @@
     var cancelled = false;
     loadClient().then(function (sb) {
       if (cancelled) return;
-      var sub = sb.auth.onAuthStateChange(function (_event, session) { cb(session); });
+      var sub = sb.auth.onAuthStateChange(function (event, session) { cb(session, event); });
       unsub = function () { sub.data.subscription.unsubscribe(); };
     }).catch(function () { /* client failed to load; nothing to subscribe to */ });
     return function () { cancelled = true; unsub(); };
@@ -249,6 +300,7 @@
   // the column no longer exists anywhere, so the fallback was dead code.)
   async function getUserRole(userId) {
     if (!isConfigured()) return { configured: false, role: null };
+    if (!userId) return { configured: true, role: 'user' };
     var sb = await loadClient();
     try {
       var r = await sb.from('user_roles').select('role').eq('user_id', userId).maybeSingle();
@@ -265,7 +317,11 @@
     var userRes = await sb.auth.getUser();
     var user = userRes.data && userRes.data.user;
     if (!user || !localIds || !localIds.length) return { configured: true, migrated: 0 };
-    var rows = localIds.map(function (species_id) { return { user_id: user.id, species_id: species_id }; });
+    // Dedupe: a duplicate id in one upsert batch makes Postgres reject
+    // the whole statement (ON CONFLICT cannot affect a row twice).
+    var uniqueIds = Array.from(new Set(localIds.filter(Boolean)));
+    if (!uniqueIds.length) return { configured: true, migrated: 0 };
+    var rows = uniqueIds.map(function (species_id) { return { user_id: user.id, species_id: species_id }; });
     var res = await sb.from('favourites').upsert(rows, { onConflict: 'user_id,species_id' });
     if (res.error) throw res.error;
     return { configured: true, migrated: rows.length };
@@ -286,7 +342,7 @@
       var c = localCollections[i] || {};
       var name = String(c.name || '').trim().slice(0, 60);
       if (!name) continue;
-      var ids = Array.isArray(c.speciesIds) ? c.speciesIds.filter(Boolean) : [];
+      var ids = Array.isArray(c.speciesIds) ? Array.from(new Set(c.speciesIds.filter(Boolean))) : [];
       var colId = null;
       var existing = await sb.from('collections').select('id').eq('user_id', user.id).eq('name', name).maybeSingle();
       if (!existing.error && existing.data) colId = existing.data.id;
@@ -319,13 +375,16 @@
     var res = await sb.from('profiles').update({
       deletion_requested: true,
       deletion_requested_at: new Date().toISOString()
-    }).eq('id', user.id);
+    }).eq('id', user.id).select('id');
     if (res.error) return { configured: true, requested: false, error: res.error.message };
+    // An update matching zero rows (profile row missing) is not a
+    // recorded request — never report success for it.
+    if (!res.data || !res.data.length) return { configured: true, requested: false, error: 'Profile not found — deletion request was not recorded.' };
     return { configured: true, requested: true };
   }
 
   window.SnakeMeniaAuth = {
-    isConfigured, loadClient, getInitError, redirectBase, authPageUrl,
+    isConfigured, loadClient, getInitError, getLastAuthEvent, redirectBase, authPageUrl,
     signUp, signIn, signInWithGoogle, signOut, resendVerification, resetPassword, updatePassword,
     getSession, restoreSession, onAuthChange, getUserRole,
     migrateGuestFavourites, migrateGuestCollections, requestAccountDeletion,

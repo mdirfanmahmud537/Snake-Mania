@@ -64,7 +64,7 @@ function makeMockSupabase() {
       signUp: async (args) => { calls.auth.push(['signUp', args && args.email]); return { data: { user: null, session: null }, error: null }; },
       signInWithPassword: async (args) => { calls.auth.push(['signInWithPassword', args && args.email]); return { data: { user: null, session: null }, error: null }; },
       signInWithOAuth: async (args) => { calls.auth.push(['signInWithOAuth', args && args.provider]); return { data: { url: null }, error: null }; },
-      signOut: async () => { calls.auth.push(['signOut']); return { error: null }; },
+      signOut: async (opts) => { calls.auth.push(['signOut', opts && opts.scope]); return { error: null }; },
       resetPasswordForEmail: async (email) => { calls.auth.push(['resetPasswordForEmail', email]); return { data: {}, error: null }; },
       updateUser: async (attrs) => { calls.auth.push(['updateUser']); return { data: { user: null }, error: null }; },
       onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }),
@@ -81,8 +81,8 @@ function makeMockSupabase() {
   };
   return {
     calls,
-    createClient(url, key) {
-      calls.createClient.push({ url, hasKey: typeof key === 'string' && key.length > 0 });
+    createClient(url, key, opts) {
+      calls.createClient.push({ url, hasKey: typeof key === 'string' && key.length > 0, flowType: opts && opts.auth && opts.auth.flowType });
       return client;
     },
   };
@@ -210,8 +210,8 @@ async function run() {
     const authHtml = fs.readFileSync(dir + 'auth.html', 'utf8');
     const idxHtml = fs.readFileSync(dir + 'index.html', 'utf8');
     check('source: auth forms still carry hidden in markup (index + auth page)',
-      /id="authSignupForm" class="auth-form" hidden/.test(idxHtml) && /id="authForgotForm" class="auth-form" hidden/.test(idxHtml)
-      && /id="authSignupForm" class="auth-form" hidden/.test(authHtml) && /id="authForgotForm" class="auth-form" hidden/.test(authHtml));
+      /id="authSignupForm" class="auth-form"[^>]* hidden/.test(idxHtml) && /id="authForgotForm" class="auth-form"[^>]* hidden/.test(idxHtml)
+      && /id="authSignupForm" class="auth-form"[^>]* hidden/.test(authHtml) && /id="authForgotForm" class="auth-form"[^>]* hidden/.test(authHtml));
   }
 
   // ---- 1. index.html loads clean, unconfigured ----
@@ -434,6 +434,63 @@ async function run() {
     check('resend after reset calls resetPassword again (never signup resend)',
       resets === 2 && verifies === 0 && /Password-reset email resent/.test(document.getElementById('authResendError').textContent),
       'resets=' + resets + ' verifies=' + verifies + ' msg=' + document.getElementById('authResendError').textContent);
+  }
+
+  // ---- 6d. audit fixes: flow pin, local-scope expiry, tab keyboard,
+  // show-password state, PKCE ?code= handling, email validation ----
+  {
+    const { window, document, mock } = bootIndex(null, { config: 'real', mockSupabase: true });
+    await sleep(300);
+    check('audit: flowType is pinned to implicit (PKCE flip is a deliberate, documented step)',
+      mock.calls.createClient.length === 1 && mock.calls.createClient[0].flowType === 'implicit',
+      JSON.stringify(mock.calls.createClient));
+    check('audit: getLastAuthEvent is exposed', typeof window.SnakeMeniaAuth.getLastAuthEvent === 'function');
+  }
+  {
+    const { window, document } = bootPage('auth.html', null, { config: 'real', mockSupabase: true });
+    await sleep(400);
+    const tabs = [...document.querySelectorAll('[data-auth-tab]')];
+    check('audit: tabs carry aria-controls + roving tabindex',
+      tabs.every((t) => t.getAttribute('aria-controls')) &&
+      tabs[0].tabIndex === 0 && tabs[1].tabIndex === -1 && tabs[2].tabIndex === -1);
+    check('audit: auth forms are labelled tabpanels',
+      document.getElementById('authSigninForm').getAttribute('role') === 'tabpanel' &&
+      document.getElementById('authSigninForm').getAttribute('aria-labelledby') === 'authTabSignin');
+    check('audit: error regions are role=alert and inputs describe by them',
+      document.getElementById('authSigninError').getAttribute('role') === 'alert' &&
+      document.getElementById('authSigninEmail').getAttribute('aria-describedby') === 'authSigninError');
+    tabs[0].dispatchEvent(new window.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }));
+    check('audit: ArrowRight moves to and selects the next tab',
+      document.getElementById('authSignupForm').hidden === false &&
+      tabs[1].getAttribute('aria-selected') === 'true' && tabs[1].tabIndex === 0 &&
+      document.activeElement === tabs[1]);
+    const pwBtn = document.querySelector('[data-show-pw="authSignupPassword"]');
+    pwBtn.click();
+    check('audit: show-password toggles type + aria-pressed + label',
+      document.getElementById('authSignupPassword').type === 'text' &&
+      pwBtn.getAttribute('aria-pressed') === 'true' &&
+      pwBtn.getAttribute('aria-label') === 'Hide password');
+    // Invalid email is rejected client-side with a specific message.
+    document.getElementById('authSignupEmail').value = 'not-an-email';
+    document.getElementById('authSignupPassword').value = 'password123';
+    document.getElementById('authSignupForm').dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true }));
+    await sleep(50);
+    check('audit: invalid signup email gets a specific message',
+      /valid email/.test(document.getElementById('authSignupError').textContent),
+      document.getElementById('authSignupError').textContent);
+  }
+  {
+    // PKCE-style callback with no session (e.g. link opened in another
+    // browser): explained, and the code is stripped from the URL.
+    const pkceBoot = bootPage('auth.html', 'http://localhost/auth.html?code=abc123&keep=1',
+      { config: 'real', mockSupabase: true });
+    await sleep(400);
+    const signinErr = pkceBoot.document.getElementById('authSigninError');
+    check('audit: ?code= callback without a session is explained, not silent',
+      /different browser or on another device/.test(signinErr.textContent), signinErr.textContent);
+    check('audit: ?code= is stripped from the URL, unrelated params kept',
+      !/code=/.test(pkceBoot.window.location.search) && /keep=1/.test(pkceBoot.window.location.search),
+      pkceBoot.window.location.search);
   }
 
   // ---- 7. migration SQL sanity: no role from metadata, triggers present ----

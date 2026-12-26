@@ -28,14 +28,14 @@ async function run() {
     const LEGACY = ['gray-rat-snake', 'milos-viper', 'tawny-cat-snake', 'red-banded-snake',
       'malayan-wolf-snake', 'black-tiger-snake', 'stimsons-python'];
     const xml = fs.readFileSync(path.join(DIR, 'sitemap.xml'), 'utf8');
-    const dynamic = [...xml.matchAll(/species\/index\.html\?slug=([a-z0-9-]+)/g)].map((m) => m[1]);
+    const dynamic = [...xml.matchAll(/species\/\?slug=([a-z0-9-]+)/g)].map((m) => m[1]);
     checklistSlugs = [...dynamic, ...[...profiled].filter((s) => !LEGACY.includes(s))];
   }
   c.check('staging checklist has 4252 slugs', checklistSlugs.length === 4252, String(checklistSlugs.length));
   c.check('no duplicate checklist slugs', new Set(checklistSlugs).size === checklistSlugs.length);
 
   // Every checklist slug resolves: static page OR dynamic template route
-  // (species/index.html?slug=, reached directly or via the 404 redirect).
+  // (species/?slug=, reached directly or via the 404 redirect).
   const templateExists = fs.existsSync(path.join(DIR, 'species', 'index.html'));
   c.check('dynamic species template exists', templateExists);
   const unresolved = checklistSlugs.filter((slug) =>
@@ -75,18 +75,18 @@ async function run() {
   c.check('404 redirect matches species URLs case-insensitively',
     script.includes('/species/') && script.includes('/i') && script.includes('toLowerCase()'));
   c.check('404 redirect targets dynamic template',
-    script.includes('/species/index.html?slug='));
+    script.includes('/species/?slug='));
   const redirect = (pathname) => {
     const m = pathname.match(/^(.*)\/species\/([a-z0-9-]+)(?:\.html)?\/?$/i);
-    return m ? m[1] + '/species/index.html?slug=' + encodeURIComponent(m[2].toLowerCase()) : null;
+    return m ? m[1] + '/species/?slug=' + encodeURIComponent(m[2].toLowerCase()) : null;
   };
   c.check('checklist static URL redirects (Cloudflare base)',
-    redirect('/species/acanthophis-cryptamydros.html') === '/species/index.html?slug=acanthophis-cryptamydros');
+    redirect('/species/acanthophis-cryptamydros.html') === '/species/?slug=acanthophis-cryptamydros');
   c.check('checklist static URL redirects (GitHub Pages base)',
     redirect('/Snake-Mania/species/acanthophis-cryptamydros.html') ===
-    '/Snake-Mania/species/index.html?slug=acanthophis-cryptamydros');
+    '/Snake-Mania/species/?slug=acanthophis-cryptamydros');
   c.check('uppercase/no-extension species URL redirects',
-    redirect('/species/King-Cobra') === '/species/index.html?slug=king-cobra');
+    redirect('/species/King-Cobra') === '/species/?slug=king-cobra');
   c.check('non-species path does not redirect', redirect('/nope.html') === null);
 
   // js/404.js stays in sync (precached legacy copy).
@@ -104,27 +104,27 @@ async function run() {
   // hashed names and build_dist rewrites only the current ?v=, so the
   // profile scripts 404ed on Cloudflare. Every ?v= in the dynamic
   // template, static species pages and top-level HTML must be current.
-  const CURRENT_V = '38';
+  const CURRENT_V = '39';
   const template = fs.readFileSync(path.join(DIR, 'species', 'index.html'), 'utf8');
   const templateVs = [...template.matchAll(/\?v=(\d+)/g)].map((m) => m[1]);
   c.check('species/index.html assets all use current ?v=' + CURRENT_V,
     templateVs.length >= 6 && templateVs.every((v) => v === CURRENT_V), templateVs.join(','));
-  c.check('species/index.html footer is v8.0.33', template.includes('v8.0.33'));
+  c.check('species/index.html footer is v8.0.34', template.includes('v8.0.34'));
   const topHtml = fs.readdirSync(DIR).filter((f) => f.endsWith('.html'));
   const speciesHtmlFiles = fs.readdirSync(path.join(DIR, 'species')).filter((f) => f.endsWith('.html'));
   const staleV = [];
   for (const f of topHtml) {
     const html = fs.readFileSync(path.join(DIR, f), 'utf8');
-    if (/\?v=(?!38\b)\d+/.test(html)) staleV.push(f);
+    if (/\?v=(?!39\b)\d+/.test(html)) staleV.push(f);
   }
   for (const f of speciesHtmlFiles) {
     const html = fs.readFileSync(path.join(DIR, 'species', f), 'utf8');
-    if (/\?v=(?!38\b)\d+/.test(html)) staleV.push('species/' + f);
+    if (/\?v=(?!39\b)\d+/.test(html)) staleV.push('species/' + f);
   }
   c.check('no stale ?v= in species/top-level HTML', staleV.length === 0, staleV.slice(0, 5).join(', '));
   const staleFooter = speciesHtmlFiles.filter((f) => f !== 'index.html' &&
-    !fs.readFileSync(path.join(DIR, 'species', f), 'utf8').includes('v8.0.33'));
-  c.check('all 326 static species footers are v8.0.33', staleFooter.length === 0,
+    !fs.readFileSync(path.join(DIR, 'species', f), 'utf8').includes('v8.0.34'));
+  c.check('all 326 static species footers are v8.0.34', staleFooter.length === 0,
     staleFooter.slice(0, 5).join(', '));
   // auth.js must resolve supabase.js relative to itself, not the page.
   const authSrc = fs.readFileSync(path.join(DIR, 'supabase', 'auth.js'), 'utf8');
@@ -153,9 +153,9 @@ async function run() {
   const sitemap = fs.readFileSync(path.join(DIR, 'sitemap.xml'), 'utf8');
   const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
   const inSitemap = new Set(locs.map((l) => {
-    const dyn = l.match(/species\/index\.html\?slug=([a-z0-9-]+)$/);
+    const dyn = l.match(/species\/\?slug=([a-z0-9-]+)$/);
     if (dyn) return dyn[1];
-    const stat = l.match(/species\/([a-z0-9-]+)\.html$/);
+    const stat = l.match(/species\/([a-z0-9-]+)$/);
     return stat ? stat[1] : null;
   }).filter(Boolean));
   const missingFromSitemap = checklistSlugs.filter((slug) => !inSitemap.has(slug));
@@ -204,7 +204,7 @@ async function run() {
     } catch (e) { ok = false; out = e.stdout || ''; err = e.stderr || String(e); }
     c.check('generator runs without staging_4252.json (CI checkout)', ok, err.slice(0, 200));
     const genSitemap = fs.readFileSync(path.join(tmp, 'sitemap.xml'), 'utf8');
-    const genDynamic = [...genSitemap.matchAll(/species\/index\.html\?slug=([a-z0-9-]+)/g)].map((m) => m[1]);
+    const genDynamic = [...genSitemap.matchAll(/species\/\?slug=([a-z0-9-]+)/g)].map((m) => m[1]);
     c.check('fallback sitemap keeps all 3933 checklist URLs', genDynamic.length === 3933,
       String(genDynamic.length));
     c.check('fallback sitemap has no duplicate checklist slugs',

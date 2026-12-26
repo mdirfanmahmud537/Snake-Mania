@@ -17,7 +17,11 @@ const RENAME = [
   'supabase/auth.js', 'supabase/sync.js', 'supabase/storage.js', 'supabase/site_config.js',
   'supabase/pagination.js', 'js/species-page.js',
 ];
-const KEEP_NAME = ['data.js', 'js/i18n.js', 'js/language-selector.js', 'js/atlas.js', 'assets/leaflet/leaflet.css', 'js/capacitor.js'];
+const KEEP_NAME = ['data.js', 'js/i18n.js', 'js/language-selector.js', 'js/atlas.js', 'assets/leaflet/leaflet.css', 'js/capacitor.js',
+  'js/404.js', 'js/ai-scanner.js', 'js/anatomy.js', 'js/auth-check.js', 'js/auth-page.js',
+  'js/battle.js', 'js/ecosystem.js', 'js/evolution.js', 'js/font-loader.js', 'js/install-page.js',
+  'js/leaderboard.js', 'js/museum.js', 'js/myths.js', 'js/nav-toggle.js', 'js/passport.js',
+  'js/time-machine.js', 'js/venom-lab.js'];
 const COPY_AS_IS = ['assets/leaflet/leaflet.js', 'supabase/config.js', 'supabase/supabase.js', 'data/countries-110m.geojson'];
 const PINNED = [
   "navigator.serviceWorker.register('sw.js')",
@@ -28,7 +32,7 @@ const PINNED = [
   'startQuiz',
   'computeStreak',
   'quizStart',
-  "import('./js/atlas.js?v=38')",
+  "import('./js/atlas.js?v=39')",
   'SNAKES',
 ];
 
@@ -48,7 +52,7 @@ async function run() {
   const all = [...RENAME, ...KEEP_NAME, ...COPY_AS_IS];
 
   // 2. Manifest completeness + shape.
-  c.check('manifest lists all 22 bundled files', all.every((f) => typeof files[f] === 'string'), Object.keys(files).length + ' entries');
+  c.check('manifest lists all bundled files', all.every((f) => typeof files[f] === 'string'), Object.keys(files).length + ' entries');
   c.check('manifest hashes are full sha256 hex', all.every((f) => /^[0-9a-f]{64}$/.test(manifest.hashes[f] || '')), '');
   c.check('manifest has no timestamp (reproducible builds)', !('generatedAt' in manifest) && !('timestamp' in manifest) && !JSON.stringify(manifest).includes('2026'), '');
   c.check('bundle saves >200 KB', manifest.savedBytes > 200000, manifest.savedBytes + ' bytes');

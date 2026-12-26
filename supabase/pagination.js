@@ -175,7 +175,9 @@
       conservation: row.conservation || '',
       countries: countryNames,
       continents: continents,
-      image: primary ? primary.url : null,
+      // CSP img-src is https-only: 35 GBIF/Field Museum rows carry http://
+      // URLs that the browser blocks as mixed content, so upgrade on ingest.
+      image: primary && primary.url ? String(primary.url).replace(/^http:\/\//i, 'https://') : null,
       imageCredit: primary ? (primary.credit || null) : null,
       imageLicense: primary ? (primary.license || null) : null,
       imageSource: primary ? (primary.source_url || null) : null,
@@ -277,8 +279,8 @@
   function normalizeOpts(opts) {
     opts = opts || {};
     return {
-      page: Math.max(1, opts.page || 1),
-      pageSize: Math.min(100, Math.max(1, opts.pageSize || DEFAULT_PAGE_SIZE)),
+      page: Math.max(1, Math.floor(Number(opts.page)) || 1),
+      pageSize: Math.min(100, Math.max(1, Math.floor(Number(opts.pageSize)) || DEFAULT_PAGE_SIZE)),
       search: String(opts.search || '').trim(),
       family: String(opts.family || ''),
       category: String(opts.category || ''),
@@ -458,7 +460,11 @@
     if (o.rating === 'high' && !(r.rating >= 4)) return false;
     if (o.rating === 'mild' && !(r.rating >= 1 && r.rating <= 2)) return false;
     if (o.rating === 'unknown' && !(r.rating === null || r.rating === undefined)) return false;
-    if (o.venomType === '__none__' && (r.venom || []).length) return false;
+    // 'No venom' means verified non-venomous (rating 0, no inferred basis,
+    // no venom types) — an empty venom array alone also matches every
+    // inferred-venomous and venom-unknown checklist row, which must never
+    // be presented as having no venom.
+    if (o.venomType === '__none__' && !(r.rating === 0 && !r.venomBasis && !(r.venom || []).length)) return false;
     if (o.venomType && o.venomType !== '__none__' && (r.venom || []).indexOf(o.venomType) === -1) return false;
     if (o.photo === 'has' && !r.image) return false;
     if (o.photo === 'none' && r.image) return false;
@@ -468,7 +474,7 @@
       if (!recorded) return false;
     }
     if (o.search) {
-      var hay = [r.name, r.scientific, r.family, r.genus, r.category]
+      var hay = [r.name, r.scientific, r.family, r.genus, r.category, r.bangla || '']
         .concat(r.altNames || []).join(' ').toLowerCase();
       if (hay.indexOf(o.search.toLowerCase()) === -1) return false;
     }
@@ -605,7 +611,9 @@
     else if (o.rating === 'high') q = q.gte('rating', 4);
     else if (o.rating === 'mild') q = q.gte('rating', 1).lte('rating', 2);
     else if (o.rating === 'unknown') q = q.is('rating', null);
-    if (o.venomType === '__none__') q = q.eq('venom', '{}');
+    // See packRowMatches: 'No venom' is verified rating 0 only, never
+    // merely an empty venom-type array (inferred/unknown rows have one too).
+    if (o.venomType === '__none__') q = q.eq('venom', '{}').eq('rating', 0).is('venom_basis', null);
     else if (o.venomType) q = q.contains('venom', [o.venomType]);
     if (o.country) q = q.eq('species_countries.country_code', o.country);
     if (o.photo === 'none') q = q.is('species_images', null);
@@ -699,7 +707,8 @@
     var imagesBySpecies = await fetchPageImages(sb, ids);
     // Recorded countries for the page rows, so browse cards show the
     // enriched distribution instead of "Range not yet verified" for the
-    // 3,926 checklist species that have recorded countries (seed 007/008).
+    // 3,926 checklist-only species that have recorded countries (seed 007/008;
+    // 4,245 of all 4,252 checklist species have a recorded country).
     var countriesBySpecies = {};
     var countryByCode = {};
     try {
@@ -878,7 +887,7 @@
           else if (sp.rating === 0) bucket.non++;
           else if (sp.rating <= 2) bucket.mild++;
           else bucket.venomous++;
-          if (sp.venom_basis) bucket.inferred++;
+          if (sp.venom_basis === 'family_inferred' || sp.venom_basis === 'genus_inferred') bucket.inferred++;
           if (['Critically Endangered','Endangered','Vulnerable'].indexOf(sp.conservation) >= 0) bucket.atRisk++;
         });
         if (rows.length < 1000) break;

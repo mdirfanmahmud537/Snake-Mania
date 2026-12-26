@@ -20,12 +20,12 @@
 // asset. Also bump the ?v= query strings in index.html to match.
 // (V8.0 final pass: unified to v8.0.0. The value must
 // stay plain semver vX.Y.Z: tests/pwa.test.js asserts that shape.)
-// v8.0.33 (2026-12-23, polish fold-in 2026-12-25): Sources & Verification
+// v8.0.34 (2026-12-23, polish fold-in 2026-12-25): Sources & Verification
 // page (proof of 4,252 + honest unknown counts), venom round 4 copy
 // (1,810 / 2,143 / 299; 319 verified + 374 species-level sourced + 3,260
 // inferred + 299 unknown = 4,252), Desert Sand selection/scrollbar polish.
-// This comment change ships with the remaining v8.0.33 batches so the
-// worker updates and re-precaches index.html/style.css fresh. ?v=38.
+// This comment change ships with the remaining v8.0.34 batches so the
+// worker updates and re-precaches index.html/style.css fresh. ?v=39.
 // v8.0.29 (2026-12-23): species/index.html stale ?v=30 assets fixed (Cloudflare
 // profile hang), auth.js depth-proof supabase.js path. Cache bump ?v= 33 -> 34.
 // v8.0.28 (2026-12-23): venom round 3 copy (seed 010 applied) — strip
@@ -159,7 +159,7 @@
 // Apple/Amazon buttons) long after the fix was pushed. The worker only
 // updates when sw.js itself changes, so EVERY release that touches a
 // precached asset must bump this — no exceptions.
-const CACHE_VERSION = 'v8.0.33';
+const CACHE_VERSION = 'v8.0.34';
 const CACHE_PREFIX = 'snake-menia-';
 const STATIC_CACHE = 'snake-menia-v4-static-' + CACHE_VERSION;
 // The runtime cache name is STABLE across releases (no CACHE_VERSION):
@@ -174,16 +174,16 @@ const RUNTIME_CACHE = 'snake-menia-v4-runtime';
 const RUNTIME_MAX_ENTRIES = 300;
 const MAX_CACHEABLE_BYTES = 5 * 1024 * 1024; // 5 MB — never cache anything larger
 
-// Revision-aware precache. The ?v=38 strings MUST match the HTML pages exactly.
-// All pages now load style.css/data.js with ?v=38 (V4.0 Phase I unification),
+// Revision-aware precache. The ?v=39 strings MUST match the HTML pages exactly.
+// All pages now load style.css/data.js with ?v=39 (V4.0 Phase I unification),
 // so no unversioned duplicates are precached. Species pages (species/*.html)
 // are NOT precached (326 files) — they are runtime-cached on first visit.
 const PRECACHE_URLS = [
   './',
   './index.html',
-  './style.css?v=38',
-  './script.js?v=38',
-  './data.js?v=38',
+  './style.css?v=39',
+  './script.js?v=39',
+  './data.js?v=39',
   './manifest.webmanifest',
   './offline.html',
   './404.html',
@@ -211,24 +211,24 @@ const PRECACHE_URLS = [
   // Phase 2: the vendored Supabase UMD + the Capacitor bridge are same-origin
   // public assets — precache them so auth + native wiring work offline.
   './supabase/supabase.js',
-  './js/capacitor.js?v=38',
+  './js/capacitor.js?v=39',
   // Track C: the DB-first paginated loader + the dynamic species template
   // + the offline-pack manifest, so paginated browsing and per-family
   // offline packs work without a network round-trip. The 404 redirect
   // (js/404.js) sends missing species URLs to the dynamic template.
-  './supabase/pagination.js?v=38',
+  './supabase/pagination.js?v=39',
   './species/index.html',
-  './js/species-page.js?v=38',
-  './js/site-stats.js?v=38',
+  './js/species-page.js?v=39',
+  './js/site-stats.js?v=39',
   './js/404.js',
   './packs/manifest.json',
   // Self-hosted atlas (V8.0): local Leaflet + atlas module + Natural Earth
   // GeoJSON. No tile server, no API key — these are same-origin public
   // assets, safe to precache for offline map use.
-  './assets/leaflet/leaflet.css?v=38',
-  './assets/leaflet/leaflet.js?v=38',
-  './js/atlas.js?v=38',
-  './data/countries-110m.geojson?v=38',
+  './assets/leaflet/leaflet.css?v=39',
+  './assets/leaflet/leaflet.js?v=39',
+  './js/atlas.js?v=39',
+  './data/countries-110m.geojson?v=39',
   // Local snake photos (V8.0 image repair): the manifest + the designed
   // no-photo placeholder are precached so the photo system works offline.
   // The 648 hosted photos themselves are runtime-cached on first view
@@ -239,8 +239,8 @@ const PRECACHE_URLS = [
   // Native i18n (V8.0): core + selector + the two complete dictionaries
   // (en + bn) are precached so language switching works offline. The other
   // 20 dictionaries are runtime-cached on first use (same-origin .json).
-  './js/i18n.js?v=38',
-  './js/language-selector.js?v=38',
+  './js/i18n.js?v=39',
+  './js/language-selector.js?v=39',
   './locales/en.json',
   './locales/bn.json',
   // Round 2 Universe pages (Phases 5-7) and the Phase 3 page scripts that
@@ -248,35 +248,35 @@ const PRECACHE_URLS = [
   // offline on first visit. Script URLs match the src attributes in the
   // pages exactly (the ?v=1 and unversioned strings are per-page, by design).
   './battle.html',
-  './js/battle.js?v=38',
+  './js/battle.js?v=39',
   './venom-lab.html',
-  './js/venom-lab.js?v=38',
+  './js/venom-lab.js?v=39',
   './evolution.html',
-  './js/evolution.js?v=38',
+  './js/evolution.js?v=39',
   './time-machine.html',
-  './js/time-machine.js?v=38',
+  './js/time-machine.js?v=39',
   './museum.html',
-  './js/museum.js?v=38',
+  './js/museum.js?v=39',
   './ecosystem.html',
-  './js/ecosystem.js?v=38',
+  './js/ecosystem.js?v=39',
   './myths.html',
-  './js/myths.js?v=38',
+  './js/myths.js?v=39',
   './passport.html',
-  './js/passport.js?v=38',
+  './js/passport.js?v=39',
   './ai-scanner.html',
-  './js/ai-scanner.js?v=38',
+  './js/ai-scanner.js?v=39',
   './anatomy.html',
-  './js/anatomy.js?v=38',
+  './js/anatomy.js?v=39',
   './leaderboard.html',
-  './js/leaderboard.js?v=38',
+  './js/leaderboard.js?v=39',
   './js/font-loader.js',
   './js/auth-check.js',
-  './js/auth-page.js?v=38',
-  './js/nav-toggle.js?v=38',
-  './js/install-page.js?v=38',
+  './js/auth-page.js?v=39',
+  './js/nav-toggle.js?v=39',
+  './js/install-page.js?v=39',
   // Passport and dashboard offline auth: the Supabase sync module and the
   // site config the passport page loads (config.js and auth.js are above).
-  './supabase/sync.js?v=38',
+  './supabase/sync.js?v=39',
   './supabase/site_config.js',
   './supabase/storage.js',
 ];
@@ -293,9 +293,9 @@ const CORE_PRECACHE_URLS = [
   './index.html',
   './offline.html',
   './404.html',
-  './style.css?v=38',
-  './script.js?v=38',
-  './data.js?v=38',
+  './style.css?v=39',
+  './script.js?v=39',
+  './data.js?v=39',
   './manifest.webmanifest',
 ];
 
@@ -312,6 +312,14 @@ const CROSS_ORIGIN_ALLOWLIST = [
   { host: /(^|\.)wikimedia\.org$/, types: /^image\// },
   { host: /(^|\.)inaturalist\.org$/, types: /^image\// },
   { host: /^inaturalist-open-data\.s3\.amazonaws\.com$/, types: /^image\// },
+  // Verified-photo hosts beyond Wikimedia/iNaturalist (GBIF specimens) and
+  // the flag CDN — without these, those photos/flags never runtime-cache
+  // and vanish offline even after being viewed online.
+  { host: /^fm-digital-assets\.fieldmuseum\.org$/, types: /^image\// },
+  { host: /^ids\.si\.edu$/, types: /^image\// },
+  { host: /^live\.staticflickr\.com$/, types: /^image\// },
+  { host: /^images\.ala\.org\.au$/, types: /^image\// },
+  { host: /^flagcdn\.com$/, types: /^image\// },
   // No third-party map CDN entry: Leaflet is self-hosted since V8.0 (assets/leaflet/),
   // so no cross-origin map code is ever fetched or cached.
   { host: /^fonts\.googleapis\.com$/, types: /^text\/css/ },

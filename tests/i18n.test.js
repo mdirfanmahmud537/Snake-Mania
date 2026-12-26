@@ -119,11 +119,11 @@ async function run() {
       try {
         const j = readLocale(code);
         if (!j._meta || !j.keys || !j.phrases) missing.push(code + ': bad shape');
-        if (Object.keys(j.keys).length !== 567) missing.push(code + ': ' + Object.keys(j.keys).length + ' keys');
+        if (Object.keys(j.keys).length !== 578) missing.push(code + ': ' + Object.keys(j.keys).length + ' keys');
         if (Object.keys(j.phrases).length !== 16) missing.push(code + ': ' + Object.keys(j.phrases).length + ' phrases');
       } catch (e) { missing.push(code + ': ' + e.message); }
     }
-    c.check('all 22 locale files load: valid JSON, 567 keys, 16 phrases',
+    c.check('all 22 locale files load: valid JSON, 578 keys, 16 phrases',
       ALL_CODES.length === 22 && missing.length === 0,
       ALL_CODES.length + ' files; ' + missing.slice(0, 3).join('; '));
   }
@@ -132,13 +132,73 @@ async function run() {
     for (const code of ALL_CODES) {
       const m = readLocale(code)._meta;
       if (code === 'en' || code === 'bn') {
-        if (m.translatedKeys !== 567 || m.completenessPct !== 100) bad.push(code);
+        if (m.translatedKeys !== 578 || m.completenessPct !== 100) bad.push(code);
       } else {
-        if (m.chromeKeys !== 189 || m.translatedKeys !== 189 || m.dynamicTranslated !== '0/355') bad.push(code + ':' + JSON.stringify(m));
+        if (m.chromeKeys !== 189 || m.translatedKeys !== 189 || m.dynamicTranslated !== '0/366') bad.push(code + ':' + JSON.stringify(m));
       }
     }
-    c.check('completeness honest: en+bn 567/567 (100%), other 20 chrome 189/189 with editorial+dynamic falling back',
+    c.check('completeness honest: en+bn 578/578 (100%), other 20 chrome 189/189 with editorial+dynamic falling back',
       bad.length === 0, bad.slice(0, 3).join('; '));
+  }
+  {
+    // Stale-scope guard: editorial/dynamic fallback in the 20 chrome-only
+    // locales must be the CURRENT English scope text (326 = 319 checklist +
+    // 7 legacy, other 3,933; endangered = VU+EN+CR), never an older copy.
+    // Bengali must carry the same scope, translated.
+    const stale = [];
+    for (const code of ALL_CODES) {
+      if (code === 'en' || code === 'bn') continue;
+      const j = readLocale(code);
+      for (const k of ['editorial.libraryText', 'editorial.aboutNote',
+        'dynamic.collections.endangered', 'dynamic.collections.endangeredDesc']) {
+        if (j.keys[k] !== en.keys[k]) stale.push(code + ':' + k);
+      }
+    }
+    c.check('no stale scope fallback: 20 locales carry current en library/about/endangered text',
+      stale.length === 0, stale.slice(0, 3).join('; '));
+    c.check('bn scope current: library/about carry 319+7 legacy and 3,933; endangered includes Critically Endangered',
+      bn.keys['editorial.libraryText'].includes('৩১৯') && bn.keys['editorial.libraryText'].includes('৩,৯৩৩')
+      && bn.keys['editorial.aboutNote'].includes('৩১৯') && bn.keys['editorial.aboutNote'].includes('৩,৯৩৩')
+      && bn.keys['dynamic.collections.endangered'].includes('মহাবিপন্ন')
+      && bn.keys['editorial.taxonomyText'].includes('৩২৬'));
+    // Chrome scope qualifiers survive translation (18/107 of the profiled
+    // set, 34 curated Bangladesh species, 95-country curated set).
+    const qual = [];
+    for (const code of ALL_CODES) {
+      if (code === 'en') continue;
+      const j = readLocale(code);
+      if (!/[(（]/.test(j.keys['sections.taxonomyTree'])) qual.push(code + ':taxonomyTree');
+      if (!/(34|৩৪)/.test(j.keys['atlas.exploreBangladesh'])) qual.push(code + ':exploreBangladesh');
+      if (!/[(（]/.test(j.keys['search.searchCountries'])) qual.push(code + ':searchCountries');
+    }
+    c.check('chrome scope qualifiers present in all 21 non-en locales (taxonomy/Bangladesh/countries)',
+      qual.length === 0, qual.slice(0, 3).join('; '));
+    // Placeholder parity + generator-source parity (en.json must equal the
+    // EN source in scripts/build_locales.js, or regeneration reverts it).
+    const ph = [];
+    for (const code of ALL_CODES) {
+      const j = readLocale(code);
+      for (const k of Object.keys(en.keys)) {
+        const a = (en.keys[k].match(/\{\w+\}/g) || []).sort().join(',');
+        const b = (j.keys[k].match(/\{\w+\}/g) || []).sort().join(',');
+        if (a !== b) ph.push(code + ':' + k);
+      }
+    }
+    c.check('placeholder parity: every locale keeps the en {vars}', ph.length === 0, ph.slice(0, 3).join('; '));
+    const src = require(path.join(DIR, 'scripts', 'build_locales.js'));
+    const flat = (o, pre, out) => {
+      for (const [k, v] of Object.entries(o)) {
+        if (k === 'phrases' && !pre) continue;
+        const key = pre ? pre + '.' + k : k;
+        if (v && typeof v === 'object') flat(v, key, out); else out[key] = v;
+      }
+      return out;
+    };
+    const srcEn = flat(src.EN, '', {});
+    const drift = Object.keys(en.keys).filter((k) => srcEn[k] !== en.keys[k]);
+    c.check('generator parity: build_locales EN source == en.json (regeneration cannot revert scope text)',
+      drift.length === 0 && Object.keys(srcEn).length === Object.keys(en.keys).length,
+      drift.slice(0, 3).join('; '));
   }
   {
     const bad = [];
@@ -184,7 +244,7 @@ async function run() {
   }
   {
     c.check('sw.js precaches i18n core + selector + en/bn dictionaries (CACHE_VERSION semver)',
-      swSrc.includes("'./js/i18n.js?v=38'") && swSrc.includes("'./js/language-selector.js?v=38'")
+      swSrc.includes("'./js/i18n.js?v=39'") && swSrc.includes("'./js/language-selector.js?v=39'")
       && swSrc.includes("'./locales/en.json'") && swSrc.includes("'./locales/bn.json'")
       && /const CACHE_VERSION = 'v\d+\.\d+\.\d+'/.test(swSrc));
     c.check('build_dist.js allowlists i18n scripts + locales dir',
@@ -276,6 +336,24 @@ async function run() {
     c.check('bn switch translates the count hook (template, not raw English)',
       /প্রজাতির মধ্যে/.test(document.getElementById('count').textContent),
       document.getElementById('count').textContent);
+    c.check('bn endangered collection label translated (no English bypass)',
+      /মহাবিপন্ন/.test(document.body.textContent)
+      && !/Vulnerable, Endangered & Critically Endangered/.test(document.getElementById('collectionGrid').textContent),
+      document.getElementById('collectionGrid').textContent.slice(0, 120));
+    c.check('bn scope labels + atlas chrome translated (of-326 label, atlas scope/button)',
+      /৩২৬ প্রোফাইল করা প্রজাতির মধ্যে/.test(document.body.textContent)
+      && document.getElementById('atlasScope').textContent === bn.keys['dynamic.atlas.scopeProfiled']
+      && document.getElementById('atlasChecklistBtn').textContent === bn.keys['dynamic.atlas.checklistButton'],
+      document.getElementById('atlasScope').textContent + ' | ' + document.getElementById('atlasChecklistBtn').textContent);
+    {
+      const keep = document.createElement('span');
+      keep.setAttribute('data-i18n', 'no.such.key');
+      keep.textContent = 'Keep me';
+      document.body.appendChild(keep);
+      window.SnakeMeniaI18n.applyTo(document.body);
+      c.check('missing data-i18n key never blanks static English', keep.textContent === 'Keep me');
+      keep.remove();
+    }
     // Template hooks remember the raw numbers: bn -> pt re-renders the count
     // (pt has no dynamic translation, so it falls back to the English text).
     await window.SnakeMeniaI18n.setLanguage('pt');
@@ -364,6 +442,32 @@ async function run() {
     c.check('offline boot has zero console errors', oerr.length === 0, oerr.join(' | ').slice(0, 200));
     ow.close();
     window.close();
+  }
+
+  {
+    // Detection aliases + rapid-switch race (last request wins).
+    const { window: rw, errors: rerr } = bootI18n((w) => {
+      const base = w.fetch;
+      w.fetch = (url) => (String(url).includes('/bn.json')
+        ? new Promise((res) => setTimeout(() => res(base(url)), 400))
+        : base(url));
+    });
+    await sleep(350);
+    Object.defineProperty(rw.navigator, 'languages', { get: () => ['zh-Hans-CN'], configurable: true });
+    const zhDetect = rw.SnakeMeniaI18n.detectLanguage();
+    Object.defineProperty(rw.navigator, 'languages', { get: () => ['tl-PH'], configurable: true });
+    const tlDetect = rw.SnakeMeniaI18n.detectLanguage();
+    c.check('detectLanguage: zh-* -> zh-CN, tl-* -> fil', zhDetect === 'zh-CN' && tlDetect === 'fil',
+      zhDetect + '/' + tlDetect);
+    const slow = rw.SnakeMeniaI18n.setLanguage('bn');
+    const fast = rw.SnakeMeniaI18n.setLanguage('de');
+    await Promise.all([slow, fast]);
+    await sleep(500);
+    c.check('rapid switch race: slow bn fetch does not overwrite later de choice',
+      rw.SnakeMeniaI18n.getLanguage() === 'de' && rw.document.documentElement.lang === 'de',
+      'lang=' + rw.SnakeMeniaI18n.getLanguage());
+    c.check('race boot has zero console errors', rerr.length === 0, rerr.join(' | ').slice(0, 200));
+    rw.close();
   }
 
   // ---- C. Persistence across a refresh + across pages ------------------

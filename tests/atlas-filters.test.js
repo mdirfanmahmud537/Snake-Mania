@@ -62,7 +62,7 @@ async function run() {
     script.includes('Counts: 326 profiled species across 95 countries.') &&
     index.includes('id="countryDirScope"'));
   t('toggle syncs directory dataset both ways',
-    script.includes("atlasDataset=on?'checklist':'profiled';renderCountryDir") &&
+    script.includes("atlasDataset=on?'checklist':'profiled';atlasChecklistTotal=r.totalSpecies;renderCountryDir") &&
     script.includes("atlasDataset='profiled';renderCountryDir"));
 
   // 6. Checklist-only markers + fullscreen rejection handling.
