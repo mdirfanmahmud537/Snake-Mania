@@ -129,6 +129,9 @@ async function run() {
   c.check('v8.0.38 quiz gap + snakebite 3x2', css.includes('.quiz-mode-row{margin-top:22px') && css.includes('.snakebite-grid{grid-template-columns:repeat(3'));
   c.check('v8.0.38 dark offline select + footer nowrap/subtitle', css.includes('#offlinePackFamily{appearance:none') && css.includes('#installBtn,.footer-inner>a[href="#main"]{white-space:nowrap}') && css.includes('.footer-brand .brand-text small{display:block!important}'));
   c.check('v8.0.38 lang panel scroll + More/hero i18n + numerals rerender', css.includes('.lang-selector-list{max-height:min(58vh,420px);overflow-y:auto') && index.includes('data-i18n="nav.more"') && script.includes("setTotals(dbTotal||CHECKLIST_TOTALS[0])") && read('js/i18n.js').includes('applyNumbers'));
+  c.check('v8.0.39 trait identifier beta + disclaimer', read('ai-scanner.html').includes('Visual Trait Snake Identifier') && read('ai-scanner.html').includes('NOT A MEDICAL DIAGNOSIS') && index.includes('Trait Identifier (Beta)') && read('js/ai-scanner.js').includes('filterSpecies'));
+  c.check('v8.0.39 profile badges + scope chips', script.includes('Full Profile') && script.includes('Checklist Entry') && script.includes('Venom Unverified') && index.includes('Full Profiles Only') && index.includes('All Checklist Species') && read('supabase/pagination.js').includes("profileScope === 'full'"));
+  c.check('v8.0.39 recently collapsed empty, smooth reveal', css.includes('#recently[hidden]') && css.includes('recentReveal') && script.includes("sec.hidden=!items.length"));
   console.log(`\nUI bugs: ${c.pass} passed, ${c.fail} failed`);
   return { pass: c.pass, fail: c.fail };
 }

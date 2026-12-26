@@ -18,7 +18,7 @@ t('skeleton + retry + offline banner',script.includes('showSkeleton')&&index.inc
 t('single status indicator',index.includes('id="netStatus"')&&!index.includes('id="syncBadge"'));
 t('photo filters',index.includes('data-filter="has-photo"')&&index.includes('data-filter="no-photo"')&&read('supabase/pagination.js').includes("species_images!inner"));
 t('atlas scope + checklist mode',index.includes('Showing the 326 profiled species')&&index.includes('atlasChecklistBtn')&&index.includes('4,245 species'));
-t('AI scanner roadmap only',!index.includes('AI Snake Scanner</b>')&&index.includes('roadmap-note')&&index.includes('href="ai-scanner.html"'));
+t('Trait Identifier beta, no fake AI',index.includes('Trait Identifier (Beta)')&&index.includes('href="ai-scanner.html"'));
 t('WHO first aid current links',index.includes('9789290225300')&&index.includes('Last reviewed 20 December 2026')&&!index.includes('9789241514693')&&index.includes('call 999'));
 t('pressure pad trained only',index.includes('pressure-pad immobilisation by a trained person'));
 t('ticker aria-hidden',index.includes('class="ticker" aria-hidden="true"'));

@@ -47,38 +47,19 @@ test('identify() with no file is still unavailable, not an error', () => {
 test('page states unavailability honestly and shows no fake result', () => {
   const { window } = boot();
   const text = window.document.body.textContent;
-  assert.match(text, /coming soon/i);
+  assert.match(text, /trait identifier/i);
   assert.match(text, /no validated model/i);
-  assert.match(text, /cannot identify/i);
+  assert.match(text, /not a medical diagnosis/i);
   // No confidence percentage or accuracy claim anywhere on the page.
   assert.doesNotMatch(text, /\d+\s*%\s*(confidence|accurate|accuracy)/i);
   assert.doesNotMatch(text, /identified as/i);
 });
 
-test('submitting with no photo asks for a photo and renders no result', () => {
-  const { window } = boot();
-  const form = window.document.getElementById('aiForm');
-  form.dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true }));
-  const hint = window.document.getElementById('aiHint').textContent;
-  assert.match(hint, /choose a photo first/i);
-  assert.match(window.document.getElementById('aiResult').textContent, /no result yet/i);
-});
-
-test('handling a photo refuses with an explanation and no result', () => {
-  const { window } = boot();
-  const file = new window.File(['fake-bytes'], 'cobra.jpg', { type: 'image/jpeg' });
-  const out = window.SnakeMeniaAI.handleFile(
-    file,
-    window.document.getElementById('aiPreview'),
-    window.document.getElementById('aiResult'));
-  assert.equal(out.status, 'unavailable');
-  const resultText = window.document.getElementById('aiResult').textContent;
-  assert.match(resultText, /identification unavailable/i);
-  assert.match(resultText, /no validated/i);
-  assert.doesNotMatch(resultText, /\d+%/);
-  // The preview note is honest: photo kept on device, not analysed.
-  assert.match(window.document.getElementById('aiPreview').textContent, /not sent anywhere/i);
-  assert.match(window.document.getElementById('aiPreview').textContent, /not analysed/i);
+test('trait filter matches profile words only', () => {
+  const { window } = boot((w)=>{w.SNAKES=[{id:'a',slug:'a',name:'Green Banded Snake',scientific:'A a',note:'green with dark bands',profile:'',habitat:'Rainforest',region:'Asia',continents:['Asia'],category:'Colubrid',rating:0},{id:'b',slug:'b',name:'Brown Snake',scientific:'B b',note:'plain brown',profile:'',habitat:'Desert',region:'Africa',continents:['Africa'],category:'Colubrid',rating:null}];});
+  assert.equal(window.SnakeMeniaTrait.filterSpecies(window.SNAKES,{region:'Asia',color:'green',pattern:'banded',habitat:'forest'}).length,1);
+  assert.equal(window.SnakeMeniaTrait.filterSpecies(window.SNAKES,{color:'blue'}).length,0);
+  assert.match(window.document.body.textContent,/Trait Identifier \(Beta\)/);
 });
 
 test('pipeline documents the integration point with the model blocked', () => {

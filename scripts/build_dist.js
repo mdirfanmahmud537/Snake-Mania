@@ -161,7 +161,7 @@ for (const f of INCLUDE_SUPABASE) {
 //   * all dist HTML pages (root pages + the 326 species pages) get the
 //     hashed script / stylesheet URLs,
 //   * dist sw.js gets the hashed PRECACHE_URLS (the ROOT sw.js is never
-//     touched — tests/pwa.test.js and tests/seo.test.js pin its ?v=43 list).
+//     touched — tests/pwa.test.js and tests/seo.test.js pin its ?v=44 list).
 // The bundle is ALWAYS regenerated here, never reused: a pre-existing
 // .bundle/ can be stale (sources edited after the last `npm run bundle`),
 // and the manifest hashes cover the MINIFIED bytes, so build_dist cannot
@@ -233,22 +233,22 @@ const failures = [];
   // 2. Rewrite references in every dist HTML page. The search strings are
   // the exact src/href values used by the pages (with or without the ../
   // species prefix — the substring matches both). Longest first so a
-  // ?v=43 form is never half-rewritten by a bare-name rule.
+  // ?v=44 form is never half-rewritten by a bare-name rule.
   // Pairs are [source reference in the HTML, bundle-manifest key]. A file
   // that KEEPS its name in the bundle (shipped === key, e.g. js/capacitor.js)
-  // must NOT be rewritten: rewriting 'js/capacitor.js?v=43' to the bare
-  // keep-name stripped the ?v=43 in dist HTML while the dist service worker
-  // still precached './js/capacitor.js?v=43', so the page request and the
+  // must NOT be rewritten: rewriting 'js/capacitor.js?v=44' to the bare
+  // keep-name stripped the ?v=44 in dist HTML while the dist service worker
+  // still precached './js/capacitor.js?v=44', so the page request and the
   // precache entry were different URLs and the bridge was never served from
-  // the precache. Keep-name files keep their exact ?v=43 reference in both
+  // the precache. Keep-name files keep their exact ?v=44 reference in both
   // places (cache-busting for them rides on CACHE_VERSION).
   const htmlRewrites = [
-    ['supabase/sync.js?v=43', 'supabase/sync.js'],
-    ['supabase/pagination.js?v=43', 'supabase/pagination.js'],
-    ['js/species-page.js?v=43', 'js/species-page.js'],
-    ['js/capacitor.js?v=43', 'js/capacitor.js'],
-    ['style.css?v=43', 'style.css'],
-    ['script.js?v=43', 'script.js'],
+    ['supabase/sync.js?v=44', 'supabase/sync.js'],
+    ['supabase/pagination.js?v=44', 'supabase/pagination.js'],
+    ['js/species-page.js?v=44', 'js/species-page.js'],
+    ['js/capacitor.js?v=44', 'js/capacitor.js'],
+    ['style.css?v=44', 'style.css'],
+    ['script.js?v=44', 'script.js'],
     ['supabase/site_config.js', 'supabase/site_config.js'],
     ['supabase/storage.js', 'supabase/storage.js'],
     ['supabase/auth.js', 'supabase/auth.js'],
@@ -267,16 +267,16 @@ const failures = [];
     if (html !== before) fs.writeFileSync(f, html, 'utf8');
   }
   // 3. Rewrite the PRECACHE_URLS in the DIST sw.js only. The root sw.js
-  // keeps its ?v=43 list (pinned by tests); the dist worker must precache
+  // keeps its ?v=44 list (pinned by tests); the dist worker must precache
   // the files that actually ship. Entries for files that keep their name
   // (atlas.js, leaflet, geojson, config.js, locales, images) are untouched.
   const swPath = path.join(BUILD, 'sw.js');
   let sw = fs.readFileSync(swPath, 'utf8');
   const swBefore = sw;
   const swRewrites = [
-    ["'./script.js?v=43'", "'./" + files['script.js'] + "'"],
-    ["'./style.css?v=43'", "'./" + files['style.css'] + "'"],
-    ["'./supabase/pagination.js?v=43'", "'./" + files['supabase/pagination.js'] + "'"],
+    ["'./script.js?v=44'", "'./" + files['script.js'] + "'"],
+    ["'./style.css?v=44'", "'./" + files['style.css'] + "'"],
+    ["'./supabase/pagination.js?v=44'", "'./" + files['supabase/pagination.js'] + "'"],
     ["'./dashboard.js'", "'./" + files['dashboard.js'] + "'"],
     ["'./community.js'", "'./" + files['community.js'] + "'"],
     ["'./admin.js'", "'./" + files['admin.js'] + "'"],
@@ -284,11 +284,11 @@ const failures = [];
     // Round 2 integration: sync.js + site_config.js were added to the
     // root precache (passport/dashboard offline auth) — both are bundled
     // to hashed names, so the dist worker must precache the shipped names.
-    ["'./supabase/sync.js?v=43'", "'./" + files['supabase/sync.js'] + "'"],
+    ["'./supabase/sync.js?v=44'", "'./" + files['supabase/sync.js'] + "'"],
     ["'./supabase/site_config.js'", "'./" + files['supabase/site_config.js'] + "'"],
     ["'./supabase/storage.js'", "'./" + files['supabase/storage.js'] + "'"],
     ["'./messages.js'", "'./" + files['messages.js'] + "'"],
-    ["'./js/species-page.js?v=43'", "'./" + files['js/species-page.js'] + "'"],
+    ["'./js/species-page.js?v=44'", "'./" + files['js/species-page.js'] + "'"],
   ];
   for (const [from, to] of swRewrites) sw = sw.split(from).join(to);
   if (sw !== swBefore) fs.writeFileSync(swPath, sw, 'utf8');
@@ -342,19 +342,19 @@ const failures = [];
     if (!fs.existsSync(path.join(BUILD, shipped))) failures.push('bundle: manifest file missing from dist/: ' + shipped);
   }
   // Keep-name alignment guard (capacitor mismatch): a keep-name asset that
-  // the pages reference with ?v=43 must be precached under that exact URL,
+  // the pages reference with ?v=44 must be precached under that exact URL,
   // and no dist page may reference it bare — otherwise page and precache
   // disagree and the asset is fetched twice / never served offline.
   if (files['js/capacitor.js'] === 'js/capacitor.js') {
-    if (!entries.includes('./js/capacitor.js?v=43')) {
-      failures.push('bundle: dist sw.js must precache ./js/capacitor.js?v=43 (the exact URL dist pages reference)');
+    if (!entries.includes('./js/capacitor.js?v=44')) {
+      failures.push('bundle: dist sw.js must precache ./js/capacitor.js?v=44 (the exact URL dist pages reference)');
     }
     for (const f of htmlFiles) {
       const html = fs.readFileSync(f, 'utf8');
       if (/(?:src|href)="[^"]*js\/capacitor\.js(?!\?v=)/.test(html)) {
         failures.push('bundle: bare js/capacitor.js reference (no ?v=) survives in dist/' +
           path.relative(BUILD, f).split(path.sep).join('/') +
-          ' — it must match the precached js/capacitor.js?v=43');
+          ' — it must match the precached js/capacitor.js?v=44');
       }
     }
   }
