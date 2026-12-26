@@ -65,9 +65,21 @@
 
   // ---------- safe storage (same hardened pattern as script.js / sync.js) ----------
   var _mem = {};
-  function storeGet(k) { try { var v = localStorage.getItem(k); return v === null ? null : v; } catch (e) { return _mem.hasOwnProperty(k) ? _mem[k] : null; } }
-  function storeSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { _mem[k] = v; } }
-  function storeRemove(k) { try { localStorage.removeItem(k); } catch (e) { delete _mem[k]; } }
+  // A failed setItem (quota / private mode) parks the value in _mem, and
+  // _mem must then SHADOW localStorage on read: getItem would otherwise
+  // succeed and return the stale (or absent) persisted value, silently
+  // losing the write for the rest of the session. A successful setItem
+  // clears the shadow; storeSet reports whether the value persisted so
+  // callers that promise offline storage (storePackRows) stay honest.
+  function storeGet(k) {
+    if (_mem.hasOwnProperty(k)) return _mem[k];
+    try { var v = localStorage.getItem(k); return v === null ? null : v; } catch (e) { return null; }
+  }
+  function storeSet(k, v) {
+    try { localStorage.setItem(k, v); delete _mem[k]; return true; }
+    catch (e) { _mem[k] = v; return false; }
+  }
+  function storeRemove(k) { delete _mem[k]; try { localStorage.removeItem(k); } catch (e) { /* already gone from _mem */ } }
   function storeParse(k, fallback) { try { var v = storeGet(k); if (v === null) return fallback; return JSON.parse(v); } catch (e) { return fallback; } }
 
   function isConfigured() { return !!(Auth && Auth.isConfigured()); }
@@ -114,7 +126,7 @@
     var primary = null;
     for (var i = 0; i < imgs.length; i++) { if (imgs[i].is_primary) { primary = imgs[i]; break; } }
     if (!primary && imgs.length) {
-      primary = imgs.slice().sort(function (a, b) { return (a.sort_order || 0) - (b.sort_order || 0); })[0];
+      primary = imgs.slice().sort(function (a, b) { return ((a.sort_order || 0) - (b.sort_order || 0)) || String(a.url || '').localeCompare(String(b.url || '')); })[0];
     }
     var codes = (lookups.countriesBySpecies && lookups.countriesBySpecies[row.id]) || [];
     var countryNames = [];
@@ -194,7 +206,7 @@
     var sb = await client();
     if (!sb) return { ok: false, reason: 'client-unavailable' };
     var res;
-    try { res = await sb.from('families').select('id,name').order('name'); }
+    try { res = await sb.from('families').select('id,name').order('name').order('id'); }
     catch (e) { return err('fetch-failed: ' + failMsg(e)); }
     if (res.error) return err('fetch-failed: ' + failMsg(res.error));
     var list = res.data || [];
@@ -217,7 +229,7 @@
     var sb = await client();
     if (!sb) return { ok: false, reason: 'client-unavailable' };
     var res;
-    try { res = await sb.from('countries').select('code,name,continent').order('name'); }
+    try { res = await sb.from('countries').select('code,name,continent').order('name').order('code'); }
     catch (e) { return err('fetch-failed: ' + failMsg(e)); }
     if (res.error) return err('fetch-failed: ' + failMsg(res.error));
     var list = res.data || [];
@@ -391,6 +403,114 @@
     if (pack.savedAt && (Date.now() - pack.savedAt) > PACK_CACHE_TTL_MS) return null;
     return pack.species;
   }
+  // Every row from every downloaded (unexpired) pack, de-duplicated by id.
+  function getAllPackRows() {
+    var store = storeParse(PACK_CACHE_KEY, null);
+    if (!store || !store.packs) return [];
+    var rows = [];
+    var seen = {};
+    Object.keys(store.packs).forEach(function (slug) {
+      var packRows = getPackRows(slug);
+      if (!packRows) return;
+      packRows.forEach(function (r) {
+        if (validMappedRow(r) && !seen[r.id]) { seen[r.id] = true; rows.push(r); }
+      });
+    });
+    return rows;
+  }
+  function findPackRow(id) {
+    var rows = getAllPackRows();
+    for (var i = 0; i < rows.length; i++) {
+      if (rows[i].id === id || rows[i].slug === id) return rows[i];
+    }
+    return null;
+  }
+  function isOffline() {
+    try { return typeof navigator !== 'undefined' && navigator.onLine === false; }
+    catch (e) { return false; }
+  }
+  // Pack rows carry country NAMES; the browse filter carries a code.
+  // Resolve code -> name from the cached country lookup first, then (only
+  // when online) the live lookup. Unresolvable codes fall back to matching
+  // the filter value itself against the names.
+  async function packCountryName(code) {
+    var cached = storeParse(COUNTRY_CACHE_KEY, null);
+    var list = (cached && Array.isArray(cached.list)) ? cached.list : [];
+    for (var i = 0; i < list.length; i++) {
+      if (String(list[i].code).toLowerCase() === String(code).toLowerCase()) return list[i].name;
+    }
+    if (isOffline()) return null;
+    try {
+      var countries = await getCountries();
+      if (countries.ok && countries.byCode) {
+        var entry = countries.byCode[code] || countries.byCode[String(code).toUpperCase()] || countries.byCode[String(code).toLowerCase()];
+        if (entry) return entry.name;
+      }
+    } catch (e) { /* fall through to name matching */ }
+    return null;
+  }
+  // The pack-side equivalent of buildPageQuery's filters, over mapped rows.
+  function packRowMatches(r, o, countryName) {
+    if (o.family && String(r.family || '').toLowerCase() !== o.family.toLowerCase()) return false;
+    if (o.category && r.category !== o.category) return false;
+    if (o.rating === 'venomous' && !(r.rating > 0)) return false;
+    if (o.rating === 'non' && r.rating !== 0) return false;
+    if (o.rating === 'high' && !(r.rating >= 4)) return false;
+    if (o.rating === 'mild' && !(r.rating >= 1 && r.rating <= 2)) return false;
+    if (o.rating === 'unknown' && !(r.rating === null || r.rating === undefined)) return false;
+    if (o.venomType === '__none__' && (r.venom || []).length) return false;
+    if (o.venomType && o.venomType !== '__none__' && (r.venom || []).indexOf(o.venomType) === -1) return false;
+    if (o.photo === 'has' && !r.image) return false;
+    if (o.photo === 'none' && r.image) return false;
+    if (o.country) {
+      var want = String(countryName || o.country).toLowerCase();
+      var recorded = (r.countries || []).some(function (c) { return String(c).toLowerCase() === want; });
+      if (!recorded) return false;
+    }
+    if (o.search) {
+      var hay = [r.name, r.scientific, r.family, r.genus, r.category]
+        .concat(r.altNames || []).join(' ').toLowerCase();
+      if (hay.indexOf(o.search.toLowerCase()) === -1) return false;
+    }
+    return true;
+  }
+  // Total order for pack rows: the requested sort, then name / scientific
+  // name / id, so equal ratings or names can never shuffle between pages.
+  function comparePackRows(sort) {
+    return function (a, b) {
+      if (sort === 'low' || sort === 'high') {
+        var ra = (a.rating === null || a.rating === undefined) ? null : a.rating;
+        var rb = (b.rating === null || b.rating === undefined) ? null : b.rating;
+        if (ra === null && rb !== null) return 1; // unknown venom last, both ways
+        if (rb === null && ra !== null) return -1;
+        if (ra !== null && rb !== null && ra !== rb) return sort === 'low' ? ra - rb : rb - ra;
+      }
+      return String(a.name || '').localeCompare(String(b.name || '')) ||
+        String(a.scientific || '').localeCompare(String(b.scientific || '')) ||
+        String(a.id || '').localeCompare(String(b.id || ''));
+    };
+  }
+  // One filtered/sorted/paginated page from the downloaded packs, or null
+  // when no relevant pack is downloaded (a family browse needs that
+  // family's pack; other browses use every downloaded pack). The total is
+  // the count within the downloaded packs — source:'pack' says so, and the
+  // result is deliberately NOT page-cached, so a subset total can never be
+  // served as the live total after reconnecting.
+  async function fetchPackPage(o) {
+    var rows;
+    if (o.family) {
+      rows = getPackRows(slugifyFamily(o.family));
+      if (!rows) return null;
+    } else {
+      rows = getAllPackRows();
+      if (!rows.length) return null;
+    }
+    var countryName = o.country ? await packCountryName(o.country) : null;
+    var filtered = rows.filter(function (r) { return validMappedRow(r) && packRowMatches(r, o, countryName); });
+    filtered.sort(comparePackRows(o.sort));
+    var from = (o.page - 1) * o.pageSize;
+    return { ok: true, rows: filtered.slice(from, from + o.pageSize), total: filtered.length, page: o.page, pageSize: o.pageSize, source: 'pack' };
+  }
   function storePackRows(familySlug, species, generatedAt) {
     var store = storeParse(PACK_CACHE_KEY, null) || { packs: {} };
     if (!store.packs) store.packs = {};
@@ -400,11 +520,13 @@
       delete store.packs[Object.keys(store.packs)[0]];
       serialized = JSON.stringify(store);
     }
-    storeSet(PACK_CACHE_KEY, serialized);
+    var persisted = storeSet(PACK_CACHE_KEY, serialized);
     // Honest persistence check: an oversized pack (e.g. Colubridae) can
     // exceed the localStorage quota, in which case storeSet fell back to
     // memory and the pack would vanish on reload — report that instead
-    // of claiming it was saved offline.
+    // of claiming it was saved offline. (The read-back alone cannot tell:
+    // storeGet returns the in-memory shadow after a failed setItem.)
+    if (!persisted) return false;
     try {
       var back = storeParse(PACK_CACHE_KEY, null);
       return !!(back && back.packs && back.packs[familySlug] &&
@@ -487,12 +609,15 @@
     else if (o.venomType) q = q.contains('venom', [o.venomType]);
     if (o.country) q = q.eq('species_countries.country_code', o.country);
     if (o.photo === 'none') q = q.is('species_images', null);
+    // Every sort ends in the unique id: common_name repeats and is NULL for
+    // checklist rows, so without it range pages can repeat/skip rows
+    // between requests (Postgres gives no order within ties).
     if (o.sort === 'low') {
-      q = q.order('rating', { ascending: true, nullsFirst: false }).order('common_name', { ascending: true, nullsFirst: false });
+      q = q.order('rating', { ascending: true, nullsFirst: false }).order('common_name', { ascending: true, nullsFirst: false }).order('scientific_name', { ascending: true }).order('id', { ascending: true });
     } else if (o.sort === 'high') {
-      q = q.order('rating', { ascending: false, nullsFirst: false }).order('common_name', { ascending: true, nullsFirst: false });
+      q = q.order('rating', { ascending: false, nullsFirst: false }).order('common_name', { ascending: true, nullsFirst: false }).order('scientific_name', { ascending: true }).order('id', { ascending: true });
     } else {
-      q = q.order('common_name', { ascending: true, nullsFirst: false }).order('scientific_name', { ascending: true });
+      q = q.order('common_name', { ascending: true, nullsFirst: false }).order('scientific_name', { ascending: true }).order('id', { ascending: true });
     }
     var from = (o.page - 1) * o.pageSize;
     q = q.range(from, from + o.pageSize - 1);
@@ -503,7 +628,7 @@
     if (!ids.length) return {};
     var res;
     try {
-      res = await sb.from('species_images').select(IMAGE_COLUMNS).in('species_id', ids).order('species_id').order('sort_order');
+      res = await sb.from('species_images').select(IMAGE_COLUMNS).in('species_id', ids).order('species_id').order('sort_order').order('url'); // (species_id,url) is unique — sort_order alone ties
     } catch (e) { return {}; }
     if (res.error || !Array.isArray(res.data)) return {};
     var bySpecies = {};
@@ -524,30 +649,49 @@
       var slug = slugifyFamily(o.family);
       var packRows = getPackRows(slug);
       if (packRows) {
-        var sorted = packRows.slice();
-        if (o.sort === 'low') sorted.sort(function (a, b) { return (a.rating === null ? 99 : a.rating) - (b.rating === null ? 99 : b.rating); });
-        else if (o.sort === 'high') sorted.sort(function (a, b) { return (b.rating === null ? -1 : b.rating) - (a.rating === null ? -1 : a.rating); });
-        else sorted.sort(function (a, b) { return (a.name || '').localeCompare(b.name || ''); });
+        var sorted = packRows.slice().sort(comparePackRows(o.sort));
         var from = (o.page - 1) * o.pageSize;
         var result = { ok: true, rows: sorted.slice(from, from + o.pageSize), total: sorted.length, page: o.page, pageSize: o.pageSize, source: 'pack' };
         setCachedPage(o, result);
         return result;
       }
     }
+    // Offline, a downloaded pack serves the filtered browse directly
+    // (search/filters/sort/pagination applied to the pack rows) instead of
+    // waiting for the live query to fail. Online behaviour is unchanged:
+    // the pack is only a fallback when the DB cannot answer.
+    if (isOffline()) {
+      var offlinePack = await fetchPackPage(o);
+      if (offlinePack) return offlinePack;
+    }
     var sb = await client();
-    if (!sb) return err('not-configured');
-    var q = await buildPageQuery(sb, o);
+    if (!sb) {
+      var unconfiguredPack = await fetchPackPage(o);
+      return unconfiguredPack || err('not-configured');
+    }
+    var q;
+    try { q = await buildPageQuery(sb, o); } catch (e) {
+      var buildThrowPack = await fetchPackPage(o);
+      return buildThrowPack || err('fetch-failed: ' + failMsg(e));
+    }
     if (q && q.error) {
       if (String(q.error).indexOf('unknown-family:') === 0) {
         var empty = { ok: true, rows: [], total: 0, page: o.page, pageSize: o.pageSize, source: 'live' };
         setCachedPage(o, empty);
         return empty;
       }
-      return err('fetch-failed: ' + q.error);
+      var buildFailPack = await fetchPackPage(o);
+      return buildFailPack || err('fetch-failed: ' + q.error);
     }
     var res;
-    try { res = await q; } catch (e) { return err('fetch-failed: ' + failMsg(e)); }
-    if (res.error) return err('fetch-failed: ' + failMsg(res.error));
+    try { res = await q; } catch (e) {
+      var throwPack = await fetchPackPage(o);
+      return throwPack || err('fetch-failed: ' + failMsg(e));
+    }
+    if (res.error) {
+      var errorPack = await fetchPackPage(o);
+      return errorPack || err('fetch-failed: ' + failMsg(res.error));
+    }
     var rows = (res.data || []).filter(validPaginatedRow);
     var fams = await getFamilies();
     var famById = (fams.ok && fams.byId) || {};
@@ -559,7 +703,7 @@
     var countriesBySpecies = {};
     var countryByCode = {};
     try {
-      var linksRes = ids.length ? await sb.from('species_countries').select('species_id,country_code').in('species_id', ids) : null;
+      var linksRes = ids.length ? await sb.from('species_countries').select('species_id,country_code').in('species_id', ids).order('species_id').order('country_code') : null;
       if (linksRes && !linksRes.error && Array.isArray(linksRes.data)) {
         linksRes.data.forEach(function (l) { (countriesBySpecies[l.species_id] = countriesBySpecies[l.species_id] || []).push(l.country_code); });
         var countries = await getCountries();
@@ -579,29 +723,38 @@
     if (!slug) return err('not-found: empty id');
     var cachedRow = (opts && opts.fresh) ? null : getCachedRowById(slug);
     if (cachedRow) return { ok: true, species: cachedRow, source: 'cache' };
+    // Downloaded offline packs are searched before the live DB, so a
+    // species in a downloaded family opens offline (and instantly online).
+    // opts.fresh keeps its meaning — live DB first — with the pack as the
+    // fallback when the DB cannot answer.
+    var packRow = findPackRow(slug);
+    if (packRow && !(opts && opts.fresh)) return { ok: true, species: packRow, source: 'pack' };
+    var packFallback = function () {
+      return packRow ? { ok: true, species: packRow, source: 'pack' } : null;
+    };
     var sb = await client();
-    if (!sb) return err('not-configured');
+    if (!sb) return packFallback() || err('not-configured');
     var res, images, refs, links, countries;
     try {
       res = await sb.from('species').select(SPECIES_COLUMNS).eq('archived', false).eq('id', slug).maybeSingle();
-      if (res.error) return err('fetch-failed: ' + failMsg(res.error));
-      if (!res.data) return err('not-found: ' + slug);
+      if (res.error) return packFallback() || err('fetch-failed: ' + failMsg(res.error));
+      if (!res.data) return packFallback() || err('not-found: ' + slug);
       var row = res.data;
-      if (!validPaginatedRow(row)) return err('not-found: ' + slug);
+      if (!validPaginatedRow(row)) return packFallback() || err('not-found: ' + slug);
       var lookups = {};
       var fams = await getFamilies();
       if (fams.ok) lookups.familiesById = fams.byId;
-      images = await sb.from('species_images').select(IMAGE_COLUMNS).eq('species_id', slug).order('sort_order');
+      images = await sb.from('species_images').select(IMAGE_COLUMNS).eq('species_id', slug).order('sort_order').order('url');
       if (!images.error && Array.isArray(images.data)) {
         lookups.imagesBySpecies = {};
         lookups.imagesBySpecies[slug] = images.data;
       }
-      refs = await sb.from('species_references').select(REF_COLUMNS).eq('species_id', slug).order('title');
+      refs = await sb.from('species_references').select(REF_COLUMNS).eq('species_id', slug).order('title').order('url').order('id');
       if (!refs.error && Array.isArray(refs.data)) {
         lookups.refsBySpecies = {};
         lookups.refsBySpecies[slug] = refs.data;
       }
-      links = await sb.from('species_countries').select('species_id,country_code').eq('species_id', slug);
+      links = await sb.from('species_countries').select('species_id,country_code').eq('species_id', slug).order('species_id').order('country_code');
       countries = await getCountries();
       if (!links.error && Array.isArray(links.data) && countries.ok) {
         lookups.countriesBySpecies = {};
@@ -609,7 +762,7 @@
         lookups.countryByCode = countries.byCode;
       }
       return { ok: true, species: mapSpeciesRow(row, lookups), source: 'live' };
-    } catch (e) { return err('fetch-failed: ' + failMsg(e)); }
+    } catch (e) { return packFallback() || err('fetch-failed: ' + failMsg(e)); }
   }
 
   // One random species: exact count, random offset, single row.
@@ -712,7 +865,7 @@
         var res = await sb.from('species_countries')
           .select('country_code,species!inner(id,rating,venom_basis,conservation,checklist_version,archived)')
           .eq('species.archived', false).not('species.checklist_version', 'is', null)
-          .order('country_code').range(from, from + 999);
+          .order('country_code').order('species_id').range(from, from + 999); // (country_code,species_id) unique — country_code alone ties across range pages
         if (res.error) return err('fetch-failed: atlas links');
         var rows = res.data || [];
         rows.forEach(function (r) {
@@ -732,7 +885,7 @@
       }
       var photoSpecies = {};
       for (var f2 = 0; ; f2 += 1000) {
-        var ires = await sb.from('species_images').select('species_id').order('species_id').range(f2, f2 + 999);
+        var ires = await sb.from('species_images').select('species_id').order('species_id').order('url').range(f2, f2 + 999); // (species_id,url) unique
         if (ires.error) return err('fetch-failed: atlas photos');
         var irows = ires.data || [];
         irows.forEach(function (r) { photoSpecies[r.species_id] = true; });
@@ -788,6 +941,9 @@
       setCachedPage: setCachedPage,
       storePackRows: storePackRows,
       getPackRows: getPackRows,
+      getAllPackRows: getAllPackRows,
+      findPackRow: findPackRow,
+      fetchPackPage: fetchPackPage,
       setClientOverride: function (c) { _clientOverride = c; },
       clearClientOverride: function () { _clientOverride = null; },
       clearMemoryCaches: function () { _pageMem.clear(); _familiesMem = null; _countriesMem = null; _manifestMem = null; _totalMem = null; }

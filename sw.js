@@ -20,12 +20,12 @@
 // asset. Also bump the ?v= query strings in index.html to match.
 // (V8.0 final pass: unified to v8.0.0. The value must
 // stay plain semver vX.Y.Z: tests/pwa.test.js asserts that shape.)
-// v8.0.32 (2026-12-23, polish fold-in 2026-12-25): Sources & Verification
+// v8.0.33 (2026-12-23, polish fold-in 2026-12-25): Sources & Verification
 // page (proof of 4,252 + honest unknown counts), venom round 4 copy
 // (1,810 / 2,143 / 299; 319 verified + 374 species-level sourced + 3,260
 // inferred + 299 unknown = 4,252), Desert Sand selection/scrollbar polish.
-// This comment change ships with the remaining v8.0.32 batches so the
-// worker updates and re-precaches index.html/style.css fresh. ?v=37.
+// This comment change ships with the remaining v8.0.33 batches so the
+// worker updates and re-precaches index.html/style.css fresh. ?v=38.
 // v8.0.29 (2026-12-23): species/index.html stale ?v=30 assets fixed (Cloudflare
 // profile hang), auth.js depth-proof supabase.js path. Cache bump ?v= 33 -> 34.
 // v8.0.28 (2026-12-23): venom round 3 copy (seed 010 applied) — strip
@@ -159,23 +159,31 @@
 // Apple/Amazon buttons) long after the fix was pushed. The worker only
 // updates when sw.js itself changes, so EVERY release that touches a
 // precached asset must bump this — no exceptions.
-const CACHE_VERSION = 'v8.0.32';
+const CACHE_VERSION = 'v8.0.33';
 const CACHE_PREFIX = 'snake-menia-';
 const STATIC_CACHE = 'snake-menia-v4-static-' + CACHE_VERSION;
-const RUNTIME_CACHE = 'snake-menia-v4-runtime-' + CACHE_VERSION;
+// The runtime cache name is STABLE across releases (no CACHE_VERSION):
+// it holds offline content the user actually visited/downloaded (species
+// pages, photos, packs), and versioning it wiped all of that on every
+// release. Freshness is handled per-entry instead — navigations are
+// network-first and assets revalidate in the background (handleAsset) —
+// and the 300-entry cap bounds its size. On activation, entries from any
+// legacy versioned runtime cache are migrated into this cache before the
+// old caches are deleted (see the activate handler).
+const RUNTIME_CACHE = 'snake-menia-v4-runtime';
 const RUNTIME_MAX_ENTRIES = 300;
 const MAX_CACHEABLE_BYTES = 5 * 1024 * 1024; // 5 MB — never cache anything larger
 
-// Revision-aware precache. The ?v=37 strings MUST match the HTML pages exactly.
-// All pages now load style.css/data.js with ?v=37 (V4.0 Phase I unification),
+// Revision-aware precache. The ?v=38 strings MUST match the HTML pages exactly.
+// All pages now load style.css/data.js with ?v=38 (V4.0 Phase I unification),
 // so no unversioned duplicates are precached. Species pages (species/*.html)
 // are NOT precached (326 files) — they are runtime-cached on first visit.
 const PRECACHE_URLS = [
   './',
   './index.html',
-  './style.css?v=37',
-  './script.js?v=37',
-  './data.js?v=37',
+  './style.css?v=38',
+  './script.js?v=38',
+  './data.js?v=38',
   './manifest.webmanifest',
   './offline.html',
   './404.html',
@@ -203,24 +211,24 @@ const PRECACHE_URLS = [
   // Phase 2: the vendored Supabase UMD + the Capacitor bridge are same-origin
   // public assets — precache them so auth + native wiring work offline.
   './supabase/supabase.js',
-  './js/capacitor.js?v=37',
+  './js/capacitor.js?v=38',
   // Track C: the DB-first paginated loader + the dynamic species template
   // + the offline-pack manifest, so paginated browsing and per-family
   // offline packs work without a network round-trip. The 404 redirect
   // (js/404.js) sends missing species URLs to the dynamic template.
-  './supabase/pagination.js?v=37',
+  './supabase/pagination.js?v=38',
   './species/index.html',
-  './js/species-page.js?v=37',
-  './js/site-stats.js?v=37',
+  './js/species-page.js?v=38',
+  './js/site-stats.js?v=38',
   './js/404.js',
   './packs/manifest.json',
   // Self-hosted atlas (V8.0): local Leaflet + atlas module + Natural Earth
   // GeoJSON. No tile server, no API key — these are same-origin public
   // assets, safe to precache for offline map use.
-  './assets/leaflet/leaflet.css?v=37',
-  './assets/leaflet/leaflet.js?v=37',
-  './js/atlas.js?v=37',
-  './data/countries-110m.geojson?v=37',
+  './assets/leaflet/leaflet.css?v=38',
+  './assets/leaflet/leaflet.js?v=38',
+  './js/atlas.js?v=38',
+  './data/countries-110m.geojson?v=38',
   // Local snake photos (V8.0 image repair): the manifest + the designed
   // no-photo placeholder are precached so the photo system works offline.
   // The 648 hosted photos themselves are runtime-cached on first view
@@ -231,8 +239,8 @@ const PRECACHE_URLS = [
   // Native i18n (V8.0): core + selector + the two complete dictionaries
   // (en + bn) are precached so language switching works offline. The other
   // 20 dictionaries are runtime-cached on first use (same-origin .json).
-  './js/i18n.js?v=37',
-  './js/language-selector.js?v=37',
+  './js/i18n.js?v=38',
+  './js/language-selector.js?v=38',
   './locales/en.json',
   './locales/bn.json',
   // Round 2 Universe pages (Phases 5-7) and the Phase 3 page scripts that
@@ -240,37 +248,55 @@ const PRECACHE_URLS = [
   // offline on first visit. Script URLs match the src attributes in the
   // pages exactly (the ?v=1 and unversioned strings are per-page, by design).
   './battle.html',
-  './js/battle.js?v=37',
+  './js/battle.js?v=38',
   './venom-lab.html',
-  './js/venom-lab.js?v=37',
+  './js/venom-lab.js?v=38',
   './evolution.html',
-  './js/evolution.js?v=37',
+  './js/evolution.js?v=38',
   './time-machine.html',
-  './js/time-machine.js?v=37',
+  './js/time-machine.js?v=38',
   './museum.html',
-  './js/museum.js?v=37',
+  './js/museum.js?v=38',
   './ecosystem.html',
-  './js/ecosystem.js?v=37',
+  './js/ecosystem.js?v=38',
   './myths.html',
-  './js/myths.js?v=37',
+  './js/myths.js?v=38',
   './passport.html',
-  './js/passport.js?v=37',
+  './js/passport.js?v=38',
   './ai-scanner.html',
-  './js/ai-scanner.js?v=37',
+  './js/ai-scanner.js?v=38',
   './anatomy.html',
-  './js/anatomy.js?v=37',
+  './js/anatomy.js?v=38',
   './leaderboard.html',
-  './js/leaderboard.js?v=37',
+  './js/leaderboard.js?v=38',
   './js/font-loader.js',
   './js/auth-check.js',
-  './js/auth-page.js?v=37',
-  './js/nav-toggle.js?v=37',
-  './js/install-page.js?v=37',
+  './js/auth-page.js?v=38',
+  './js/nav-toggle.js?v=38',
+  './js/install-page.js?v=38',
   // Passport and dashboard offline auth: the Supabase sync module and the
   // site config the passport page loads (config.js and auth.js are above).
-  './supabase/sync.js?v=37',
+  './supabase/sync.js?v=38',
   './supabase/site_config.js',
   './supabase/storage.js',
+];
+
+// Core precache: the minimum shell without which the app cannot boot or
+// show its offline page. These are REQUIRED — if any fails, install fails
+// and the old worker keeps serving. Every other PRECACHE_URLS entry is
+// cached individually on a best-effort basis: one 404 (a renamed page, a
+// missing locale) must not block the whole precache and strand users on
+// the old worker forever. Failures are logged, and the asset is simply
+// runtime-cached on first use instead.
+const CORE_PRECACHE_URLS = [
+  './',
+  './index.html',
+  './offline.html',
+  './404.html',
+  './style.css?v=38',
+  './script.js?v=38',
+  './data.js?v=38',
+  './manifest.webmanifest',
 ];
 
 const OFFLINE_URL = new URL('./offline.html', self.location.href).href;
@@ -312,7 +338,25 @@ function isCacheableRequest(url) {
 }
 
 function isCacheableResponse(response, url) {
-  if (!response || !response.ok) return false;
+  if (!response) return false;
+  // Cross-origin no-cors responses (e.g. <img> photos from Wikimedia /
+  // iNaturalist) arrive OPAQUE: status 0, response.ok === false, and no
+  // readable headers — so the ok/content-type checks below would reject
+  // every one and offline photos would never cache. An opaque response is
+  // cacheable only from an allowlisted cross-origin host, only for an
+  // image/font URL (the content type is unreadable, so the extension is
+  // the evidence), and never same-origin (same-origin responses are
+  // always readable, so opaque there means something is wrong). The
+  // NEVER_CACHE / allowlist request checks have already run by this point.
+  const opaque = response.type === 'opaque' || response.status === 0;
+  if (opaque) {
+    if (url.origin === self.location.origin) return false;
+    const opaqueRule = CROSS_ORIGIN_ALLOWLIST.find((r) => r.host.test(url.hostname) && (!r.path || r.path.test(url.pathname)));
+    if (!opaqueRule) return false;
+    if (!/\.(png|jpe?g|webp|avif|gif|svg|woff2?|ttf|otf)$/i.test(url.pathname)) return false;
+    return opaqueRule.types.source.includes('image') || opaqueRule.types.source.includes('font');
+  }
+  if (!response.ok) return false;
   // Never cache anything that sets a cookie or varies on credentials.
   const vary = (response.headers.get('vary') || '').toLowerCase();
   if (vary.includes('cookie') || vary.includes('authorization')) return false;
@@ -471,10 +515,23 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
       .open(STATIC_CACHE)
-      .then((cache) => cache.addAll(PRECACHE_URLS))
+      .then(async (cache) => {
+        // Required core first: addAll is atomic, so a core failure rejects
+        // install and the old worker keeps serving rather than activating
+        // a worker with a broken shell.
+        await cache.addAll(CORE_PRECACHE_URLS);
+        // The rest individually: one missing/renamed file logs a warning
+        // and is skipped (runtime-cached on first use) instead of failing
+        // the entire precache the way a single addAll(PRECACHE_URLS) did.
+        const optional = PRECACHE_URLS.filter((u) => !CORE_PRECACHE_URLS.includes(u));
+        const results = await Promise.allSettled(optional.map((u) => cache.add(u)));
+        results.forEach((result, i) => {
+          if (result.status === 'rejected') {
+            console.warn('[sw] precache skipped (will runtime-cache on first use):', optional[i], result.reason);
+          }
+        });
+      })
       .then(() => self.skipWaiting())
-    // If precaching fails, skipWaiting is NOT called: the old worker keeps
-    // serving rather than activating a worker with a broken cache.
   );
 });
 
@@ -482,16 +539,36 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) =>
-        Promise.all(
+      .then(async (keys) => {
+        // Migrate legacy versioned runtime caches into the stable runtime
+        // cache before deleting them, so offline pages/photos downloaded
+        // under an older release survive the upgrade. Existing stable
+        // entries win (they are at least as fresh); migration writes go
+        // through putRuntime, the single cache-write choke-point, so the
+        // 300-entry cap still applies.
+        const legacyRuntime = keys.filter(
+          (key) => key.startsWith(CACHE_PREFIX) && key.includes('-runtime-') && key !== RUNTIME_CACHE
+        );
+        if (legacyRuntime.length) {
+          const stable = await caches.open(RUNTIME_CACHE);
+          for (const name of legacyRuntime) {
+            const old = await caches.open(name);
+            for (const request of await old.keys()) {
+              if (await stable.match(request)) continue;
+              const response = await old.match(request);
+              if (response) await putRuntime(request, response, RUNTIME_CACHE);
+            }
+          }
+        }
+        return Promise.all(
           keys
             .filter(
               (key) =>
                 key.startsWith(CACHE_PREFIX) && key !== STATIC_CACHE && key !== RUNTIME_CACHE
             )
             .map((key) => caches.delete(key))
-        )
-      )
+        );
+      })
       .then(() => self.clients.claim())
   );
 });

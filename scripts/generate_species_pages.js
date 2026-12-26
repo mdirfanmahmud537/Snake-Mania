@@ -48,8 +48,15 @@ if (!BASE) {
   throw new Error('generate_species_pages: SITE_BASE_URL must start with http:// or https:// — got: ' + BASE);
 }
 if (BASE !== CANONICAL_BASE) { console.error('WARNING: deployment base ' + BASE + ' differs from canonical ' + CANONICAL_BASE + '; generated canonical/OG/sitemap/robots URLs will point to the canonical host.'); BASE = CANONICAL_BASE; }
-const LASTMOD = '2026-12-22';
-const VERSION = '37'; // asset cache-busting ?v= — must match index.html + sw.js
+// Sitemap <lastmod>: the current release date. Derive it from RELEASE_DATE
+// when the release process sets one; the default is the current release
+// (2026-12-26). Deliberately NOT "today": regenerating on a later day must
+// not silently rewrite every sitemap lastmod to a date no release shipped.
+const LASTMOD = (process.env.RELEASE_DATE || '2026-12-26').trim();
+if (!/^\d{4}-\d{2}-\d{2}$/.test(LASTMOD)) {
+  throw new Error('generate_species_pages: RELEASE_DATE must be YYYY-MM-DD — got: ' + LASTMOD);
+}
+const VERSION = '38'; // asset cache-busting ?v= — must match index.html + sw.js
 
 // --- Load data.js (same approach as the jsdom test suites) -----------------
 const ctx = {};
@@ -142,9 +149,19 @@ function renderPage(s, desc) {
   const alt = isIllustration
     ? `Historical scientific illustration of ${s.name} (${s.scientific})`
     : `Photograph of ${s.name} (${s.scientific})`;
-  const credit = s.imagePhotographer
-    ? `Photo: ${s.imagePhotographer}${s.imageLicense ? ' · Licence: ' + s.imageLicense : ''}`
-    : (s.imageCredit || 'Photo');
+  // Credit label must match the media: a historical illustration is never
+  // credited as a "Photo:" (10 profiled species are illustrations).
+  const creditLabel = isIllustration ? 'Illustration' : 'Photo';
+  let credit;
+  if (s.imagePhotographer) {
+    credit = `${creditLabel}: ${s.imagePhotographer}${s.imageLicense ? ' · Licence: ' + s.imageLicense : ''}`;
+  } else if (s.imageCredit) {
+    credit = isIllustration && !/^illustration:/i.test(s.imageCredit)
+      ? `${creditLabel}: ${s.imageCredit.replace(/^photo:\s*/i, '')}`
+      : s.imageCredit;
+  } else {
+    credit = creditLabel;
+  }
   const sourceLink = s.imageSource
     ? ` · <a href="${esc(s.imageSource)}" target="_blank" rel="noopener noreferrer">Source</a>`
     : '';
@@ -160,6 +177,9 @@ function renderPage(s, desc) {
     description: desc,
   };
   if (photo) jsonLd.image = photo;
+  // JSON-LD is inlined in a <script> element below: '<' is escaped as
+  // a unicode escape in the serialised JSON so a field containing "</script>"
+  // can never break out of the element (still valid JSON for parsers).
 
   const field = (label, value) =>
     value == null || value === ''
@@ -188,7 +208,7 @@ ${photo ? `<meta property="og:image" content="${esc(photo)}">` : ''}
 <meta name="twitter:title" content="${esc(title)}">
 <meta name="twitter:description" content="${esc(desc)}">
 ${photo ? `<meta name="twitter:image" content="${esc(photo)}">` : ''}
-<script type="application/ld+json">${JSON.stringify(jsonLd)}</script>
+<script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</script>
 </head>
 <body>
 <header class="site-header"><div class="container nav-wrap"><a class="brand" href="../">🐍 Snake Mania <span>Premium</span></a><div data-lang-selector></div></div></header>
@@ -234,7 +254,7 @@ ${related.length ? `<div class="sp-section"><h2>RELATED SPECIES</h2><div class="
 </div>
 </article>
 </div></main>
-<footer><div class="container copyright">© 2026 Snake Mania Premium · Developed by Md Irfan Mahmud · v8.0.32 · Educational use only</div></footer>
+<footer><div class="container copyright">© 2026 Snake Mania Premium · Developed by Md Irfan Mahmud · v8.0.33 · Educational use only</div></footer>
 <script defer src="../js/i18n.js?v=${VERSION}"></script>
 <script defer src="../js/language-selector.js?v=${VERSION}"></script>
 </body>
@@ -246,10 +266,23 @@ ${related.length ? `<div class="sp-section"><h2>RELATED SPECIES</h2><div class="
 const outDir = path.join(ROOT, 'species');
 fs.mkdirSync(outDir, { recursive: true });
 
+// Slugs become file names, URLs and sitemap entries — validate the format
+// strictly so a malformed slug (path separators, spaces, uppercase, "..")
+// fails the generation instead of writing outside species/ or emitting a
+// broken/unsafe URL.
+const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+function assertValidSlug(slug, where) {
+  if (!slug || !SLUG_RE.test(slug)) {
+    throw new Error('generate_species_pages: invalid slug ' + JSON.stringify(slug) +
+      ' (' + where + ') — expected lowercase letters/digits separated by single hyphens');
+  }
+}
+
 const seenSlugs = new Set();
 let written = 0;
 for (const s of SNAKES) {
-  if (!s.slug || seenSlugs.has(s.slug)) throw new Error('Duplicate or missing slug: ' + s.slug);
+  assertValidSlug(s.slug, 'data.js species ' + (s.scientific || s.name || '?'));
+  if (seenSlugs.has(s.slug)) throw new Error('Duplicate or missing slug: ' + s.slug);
   seenSlugs.add(s.slug);
   fs.writeFileSync(path.join(outDir, s.slug + '.html'), renderPage(s, uniqueDescription(s)), 'utf8');
   written++;
@@ -334,7 +367,8 @@ if (fs.existsSync(stagingPath)) {
 let checklistUrls = 0;
 const seenChecklist = new Set();
 for (const slug of checklistSlugs) {
-  if (!slug || profiledSlugs.has(slug) || seenChecklist.has(slug)) continue;
+  assertValidSlug(slug, 'checklist slug for sitemap');
+  if (profiledSlugs.has(slug) || seenChecklist.has(slug)) continue;
   seenChecklist.add(slug);
   const sp = { slug };
   urls.push(`  <url>\n    <loc>${BASE}/species/index.html?slug=${sp.slug}</loc>\n    <lastmod>${LASTMOD}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.6</priority>\n  </url>`);

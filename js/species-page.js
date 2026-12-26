@@ -1,6 +1,6 @@
 // Snake Mania Premium — dynamic species page (Track C, 2026-12-07)
 // Renders ONE species from the live database by ?slug= — the template for
-// the 3,926 checklist species that have no static species/<slug>.html page.
+// the 3,933 checklist species that have no static species/<slug>.html page.
 // The 326 curated species keep their static pages (SEO: canonical, OG,
 // JSON-LD are server-rendered there); this page serves users, not crawlers
 // (its meta tags are filled in by JS after the fetch — see the Track C
@@ -83,7 +83,16 @@
       return '<a href="' + esc(safeUrl(r.url)) + '" target="_blank" rel="noopener noreferrer">' + esc(r.title) + ' ↗</a>';
     }).join('');
     var missing = []; if (!s.commonName && s.displayNameIsScientific) missing.push('common name'); if (!(s.countries || []).length) missing.push('distribution'); if (s.rating === null || s.rating === undefined) missing.push('venom status'); if (!s.conservation) missing.push('conservation status');
-    var note = s.note || ('No verified profile yet. This species is listed in the Reptile Database checklist (Oct 2026)' + (missing.length ? '; its ' + missing.join(', ') + ' ha' + (missing.length === 1 ? 's' : 've') + ' not been verified yet.' : '.') + (s.venomBasis ? ' Its venom rating is inferred from ' + (s.venomBasis === 'genus_inferred' ? 'genus' : 'family') + ', not species-verified.' : ''));
+    // venom_basis branches: species_sourced is a species-level source (never
+    // "inferred from family"); only the *_inferred bases are inferences.
+    var venomBasisNote = s.venomBasis === 'species_sourced'
+      ? ' Its venom rating is sourced for this species (species-level source), not inferred from family or genus.'
+      : s.venomBasis === 'genus_inferred'
+        ? ' Its venom rating is inferred from genus, not species-verified.'
+        : s.venomBasis === 'family_inferred'
+          ? ' Its venom rating is inferred from family, not species-verified.'
+          : '';
+    var note = s.note || ('No verified profile yet. This species is listed in the Reptile Database checklist (Oct 2026)' + (missing.length ? '; its ' + missing.join(', ') + ' ha' + (missing.length === 1 ? 's' : 've') + ' not been verified yet.' : '.') + venomBasisNote);
     var title = (s.scientific && s.scientific !== s.name ? s.name + ' (' + s.scientific + ')' : s.name) + ' — Snake Mania Premium';
 
     document.title = title;

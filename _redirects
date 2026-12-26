@@ -7,7 +7,10 @@
 # /species/<slug>.html to the dynamic template. Non-200/3xx rewrites are
 # unsupported by Cloudflare, so there is no catch-all either; Cloudflare's
 # native 404.html fallback serves unknown paths.
-
-/sitemap.xml /sitemap.xml 200
-/robots.txt /robots.txt 200
+#
+# There are deliberately NO rules in this file. The previous
+# "/sitemap.xml /sitemap.xml 200" and "/robots.txt /robots.txt 200"
+# self-rewrites were no-ops (Cloudflare already serves those static files
+# at those exact paths) and only risked shadowing the real files if a
+# rule was ever edited carelessly.
 

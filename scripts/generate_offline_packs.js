@@ -304,8 +304,16 @@ function addCountryLink(slug, code) {
   if (list.indexOf(code) === -1) list.push(code);
 }
 parseSeedPairs('007d_species_countries.sql').forEach(function (kv) { addCountryLink(kv[0], kv[1]); });
+// 008c guard (see its header): only species with NO existing country links
+// receive links. The had-links set must be snapshotted BEFORE applying any
+// 008c row — checking the live map instead meant the first 008c link for a
+// species made it look "already linked", so every subsequent 008c country
+// for that species was silently dropped (e.g. epictia-tenella kept only
+// Bolivia of its 8 recorded countries). Snapshot first, then add ALL 008c
+// links for species that had none.
+const hadCountryLinksBefore008c = new Set(Object.keys(countryCodesBySlug));
 parseSeedPairs('008c_species_countries.sql').forEach(function (kv) {
-  if (!countryCodesBySlug[kv[0]]) addCountryLink(kv[0], kv[1]);
+  if (!hadCountryLinksBefore008c.has(kv[0])) addCountryLink(kv[0], kv[1]);
 });
 {
   const sql009 = fs.readFileSync(path.join(ROOT, 'supabase', 'seed', '009_bangladesh_recorded_countries.sql'), 'utf8');
@@ -342,6 +350,11 @@ let enrichedCount = 0;
 let inferredFamilyCount = 0;
 let inferredGenusCount = 0;
 let speciesSourcedCount = 0;
+// Round-2 (008e) species-level rows keep venom_basis NULL in the seed, so
+// they carry no basis in the packs either. They are still species-level
+// sourced — count them separately so the manifest can state both numbers
+// (368 basis rows + 6 NULL-basis rows = 374 species-level sourced total).
+let speciesSourcedNullBasisCount = 0;
 const byFamily = new Map();
 for (const stagingRow of rows) {
   // The DB id IS the slug (see the 004_species_4252_*.sql seed chunks).
@@ -393,6 +406,7 @@ for (const stagingRow of rows) {
       if (inferred.basis === 'family_inferred') inferredFamilyCount++;
       else if (inferred.basis === 'genus_inferred') inferredGenusCount++;
       else if (inferred.basis === 'species_sourced') speciesSourcedCount++;
+      else if (!inferred.basis) speciesSourcedNullBasisCount++;
     }
   }
   const fam = mapped.family || 'Unknown';
@@ -464,7 +478,17 @@ const manifest = {
   venomInferred: inferredFamilyCount + inferredGenusCount,
   venomFamilyInferred: inferredFamilyCount,
   venomGenusInferred: inferredGenusCount,
+  // Species-level sourced, stated both ways so neither number is mistaken
+  // for the other: 374 total = 368 pack rows carrying
+  // venomBasis 'species_sourced' + 6 round-2 rows whose basis is NULL in
+  // the seed (and therefore in the packs). venomSpeciesSourced keeps its
+  // historical meaning (the 368 basis rows) for existing consumers
+  // (tests/pagination.test.js pins it; the runtime loader only reads
+  // manifest.families); new readers should use the explicit fields.
   venomSpeciesSourced: speciesSourcedCount,
+  venomSpeciesSourcedBasisRows: speciesSourcedCount,
+  venomSpeciesSourcedNullBasisRows: speciesSourcedNullBasisCount,
+  venomSpeciesSourcedTotal: speciesSourcedCount + speciesSourcedNullBasisCount,
   totalBytes: totalBytes,
   families: manifestFamilies,
 };
@@ -486,6 +510,7 @@ let checkWithCountries = 0;
 let checkWithConservation = 0;
 let checkWithImage = 0;
 let checkBangladesh = 0;
+let checkEpictiaTenellaCountries = null;
 for (const fam of manifestFamilies) {
   const pack = JSON.parse(fs.readFileSync(path.join(OUT_DIR, fam.file.split('/')[1]), 'utf8'));
   if (pack.count !== pack.species.length) fail('pack count mismatch: ' + fam.file);
@@ -499,6 +524,7 @@ for (const fam of manifestFamilies) {
     if (r.conservation) checkWithConservation++;
     if (r.image) checkWithImage++;
     if (r.countries && r.countries.indexOf('Bangladesh') !== -1) checkBangladesh++;
+    if (r.id === 'epictia-tenella') checkEpictiaTenellaCountries = (r.countries || []).length;
     // Venom honesty (seeds 006+008e+010+011 mirrors): an inferred rating is
     // 0-3 with NO invented venom type; an unknown row carries no basis.
     if (r.rating === null || r.rating === undefined) {
@@ -549,6 +575,17 @@ if (checkFamilyInferred !== 1469 || checkGenusInferred !== 1791 || checkSpeciesS
   fail('basis count is family ' + checkFamilyInferred + ' + genus ' + checkGenusInferred +
     ' + species_sourced ' + checkSpeciesSourced +
     ', expected 1469 + 1791 + 368');
+}
+if (speciesSourcedNullBasisCount !== 6 || manifest.venomSpeciesSourcedTotal !== 374) {
+  fail('species-level sourced total is ' + manifest.venomSpeciesSourcedTotal +
+    ' (' + checkSpeciesSourced + ' basis rows + ' + speciesSourcedNullBasisCount +
+    ' NULL-basis round-2 rows), expected 374 (368 + 6)');
+}
+// 008c regression guard: epictia-tenella had no 007d links, so all 8 of
+// its 008c recorded countries must be present (the live-map guard kept 1).
+if (checkEpictiaTenellaCountries !== 8) {
+  fail('epictia-tenella has ' + checkEpictiaTenellaCountries +
+    ' recorded countries in the packs, expected 8 (all seed 008c links)');
 }
 
 console.log('offline packs written: ' + families.length + ' families, ' + checkRows + ' species (' + enrichedCount + ' enriched from the curated 326; ' + checkNullNames + ' scientific-name-only; common name ' + (totalRows - checkNullNames) + ', recorded countries ' + checkWithCountries + ', conservation ' + checkWithConservation + ', image ' + checkWithImage + ', Bangladesh ' + checkBangladesh + ')');

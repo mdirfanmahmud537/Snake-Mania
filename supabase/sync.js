@@ -68,9 +68,20 @@
 
   // ---------- safe storage (same hardened pattern as script.js) ----------
   var _mem = {};
-  function storeGet(k) { try { var v = localStorage.getItem(k); return v === null ? null : v; } catch (e) { return _mem.hasOwnProperty(k) ? _mem[k] : null; } }
-  function storeSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { _mem[k] = v; } }
-  function storeRemove(k) { try { localStorage.removeItem(k); } catch (e) { delete _mem[k]; } }
+  // A failed setItem (quota / private mode) parks the value in _mem, and
+  // _mem must then SHADOW localStorage on read: getItem would otherwise
+  // succeed and return the stale (or absent) persisted value, silently
+  // losing the write for the rest of the session. A successful setItem
+  // clears the shadow; storeSet reports whether the value persisted.
+  function storeGet(k) {
+    if (_mem.hasOwnProperty(k)) return _mem[k];
+    try { var v = localStorage.getItem(k); return v === null ? null : v; } catch (e) { return null; }
+  }
+  function storeSet(k, v) {
+    try { localStorage.setItem(k, v); delete _mem[k]; return true; }
+    catch (e) { _mem[k] = v; return false; }
+  }
+  function storeRemove(k) { delete _mem[k]; try { localStorage.removeItem(k); } catch (e) { /* already gone from _mem */ } }
   function storeParse(k, fallback) { try { var v = storeGet(k); if (v === null) return fallback; return JSON.parse(v); } catch (e) { return fallback; } }
 
   function isConfigured() { return !!(Auth && Auth.isConfigured()); }
@@ -129,7 +140,7 @@
     var primary = null;
     for (var i = 0; i < imgs.length; i++) { if (imgs[i].is_primary) { primary = imgs[i]; break; } }
     if (!primary && imgs.length) {
-      primary = imgs.slice().sort(function (a, b) { return (a.sort_order || 0) - (b.sort_order || 0); })[0];
+      primary = imgs.slice().sort(function (a, b) { return ((a.sort_order || 0) - (b.sort_order || 0)) || String(a.url || '').localeCompare(String(b.url || '')); })[0];
     }
     var codes = countriesBySpecies[row.id] || [];
     var countryNames = [];
@@ -192,11 +203,18 @@
 
   // ---------- paged PostgREST select ----------
   // `filters` is an optional list of [column, value] pairs applied with .eq().
+  // `orderCol` is a column name or a list of them; range pagination needs a
+  // TOTAL order, so callers pass a list ending in a unique column — ordering
+  // by a repeating column alone (common_name, species_id, ...) lets Postgres
+  // return ties in any order per request, repeating/skipping rows across
+  // range pages.
   async function fetchAll(sb, table, columns, orderCol, filters) {
     var rows = [];
     var from = 0;
+    var orderCols = Array.isArray(orderCol) ? orderCol : [orderCol];
     for (;;) {
-      var q = sb.from(table).select(columns).order(orderCol);
+      var q = sb.from(table).select(columns);
+      orderCols.forEach(function (col) { q = q.order(col); });
       (filters || []).forEach(function (f) { q = q.eq(f[0], f[1]); });
       q = q.range(from, from + PAGE_SIZE - 1);
       var res = await q;
@@ -290,8 +308,10 @@
   function writeCache(species, version) {
     var payload = JSON.stringify({ version: version === undefined ? null : version, fetchedAt: Date.now(), species: species });
     if (payload.length > WRITE_CACHE_MAX_BYTES) return false;
-    storeSet(CACHE_KEY, payload);
-    return true;
+    // A quota failure parks the payload in memory only (lost on reload):
+    // that is not persisted, so report false and let the caller prime the
+    // paginated page cache instead.
+    return storeSet(CACHE_KEY, payload);
   }
   function invalidateCache() { storeRemove(CACHE_KEY); return true; }
 
@@ -352,12 +372,12 @@
         invalidateCache();
       }
       var results = await Promise.all([
-        fetchAll(sb, 'species', 'id,common_name,scientific_name,family_id,category,status,rating,rating_label,venom_basis,venom,note,region,habitat,diet,behavior,length,activity,conservation,verification,last_reviewed,checklist_version,archived,updated_at', 'common_name', [['archived', false]]),
-        fetchAll(sb, 'families', 'id,name', 'name'),
-        fetchAll(sb, 'species_images', 'species_id,url,credit,license,source_url,is_primary,sort_order', 'species_id'),
-        fetchAll(sb, 'species_references', 'species_id,title,url,source,verified_at', 'species_id'),
-        fetchAll(sb, 'species_countries', 'species_id,country_code', 'species_id'),
-        fetchAll(sb, 'countries', 'code,name,continent', 'name')
+        fetchAll(sb, 'species', 'id,common_name,scientific_name,family_id,category,status,rating,rating_label,venom_basis,venom,note,region,habitat,diet,behavior,length,activity,conservation,verification,last_reviewed,checklist_version,archived,updated_at', ['common_name', 'scientific_name', 'id'], [['archived', false]]),
+        fetchAll(sb, 'families', 'id,name', ['name', 'id']),
+        fetchAll(sb, 'species_images', 'species_id,url,credit,license,source_url,is_primary,sort_order', ['species_id', 'sort_order', 'url']),
+        fetchAll(sb, 'species_references', 'species_id,title,url,source,verified_at', ['species_id', 'title', 'url', 'id']),
+        fetchAll(sb, 'species_countries', 'species_id,country_code', ['species_id', 'country_code']),
+        fetchAll(sb, 'countries', 'code,name,continent', ['name', 'code'])
       ]);
       var speciesRows = results[0];
       var famById = {};
@@ -1480,6 +1500,7 @@
       mergeJournalEntries: mergeJournalEntries, mergeQuizHistory: mergeQuizHistory,
       mergeQuizStats: mergeQuizStats, mergeRecentIds: mergeRecentIds,
       isFreshCache: isFreshCache, readCache: readCache, writeCache: writeCache,
+      fetchAll: fetchAll, storeGet: storeGet, storeSet: storeSet, storeRemove: storeRemove,
       journalBody: journalBody, journalFromRow: journalFromRow
     }
   };

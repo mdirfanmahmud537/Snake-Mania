@@ -21,9 +21,9 @@
 // COUNTRY_GEO) — the documented fallback for small countries/islands.
 'use strict';
 
-const GEOJSON_URL = new URL('../data/countries-110m.geojson?v=37', import.meta.url).href;
-const LEAFLET_JS = new URL('../assets/leaflet/leaflet.js?v=37', import.meta.url).href;
-const LEAFLET_CSS = new URL('../assets/leaflet/leaflet.css?v=37', import.meta.url).href;
+const GEOJSON_URL = new URL('../data/countries-110m.geojson?v=38', import.meta.url).href;
+const LEAFLET_JS = new URL('../assets/leaflet/leaflet.js?v=38', import.meta.url).href;
+const LEAFLET_CSS = new URL('../assets/leaflet/leaflet.css?v=38', import.meta.url).href;
 
 const MODES = {
   total: { label: 'Total snake species', value: (st) => st.total },
@@ -294,7 +294,11 @@ function buildMap(map, geo, deps, boundariesFailed) {
     state.selected = name;
     restyle();
     const layer = state.featuresByName[name];
-    const center = deps.COUNTRY_GEO[name];
+    let center = deps.COUNTRY_GEO[name];
+    if (!center && state.markersByName[name] && state.markersByName[name].getLatLng) {
+      const ll = state.markersByName[name].getLatLng();
+      if (ll) center = [ll.lat, ll.lng];
+    }
     if (opts && opts.zoom) {
       if (layer) {
         const b = layer.getBounds();
@@ -359,27 +363,53 @@ function buildMap(map, geo, deps, boundariesFailed) {
     state.allNames
       .filter((n) => !featureFor(n) && state.stats[n] && state.stats[n].total > 0)
       .forEach((n) => state.markerOnly.push(n));
+    ensureMarkers();
     Object.values(state.markersByName).forEach((mk) => { if (mk.bringToFront) mk.bringToFront(); });
     // During initial build the legend/label layers do not exist yet;
     // buildMap restyles once at the end. On retry, restyle immediately
     // so mode/selection/dimming apply to the new polygons.
     if (state.ready) restyle();
   }
+  // Markers for every known country that lacks one. The initial build only
+  // knows the profiled COUNTRY_GEO set, so checklist-only countries (and
+  // COUNTRY_GEO countries with zero profiled species) previously never got
+  // a marker when setDataset switched to the checklist dataset — restyle()
+  // can only show/hide markers that exist. Checklist-only countries have no
+  // COUNTRY_GEO centroid; their marker sits at the boundary's bounds centre
+  // (derived from the GeoJSON, not an invented coordinate). A country with
+  // neither centroid nor boundary gets no marker.
+  function ensureMarkers() {
+    state.allNames.forEach((name) => {
+      if (state.markersByName[name]) return;
+      let latlng = deps.COUNTRY_GEO[name] || null;
+      if (!latlng && state.featuresByName[name] && state.featuresByName[name].getBounds) {
+        try {
+          const b = state.featuresByName[name].getBounds();
+          if (b && (!b.isValid || b.isValid())) {
+            const c = b.getCenter();
+            if (c && isFinite(c.lat) && isFinite(c.lng)) latlng = [c.lat, c.lng];
+          }
+        } catch (e) { latlng = null; }
+      }
+      if (!latlng) return;
+      const st = statsFor(name);
+      const m = L.circleMarker(latlng, {
+        radius: Math.max(3, Math.min(9, 3 + Math.sqrt(st.total) * 1.0)),
+        color: '#f2d5a0', weight: 1, fillColor: '#e07a4a', fillOpacity: 0.7,
+      }).addTo(map);
+      state.markersByName[name] = m;
+      m.on('click', (e) => { select(name, { zoom: false }); openPopup(name, e.latlng); });
+    });
+  }
+  state.ensureMarkers = ensureMarkers;
   state.addBoundaries = addBoundaries;
   state.geoData = geo;
   addBoundaries(geo);
 
   // --- Markers (selection targets, incl. small / marker-only countries) -----
-  Object.entries(deps.COUNTRY_GEO).forEach(([name, [lat, lng]]) => {
-    const st = state.stats[name];
-    if (!st.total) return;
-    const m = L.circleMarker([lat, lng], {
-      radius: Math.max(3, Math.min(9, 3 + Math.sqrt(st.total) * 1.0)),
-      color: '#f2d5a0', weight: 1, fillColor: '#e07a4a', fillOpacity: 0.7,
-    }).addTo(map);
-    state.markersByName[name] = m;
-    m.on('click', (e) => { select(name, { zoom: false }); openPopup(name, e.latlng); });
-  });
+  // Created for every known country (zero-total ones are hidden by
+  // restyle()); setDataset adds the checklist-only ones via ensureMarkers.
+  ensureMarkers();
 
   // --- Labels (top countries, zoom-dependent, desktop-first) --------------
   const labelLayer = L.layerGroup().addTo(map);
@@ -459,8 +489,19 @@ function buildMap(map, geo, deps, boundariesFailed) {
     fsBtn.addEventListener('click', () => {
       const wrap = document.querySelector('.map-wrap');
       if (!wrap) return;
-      if (document.fullscreenElement) document.exitFullscreen();
-      else if (wrap.requestFullscreen) wrap.requestFullscreen();
+      // requestFullscreen/exitFullscreen return promises that reject when
+      // the browser refuses (no user gesture, iframe policy, unsupported):
+      // catch instead of leaving an unhandled rejection.
+      try {
+        const p = document.fullscreenElement
+          ? document.exitFullscreen()
+          : (wrap.requestFullscreen ? wrap.requestFullscreen() : null);
+        if (p && typeof p.catch === 'function') {
+          p.catch(() => { if (typeof deps.announce === 'function') deps.announce('Fullscreen is not available here.'); });
+        }
+      } catch (e) {
+        if (typeof deps.announce === 'function') deps.announce('Fullscreen is not available here.');
+      }
     });
     document.addEventListener('fullscreenchange', () => {
       const on = !!document.fullscreenElement;
@@ -492,6 +533,7 @@ function buildMap(map, geo, deps, boundariesFailed) {
     state.dataset = dataset;
     state.stats = dataset === 'checklist' ? state.checklistStats : state.profiledStats;
     if (dataset === 'checklist' && state.geoData) addBoundaries(state.geoData);
+    ensureMarkers(); // checklist-only countries get their markers here
     restyle();
     return { dataset: state.dataset, totalSpecies: dataset === 'checklist' ? state.checklistTotal : 326 };
   };
