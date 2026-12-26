@@ -99,14 +99,17 @@ function applyFilters(table, q, rows) {
     } else if (op === 'contains' && col === 'venom') out = out.filter((r) => Array.isArray(r.venom) && val.every((v) => r.venom.includes(v)));
     else if (op === 'in' && col === 'species_id') out = out.filter((r) => val.includes(r.species_id));
   }
-  for (const [col, opts] of q._order) {
-    const asc = opts.ascending !== false;
+  if (q._order.length) {
     out.sort((a, b) => {
-      const av = a[col], bv = b[col];
-      if (av === null || av === undefined) return opts.nullsFirst ? -1 : 1;
-      if (bv === null || bv === undefined) return opts.nullsFirst ? 1 : -1;
-      if (av < bv) return asc ? -1 : 1;
-      if (av > bv) return asc ? 1 : -1;
+      for (const [col, opts] of q._order) {
+        const asc = opts.ascending !== false;
+        const av = a[col], bv = b[col];
+        if ((av === null || av === undefined) && (bv === null || bv === undefined)) continue;
+        if (av === null || av === undefined) return opts.nullsFirst ? -1 : 1;
+        if (bv === null || bv === undefined) return opts.nullsFirst ? 1 : -1;
+        if (av < bv) return asc ? -1 : 1;
+        if (av > bv) return asc ? 1 : -1;
+      }
       return 0;
     });
   }
@@ -291,7 +294,7 @@ async function run() {
     P.invalidatePageCache();
     const r1 = await P.fetchSpeciesPage({ page: 1, pageSize: 24, sort: 'az' });
     c.check('fetchSpeciesPage returns mapped rows + exact total, source live',
-      r1.ok && r1.total === 5 && r1.rows.length === 5 && r1.source === 'live' && r1.rows[0].name === 'Acanthophis cryptamydros',
+      r1.ok && r1.total === 5 && r1.rows.length === 5 && r1.source === 'live' && r1.rows[0].name === 'Flowerpot Snake' && r1.rows[4].name === 'Acanthophis cryptamydros',
       'total=' + r1.total + ' first=' + (r1.rows[0] && r1.rows[0].name));
     c.check('fetchSpeciesPage excludes the legacy row (checklist_version NULL)',
       r1.ok && !r1.rows.some((r) => r.id === 'legacy-old-name'),
@@ -512,14 +515,18 @@ async function run() {
       manifest.totalBytes === manifest.families.reduce((s, f) => s + f.bytes, 0));
     // Venom consistency: the packs must reproduce the hosted DB strip
     // after seeds 006+008e+010+011 — 1,810 / 2,143 / 299, with 3,260 inferred
-    // (1,469 family + 1,722 genus) + 314 species_sourced pack rows.
+    // (1,469 family + 1,791 genus) + 368 species_sourced basis rows
+    // (374 species-level sourced total incl. 6 NULL-basis round-2 rows).
     c.check('pack venom split matches the live strip: 1,810 venomous / 2,143 non-venomous / 299 unknown',
       venomous === 1810 && nonVenomous === 2143 && venomUnknown === 299,
       venomous + ' / ' + nonVenomous + ' / ' + venomUnknown);
-    c.check('pack venom basis: 3,260 inferred (1,469 family + 1,722 genus) + 314 species_sourced, seed shape, manifest agrees',
+    c.check('pack venom basis: 3,260 inferred (1,469 family + 1,791 genus) + 368 species_sourced basis rows (374 total), seed shape, manifest agrees',
       familyInferred === 1469 && genusInferred === 1791 && speciesSourced === 368 && inferredShapeBad === 0 &&
       manifest.venomInferred === 3260 && manifest.venomFamilyInferred === 1469 &&
-      manifest.venomGenusInferred === 1791 && manifest.venomSpeciesSourced === 368,
+      manifest.venomGenusInferred === 1791 && manifest.venomSpeciesSourced === 368 &&
+      manifest.venomSpeciesSourcedBasisRows === 368 &&
+      manifest.venomSpeciesSourcedNullBasisRows === 6 &&
+      manifest.venomSpeciesSourcedTotal === 374,
       familyInferred + ' family + ' + genusInferred + ' genus + ' + speciesSourced + ' species, ' + inferredShapeBad + ' shape problems');
     const elapidae = JSON.parse(fs.readFileSync(path.join(DIR, 'packs', 'elapidae.json'), 'utf8'));
     const kc = elapidae.species.find((s) => s.id === 'king-cobra');
@@ -646,10 +653,89 @@ async function run() {
       spContent2.includes('Distribution not yet verified') &&
       !spContent2.includes('No venom'),
       w2.document.title);
+    const sourced = Object.assign({}, fresh, {
+      id: 'sourced-snake', slug: 'sourced-snake', name: 'Sourced Snake',
+      scientific: 'Sourcedus exemplum', rating: 0, ratingLabel: 'Non-venomous',
+      venomUnknown: false, venomBasis: 'species_sourced', countries: ['India'],
+    });
+    const { window: wSourced } = await bootSpeciesPage('sourced-snake', sourced);
+    const spSourced = wSourced.document.getElementById('spContent').textContent;
+    c.check('species_sourced note reads species-level sourced, never inferred from family',
+      spSourced.includes('sourced for this species (species-level source)') &&
+      !spSourced.includes('inferred from family, not species-verified'));
+    const inferred = Object.assign({}, sourced, { id: 'inferred-snake', slug: 'inferred-snake', venomBasis: 'genus_inferred' });
+    const { window: wInferred } = await bootSpeciesPage('inferred-snake', inferred);
+    c.check('genus_inferred note reads inferred from genus',
+      wInferred.document.getElementById('spContent').textContent.includes('inferred from genus, not species-verified'));
     const { window: w3 } = await bootSpeciesPage('no-such-snake', null);
     c.check('dynamic template shows an honest not-found for an unknown slug',
       w3.document.body.textContent.includes('Species not found') &&
       w3.document.body.textContent.includes('no-such-snake'));
+  }
+
+  // ---- 8. Ordering tiebreaks, store fallback, offline pack serving ----
+  {
+    const client = makeClient(fixtureStub());
+    const { window, P } = bootPagination(mockAuth(client));
+    const I = P._internals;
+    P.invalidatePageCache();
+    await I.buildPageQuery(client, I.normalizeOpts({ sort: 'az' }));
+    const azOrder = client.calls[client.calls.length - 1].order.map((o) => o[0]);
+    c.check('az page order ends in unique id (common_name, scientific_name, id)',
+      azOrder.join(',') === 'common_name,scientific_name,id', azOrder.join(','));
+    await I.buildPageQuery(client, I.normalizeOpts({ sort: 'low' }));
+    const lowOrder = client.calls[client.calls.length - 1].order.map((o) => o[0]);
+    c.check('low page order ends in unique id (rating, common_name, scientific_name, id)',
+      lowOrder.join(',') === 'rating,common_name,scientific_name,id', lowOrder.join(','));
+
+    // Downloaded pack rows serve ById + filtered page without the DB.
+    const packRows = [
+      { id: 'pack-cobra', slug: 'pack-cobra', name: 'Pack Cobra', scientific: 'Packus cobra', family: 'Elapidae', category: 'Land snake', rating: 4, venom: ['Neurotoxic'], countries: ['Bangladesh'], continents: ['Asia'], image: 'https://example.com/p.jpg', references: [], altNames: [] },
+      { id: 'pack-python', slug: 'pack-python', name: 'Pack Python', scientific: 'Packus python', family: 'Pythonidae', category: 'Land snake', rating: 0, venom: [], countries: ['India'], continents: ['Asia'], image: null, references: [], altNames: [] },
+      { id: 'pack-mystery', slug: 'pack-mystery', name: 'Packus mystery', scientific: 'Packus mystery', family: 'Elapidae', category: '', rating: null, venom: [], countries: [], continents: [], image: null, references: [], altNames: [] },
+    ];
+    I.storePackRows('elapidae', [packRows[0], packRows[2]], null);
+    I.storePackRows('pythonidae', [packRows[1]], null);
+    P._internals.setClientOverride({ from: () => { throw new Error('network down'); } });
+    const byPack = await P.fetchSpeciesById('pack-python');
+    c.check('fetchSpeciesById searches downloaded packs before the live DB (source pack)',
+      byPack.ok && byPack.source === 'pack' && byPack.species.id === 'pack-python');
+    const searchPack = await P.fetchSpeciesPage({ search: 'cobra', pageSize: 24 });
+    c.check('fetchSpeciesPage applies search to pack rows when the DB fails',
+      searchPack.ok && searchPack.source === 'pack' && searchPack.total === 1 && searchPack.rows[0].id === 'pack-cobra',
+      JSON.stringify({ total: searchPack.total, source: searchPack.source }));
+    const filteredPack = await P.fetchSpeciesPage({ rating: 'unknown', photo: 'none', pageSize: 24 });
+    c.check('fetchSpeciesPage applies rating+photo filters to pack rows when the DB fails',
+      filteredPack.ok && filteredPack.source === 'pack' && filteredPack.total === 1 && filteredPack.rows[0].id === 'pack-mystery');
+    const countryPack = await P.fetchSpeciesPage({ country: 'Bangladesh', pageSize: 24 });
+    c.check('fetchSpeciesPage applies the country filter to pack rows (name match)',
+      countryPack.ok && countryPack.source === 'pack' && countryPack.total === 1 && countryPack.rows[0].id === 'pack-cobra');
+    const pagedPack = await P.fetchSpeciesPage({ sort: 'low', page: 2, pageSize: 2 });
+    c.check('fetchSpeciesPage sorts (unknown last) + paginates pack rows',
+      pagedPack.ok && pagedPack.total === 3 && pagedPack.rows.length === 1 && pagedPack.rows[0].id === 'pack-mystery',
+      JSON.stringify(pagedPack.rows && pagedPack.rows.map((r) => r.id)));
+    P._internals.clearClientOverride();
+
+    // Store fallback: a failed setItem must be readable back from memory,
+    // shadowing the stale persisted value, while storePackRows still
+    // honestly reports that nothing persisted.
+    const backing = {};
+    backing[I.PACK_CACHE_KEY] = JSON.stringify({ packs: { elapidae: { savedAt: Date.now(), species: [packRows[1]] } } });
+    Object.defineProperty(window, 'localStorage', {
+      configurable: true,
+      value: {
+        getItem: (k) => (k in backing ? backing[k] : null),
+        setItem: () => { throw new Error('QuotaExceededError'); },
+        removeItem: (k) => { delete backing[k]; },
+      },
+    });
+    const persisted = I.storePackRows('elapidae', [packRows[0]], null);
+    const readBack = I.getPackRows('elapidae');
+    c.check('failed setItem: reads return the in-memory value, not the stale persisted one',
+      Array.isArray(readBack) && readBack.length === 1 && readBack[0].id === 'pack-cobra',
+      JSON.stringify(readBack && readBack.map((r) => r.id)));
+    c.check('failed setItem: storePackRows still reports not-persisted (pack-too-large honesty)',
+      persisted === false);
   }
 
   console.log(`\nPagination suite: ${c.pass} passed, ${c.fail} failed`);

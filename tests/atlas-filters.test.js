@@ -65,6 +65,13 @@ async function run() {
     script.includes("atlasDataset=on?'checklist':'profiled';renderCountryDir") &&
     script.includes("atlasDataset='profiled';renderCountryDir"));
 
+  // 6. Checklist-only markers + fullscreen rejection handling.
+  t('setDataset adds markers for checklist-only countries (ensureMarkers)',
+    atlas.includes('function ensureMarkers()') &&
+    setDataset.includes('ensureMarkers();'));
+  t('requestFullscreen rejection is caught',
+    atlas.includes('p.catch(') && atlas.includes('Fullscreen is not available here.'));
+
   return { pass, fail };
 }
 if (require.main === module) run().then((r) => process.exit(r.fail ? 1 : 0));

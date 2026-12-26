@@ -374,6 +374,68 @@ async function run() {
     check('configured: dashboard has the deletion-request button', !!document.getElementById('deleteAccountBtn'));
   }
 
+  // ---- 6c. auth link errors / dead recovery / resend kind / in-flight ----
+  {
+    const errBoot = bootPage('auth.html',
+      'http://localhost/auth.html#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid+or+has+expired',
+      { config: 'real', mockSupabase: true });
+    await sleep(400);
+    const signinErr = errBoot.document.getElementById('authSigninError');
+    check('error hash shows an expired-link message instead of silently wiping',
+      errBoot.document.getElementById('authCard').hidden === false &&
+      signinErr.hidden === false && /expired or was already used/.test(signinErr.textContent),
+      signinErr.textContent);
+    check('error hash is cleared after the message is captured',
+      errBoot.window.location.hash === '');
+  }
+  {
+    const recBoot = bootPage('auth.html',
+      'http://localhost/auth.html#access_token=dead-token&type=recovery',
+      { config: 'real', mockSupabase: true });
+    await sleep(400);
+    const signinErr = recBoot.document.getElementById('authSigninError');
+    check('recovery link without a session does not show the recovery form',
+      recBoot.document.getElementById('recoveryState').hidden === true &&
+      recBoot.document.getElementById('authCard').hidden === false &&
+      /password-reset link did not sign you in/.test(signinErr.textContent),
+      signinErr.textContent);
+  }
+  {
+    const { window, document } = bootPage('auth.html', null, { config: 'real', mockSupabase: true });
+    await sleep(400);
+    // Stub the Auth surface auth-page calls (the page loads the real
+    // supabase-js bundle, whose client would need fetch).
+    window.SnakeMeniaAuth.signIn = () => new Promise(() => {});
+    // Sign-in submit disables in flight.
+    document.getElementById('authSigninEmail').value = 'a@example.com';
+    document.getElementById('authSigninPassword').value = 'password123';
+    const signinBtn = document.querySelector('#authSigninForm button[type="submit"]');
+    document.getElementById('authSigninForm').dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true }));
+    check('sign-in submit is disabled while the request is in flight', signinBtn.disabled === true);
+  }
+  {
+    const { window, document } = bootPage('auth.html', null, { config: 'real', mockSupabase: true });
+    await sleep(400);
+    const authCalls = [];
+    window.SnakeMeniaAuth.resetPassword = async (email) => { authCalls.push(['reset', email]); return { data: {}, error: null }; };
+    window.SnakeMeniaAuth.resendVerification = async (email) => { authCalls.push(['verify', email]); return { data: {}, error: null }; };
+    // Forgot-password, then resend must repeat the reset email, never signup resend.
+    document.getElementById('authForgotEmail').value = 'a@example.com';
+    document.getElementById('authForgotForm').dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true }));
+    await sleep(200);
+    check('forgot-password shows check-email with a reset resend button',
+      document.getElementById('authCheckEmail').hidden === false &&
+      /password-reset/.test(document.getElementById('authResendBtn').textContent),
+      document.getElementById('authResendBtn').textContent);
+    document.getElementById('authResendBtn').dispatchEvent(new window.Event('click', { bubbles: true, cancelable: true }));
+    await sleep(200);
+    const resets = authCalls.filter((a) => a[0] === 'reset').length;
+    const verifies = authCalls.filter((a) => a[0] === 'verify').length;
+    check('resend after reset calls resetPassword again (never signup resend)',
+      resets === 2 && verifies === 0 && /Password-reset email resent/.test(document.getElementById('authResendError').textContent),
+      'resets=' + resets + ' verifies=' + verifies + ' msg=' + document.getElementById('authResendError').textContent);
+  }
+
   // ---- 7. migration SQL sanity: no role from metadata, triggers present ----
   {
     const sql = fs.readFileSync(dir + 'supabase/migrations/005_auth.sql', 'utf8');

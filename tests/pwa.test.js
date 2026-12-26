@@ -64,9 +64,17 @@ async function run() {
   check('cache names use snake-menia-v4- prefix + version constant',
     !!verMatch
     && sw.includes("const STATIC_CACHE = 'snake-menia-v4-static-' + CACHE_VERSION")
-    && sw.includes("const RUNTIME_CACHE = 'snake-menia-v4-runtime-' + CACHE_VERSION"),
+    // Runtime cache is deliberately STABLE (unversioned) so visited/downloaded
+    // offline content survives releases; legacy versioned runtime caches are
+    // migrated into it on activate.
+    && sw.includes("const RUNTIME_CACHE = 'snake-menia-v4-runtime';")
+    && sw.includes("key.includes('-runtime-')"),
     verMatch ? verMatch[1] : 'no CACHE_VERSION found');
-  check('skipWaiting only after precache succeeds (chained in install waitUntil)', /caches\s*\n?\s*\.open\(STATIC_CACHE\)[\s\S]*?\.then\(\(cache\) => cache\.addAll\(PRECACHE_URLS\)\)[\s\S]*?\.then\(\(\) => self\.skipWaiting\(\)\)/.test(sw));
+  check('skipWaiting only after core precache succeeds (chained in install waitUntil)', /caches\s*\n?\s*\.open\(STATIC_CACHE\)[\s\S]*?cache\.addAll\(CORE_PRECACHE_URLS\)[\s\S]*?\.then\(\(\) => self\.skipWaiting\(\)\)/.test(sw));
+  check('optional precache entries are best-effort (one 404 cannot block install)',
+    sw.includes('Promise.allSettled(optional.map((u) => cache.add(u)))') && sw.includes('precache skipped'));
+  check('opaque cross-origin images are cacheable (status 0 / type opaque)',
+    sw.includes("response.type === 'opaque'") && sw.includes('response.status === 0'));
   check('clients.claim() after activation cleanup', sw.includes('self.clients.claim()'));
 
   // 4. Fetch handler branches

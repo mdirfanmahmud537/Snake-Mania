@@ -807,6 +807,32 @@ async function run() {
       JSON.parse(window.localStorage.getItem(I.CACHE_KEY)).version === 7);
   }
 
+  // ---- store fallback + fetchAll total ordering ----
+  {
+    const { window, Sync } = bootSync(mockAuth(false, null));
+    const I = Sync._internals;
+    const backing = { 'k1': 'stale' };
+    Object.defineProperty(window, 'localStorage', {
+      configurable: true,
+      value: {
+        getItem: (k) => (k in backing ? backing[k] : null),
+        setItem: () => { throw new Error('QuotaExceededError'); },
+        removeItem: (k) => { delete backing[k]; },
+      },
+    });
+    c.check('storeSet reports a failed setItem as not persisted', I.storeSet('k1', 'fresh') === false);
+    c.check('failed setItem: storeGet returns the in-memory value, not the stale persisted one',
+      I.storeGet('k1') === 'fresh');
+    I.storeRemove('k1');
+    c.check('storeRemove clears the in-memory shadow', I.storeGet('k1') === null);
+
+    const client = makeClient(() => ({ data: [], error: null }));
+    await I.fetchAll(client, 'species_countries', 'species_id,country_code', ['species_id', 'country_code']);
+    const orders = client.calls[client.calls.length - 1].filters.filter((f) => f[0] === 'order').map((f) => f[1]);
+    c.check('fetchAll applies every order column (unique composite for range pages)',
+      orders.join(',') === 'species_id,country_code', orders.join(','));
+  }
+
   console.log(`\nSync suite: ${c.pass} passed, ${c.fail} failed`);
   return { pass: c.pass, fail: c.fail };
 }
