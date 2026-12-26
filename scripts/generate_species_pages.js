@@ -56,7 +56,7 @@ const LASTMOD = (process.env.RELEASE_DATE || '2026-12-26').trim();
 if (!/^\d{4}-\d{2}-\d{2}$/.test(LASTMOD)) {
   throw new Error('generate_species_pages: RELEASE_DATE must be YYYY-MM-DD — got: ' + LASTMOD);
 }
-const VERSION = '40'; // asset cache-busting ?v= — must match index.html + sw.js
+const VERSION = '41'; // asset cache-busting ?v= — must match index.html + sw.js
 
 // --- Load data.js (same approach as the jsdom test suites) -----------------
 const ctx = {};
@@ -259,7 +259,7 @@ ${related.length ? `<div class="sp-section"><h2>RELATED SPECIES</h2><div class="
 </div>
 </article>
 </div></main>
-<footer><div class="container copyright">© 2026 Snake Mania Premium · Developed by Md Irfan Mahmud · v8.0.35 · Educational use only</div></footer>
+<footer><div class="container copyright">© 2026 Snake Mania Premium · Developed by Md Irfan Mahmud · v8.0.36 · Educational use only</div></footer>
 <script defer src="../js/i18n.js?v=${VERSION}"></script>
 <script defer src="../js/language-selector.js?v=${VERSION}"></script>
 </body>
