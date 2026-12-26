@@ -123,6 +123,12 @@ async function run() {
   c.check('missing glyph icons replaced with SVG', !script.includes('⌖') && script.includes('icon-pin') && !index.includes('family-art">✧') && !index.includes('venom-symbol">⌁'));
   c.check('card photos lazy, 300px observer, skeleton', script.includes("rootMargin:'300px'") && script.includes("img.loading='lazy'") && css.includes('.photo.loading'));
   c.check('anchor jump reveals section immediately', script.includes('revealTarget') && script.includes("querySelectorAll('.reveal')"));
+  c.check('v8.0.38 hero spacing/z-index/CTA wrap', index.includes('data-i18n="hero.speciesWord"') && css.includes('.hero-visual .visual-index{z-index:5') && css.includes('.hero-actions{flex-wrap:wrap;gap:12px'));
+  c.check('v8.0.38 equal-height cards, actions bottom', css.includes('.snake-card{display:flex;flex-direction:column;height:100%}') && css.includes('.snake-card .card-actions{margin-top:auto}'));
+  c.check('v8.0.38 modal sticky media + chips', script.includes("detail-media-chips") && css.includes('.detail-media{position:sticky'));
+  c.check('v8.0.38 quiz gap + snakebite 3x2', css.includes('.quiz-mode-row{margin-top:22px') && css.includes('.snakebite-grid{grid-template-columns:repeat(3'));
+  c.check('v8.0.38 dark offline select + footer nowrap/subtitle', css.includes('#offlinePackFamily{appearance:none') && css.includes('#installBtn,.footer-inner>a[href="#main"]{white-space:nowrap}') && css.includes('.footer-brand .brand-text small{display:block!important}'));
+  c.check('v8.0.38 lang panel scroll + More/hero i18n + numerals rerender', css.includes('.lang-selector-list{max-height:min(58vh,420px);overflow-y:auto') && index.includes('data-i18n="nav.more"') && script.includes("setTotals(dbTotal||CHECKLIST_TOTALS[0])") && read('js/i18n.js').includes('applyNumbers'));
   console.log(`\nUI bugs: ${c.pass} passed, ${c.fail} failed`);
   return { pass: c.pass, fail: c.fail };
 }
