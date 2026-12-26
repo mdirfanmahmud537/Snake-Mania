@@ -16,7 +16,10 @@
   "venomFamilyInferred": 1469,
   "venomGenusInferred": 1791,
   "venomSpeciesSourced": 368,
-  "totalBytes": 5117981,
+  "venomSpeciesSourcedBasisRows": 368,
+  "venomSpeciesSourcedNullBasisRows": 6,
+  "venomSpeciesSourcedTotal": 374,
+  "totalBytes": 5118305,
   "families": [
     {
       "name": "Acrochordidae",
@@ -72,7 +75,7 @@
       "slug": "colubridae",
       "file": "packs/colubridae.json",
       "count": 2210,
-      "bytes": 2627536
+      "bytes": 2627724
     },
     {
       "name": "Cyclocoridae",
@@ -128,7 +131,7 @@
       "slug": "leptotyphlopidae",
       "file": "packs/leptotyphlopidae.json",
       "count": 144,
-      "bytes": 162226
+      "bytes": 162328
     },
     {
       "name": "Loxocemidae",
@@ -219,7 +222,7 @@
       "slug": "viperidae",
       "file": "packs/viperidae.json",
       "count": 412,
-      "bytes": 537923
+      "bytes": 537957
     },
     {
       "name": "Xenodermidae",
