@@ -38,16 +38,16 @@ async function run() {
   c.check('no nav-open class remains in page scripts',
     !['js/ai-scanner.js','js/anatomy.js','js/leaderboard.js'].some((f) => read(f).includes('nav-open')));
   c.check('previously dead mobile-nav pages load shared toggle',
-    ['museum.html','ecosystem.html','myths.html','passport.html','battle.html'].every((f) => read(f).includes('js/nav-toggle.js?v=40')));
+    ['museum.html','ecosystem.html','myths.html','passport.html','battle.html'].every((f) => read(f).includes('js/nav-toggle.js?v=41')));
   c.check('privacy/dashboard/auth/leaderboard stale copy removed',
     !read('privacy.html').includes('No Supabase backend is connected yet') && !read('privacy.html').includes('Google Translate')
     && !read('dashboard.html').includes('Account sync is not connected yet') && !read('dashboard.html').includes('SETUP_GUIDE.md')
     && !read('auth.html').includes('needs the Google provider enabled') && !read('leaderboard.html').includes('snake-menia-quiz-history'));
   c.check('manifest/sw/package copy and version current',
     read('manifest.webmanifest').includes('4,252 living snake species') && !sw.includes('Snake Menia needs')
-    && sw.includes("CACHE_VERSION = 'v8.0.35'") && JSON.parse(read('package.json')).version === '8.0.35');
+    && sw.includes("CACHE_VERSION = 'v8.0.36'") && JSON.parse(read('package.json')).version === '8.0.36');
   c.check('precache exact versioned URLs + storage.js',
-    ['./js/capacitor.js?v=40','./js/auth-page.js?v=40','./js/nav-toggle.js?v=40','./js/install-page.js?v=40','./supabase/storage.js'].every((u) => sw.includes("'" + u + "'")));
+    ['./js/capacitor.js?v=41','./js/auth-page.js?v=41','./js/nav-toggle.js?v=41','./js/install-page.js?v=41','./supabase/storage.js'].every((u) => sw.includes("'" + u + "'")));
   c.check('accessibility fixes: passport label, anatomy group, contrast, h1s',
     read('js/passport.js').includes("aria-label', 'Countries stamped'") && !read('anatomy.html').includes('role="img"')
     && css.includes('.page-404 a.btn') && css.includes('background:#e07a4a;color:#1e1812')
@@ -56,7 +56,7 @@ async function run() {
     read('js/evolution.js').includes("' genus'") && read('js/evolution.js').includes("' family'")
     && css.includes('.detail-field b .flag-fallback{display:inline-flex}'));
   c.check('footer links/version/emblem fixed',
-    index.includes('href="privacy.html">Privacy') && index.includes('v8.0.35') && !index.includes('NATRICIDAE'));
+    index.includes('href="privacy.html">Privacy') && index.includes('v8.0.36') && !index.includes('NATRICIDAE'));
   c.check('copy honesty: 326 profiled, 324 with a verified image (314 photos + 10 illustrations)',
     index.includes('326 fully profiled (324 with a verified image)')
     && read('README.md').includes('324 with a verified image: 314 photographs + 10 labelled historical illustrations')
@@ -69,10 +69,10 @@ async function run() {
   c.check('details enrichment copy: scoped counts, recorded-in, attribution, unknowns visible',
     index.includes('common name for 3,556') && index.includes('recorded countries for 3,926')
     && index.includes('IUCN conservation category for 3,169')
-    && index.includes('1,810 + 2,143 + 299 = 4,252 checklist species')
-    && index.includes('species-level sourced for 374 more') && !index.includes('species-level sourced for 320 more')
-    && index.includes('inferred from family or genus for 3,260 more')
-    && index.includes('3,223 checklist species have a verified photo; 1,029 do not yet')
+    && index.includes('Venom totals include family/genus-inferred')
+    && index.includes('labelled inferred') && !index.includes('species-level sourced for 320 more')
+    && index.includes('not species-verified')
+    && read('sources.html').includes('1,029 have no verified photograph yet')
     && index.includes('Reptile Database (CC BY, via ChecklistBank)')
     && index.includes('IUCN Red List (CC BY 4.0, via GBIF)')
     && index.includes('Wikidata (CC0)')

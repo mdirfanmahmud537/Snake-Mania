@@ -22,7 +22,7 @@ async function run() {
     en.keys['atlas.exploreBangladesh'] === 'Explore Bangladesh (34 curated species)');
   t('no stale 33-curated / 76-checklist copy',
     !/33 curated|76 checklist/.test(index + script + atlas + locales) &&
-    index.includes('88 checklist species have a recorded-country link'));
+    index.includes('88 are linked in our database'));
 
   // 2. Checklist atlas: stats switch before boundary rebuild; missing
   //    stats are an honest zero, never a throw.

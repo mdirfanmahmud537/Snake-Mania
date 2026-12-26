@@ -1444,3 +1444,23 @@ html{scrollbar-color:#c96f3f #1e1812;scrollbar-width:thin}
 
 /* Skip-link target: focus moves to <main tabindex="-1">; no ring needed. */
 main[tabindex="-1"]:focus{outline:none}
+.nav-more{position:relative}.nav-more-btn{background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:.5rem}.nav-more-menu{position:absolute;right:0;top:100%;background:#241a12;border:1px solid #ffffff22;border-radius:12px;padding:.5rem;display:flex;flex-direction:column;min-width:160px;z-index:50}.nav-more-menu[hidden]{display:none}.nav-more-menu a{padding:.45rem .6rem}
+@media(max-width:760px){.nav-more-menu{position:static}}
+
+/* v8.0.36 mobile header 320/375/414: menu no longer crowds MANIA,
+   status dot fully visible (not cut). */
+@media(max-width:480px){
+  .site-header .nav-wrap{gap:4px}
+  .site-header .brand{gap:5px;flex-shrink:0}
+  .brand-mark{width:30px;height:30px;border-radius:9px}
+  .brand-text{font-size:12px;letter-spacing:.05em}
+  .menu-toggle{padding:7px 8px;min-width:36px}
+  .site-header .lang-selector-btn{padding:6px 8px;gap:3px;font-size:11px}
+  .net-status{max-width:12px;margin-left:0;font-size:11px}
+  .auth-signin-btn,#authSigninBtn{padding:7px 9px;font-size:11px;min-height:36px}
+  .site-header .lang-selector-current{display:none}
+}
+@media(max-width:340px){
+  .brand-text{font-size:11px}
+  .site-header .lang-selector-current{display:none}
+}

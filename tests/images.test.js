@@ -148,7 +148,7 @@ async function run() {
   // 32-33. Black Tiger Snake verdict is documented with evidence.
   {
     const bt = SNAKES.find((s) => s.slug === 'black-tiger-snake');
-    const reportPath = path.join(DIR, 'IMAGE_HEALTH_REPORT.md');
+    const reportPath = path.join(DIR, 'docs', 'IMAGE_HEALTH_REPORT.md');
     const report = fs.existsSync(reportPath) ? fs.readFileSync(reportPath, 'utf8') : '';
     c.check('Black Tiger Snake photo is the Notechis scutatus file, CC0', bt && bt.scientific === 'Notechis ater' && bt.image.includes('Notechis_scutatus_260523890.jpg') && bt.imageLicense === 'CC0');
     c.check('IMAGE_HEALTH_REPORT.md documents the Black Tiger Snake verdict', report.includes('Black Tiger Snake') && /compatible/i.test(report), 'report ' + (report ? 'present' : 'MISSING'));

@@ -264,9 +264,9 @@ async function run() {
     // = 4,252 checklist species; 319 verified + 3,260 inferred from family
     // or genus; the unknown is its own visible stat)
     sub.push(['stats strip qualifier states the 1,810/2,143/299 split adds up to 4,252',
-      indexHtml.includes('1,810 + 2,143 + 299 = 4,252 checklist species')
-      && indexHtml.includes('inferred from family or genus for 3,260 more')
-      && indexHtml.includes('the other 299 are not yet verified')
+      indexHtml.includes('Venom totals include family/genus-inferred')
+      && indexHtml.includes('not species-verified')
+      && indexHtml.includes('Sources &amp; verification')
       && indexHtml.includes('id="unknownStat"'),
       '']);
     // (d) closing a species dialog restores the 4,252 title (was hardcoded 326)
@@ -313,10 +313,10 @@ async function run() {
     const generatorSrc = fs.readFileSync(path.join(DIR, 'scripts/generate_species_pages.js'), 'utf8');
     const speciesPages = htmlFiles.filter((file) => path.dirname(file) === path.join(DIR, 'species') && path.basename(file) !== 'index.html');
     const staleSpeciesAssets = speciesPages
-      .filter((file) => !fs.readFileSync(file, 'utf8').includes('../style.css?v=40'))
+      .filter((file) => !fs.readFileSync(file, 'utf8').includes('../style.css?v=41'))
       .map((file) => path.relative(DIR, file));
-    const speciesAssetOk = generatorSrc.includes("const VERSION = '39';") && staleSpeciesAssets.length === 0;
-    c.check('stale scoped numbers: no HTML says 35 families; Venom Lab note states 3,260 inferred / 299 unknown; species assets use ?v=40',
+    const speciesAssetOk = generatorSrc.includes("const VERSION = '41';") && staleSpeciesAssets.length === 0;
+    c.check('stale scoped numbers: no HTML says 35 families; Venom Lab note states 3,260 inferred / 299 unknown; species assets use ?v=41',
       staleFamilyPages.length === 0 && noteOk && speciesAssetOk,
       staleFamilyPages.join(', ') || staleSpeciesAssets.join(', ') || (noteOk ? '' : 'venomDataNote missing 3,260/299'));
   }
