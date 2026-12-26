@@ -21,9 +21,9 @@
 //   to 8.0.0 in the §20 pass).
 // - Files that keep their exact names (see KEEP_NAME_MINIFY / COPY_AS_IS)
 //   do so because a test addresses them by URL or name: the e2e
-//   offline-atlas check fetches ./js/atlas.js?v=38,
-//   ./assets/leaflet/leaflet.js?v=38, ./assets/leaflet/leaflet.css?v=38 and
-//   ./data/countries-110m.geojson?v=38 from the page under test; the
+//   offline-atlas check fetches ./js/atlas.js?v=39,
+//   ./assets/leaflet/leaflet.js?v=39, ./assets/leaflet/leaflet.css?v=39 and
+//   ./data/countries-110m.geojson?v=39 from the page under test; the
 //   pwa-deep SWR check + atlas popup counts read <tree>/data.js by name in
 //   both the root and the dist runs; tests/i18n.test.js asserts
 //   dist/js/i18n.js and dist/js/language-selector.js exist by name.
@@ -83,7 +83,14 @@ const RENAME = [
 // dist/js/language-selector.js exist by name. js/atlas.js +
 // assets/leaflet/leaflet.css keep their names because the e2e offline-atlas
 // check fetches their exact URLs from the page under test.
-const KEEP_NAME_MINIFY = ['data.js', 'js/i18n.js', 'js/language-selector.js', 'js/atlas.js', 'js/site-stats.js', 'assets/leaflet/leaflet.css'];
+const KEEP_NAME_MINIFY = ['data.js', 'js/i18n.js', 'js/language-selector.js', 'js/atlas.js', 'js/site-stats.js', 'assets/leaflet/leaflet.css',
+  // Page scripts (audited 2026-12-26): these shipped unminified in dist/
+  // (~215 KB raw across the set) for no contract reason — pages reference
+  // them by name with ?v=39, so keep-name minify is a pure size win.
+  'js/404.js', 'js/ai-scanner.js', 'js/anatomy.js', 'js/auth-check.js', 'js/auth-page.js',
+  'js/battle.js', 'js/ecosystem.js', 'js/evolution.js', 'js/font-loader.js', 'js/install-page.js',
+  'js/leaderboard.js', 'js/museum.js', 'js/myths.js', 'js/nav-toggle.js', 'js/passport.js',
+  'js/time-machine.js', 'js/venom-lab.js'];
 // Copy byte-identical (already minified, or quote-sensitive config).
 // supabase/supabase.js is the vendored @supabase/supabase-js UMD (Phase 2):
 // already minified upstream, and re-minifying a UMD global risks breaking
@@ -150,7 +157,7 @@ for (const rel of COPY_AS_IS) {
 // Capacitor native bridge (Phase 2): bundle js/capacitor.src.mjs (ES module
 // importing @capacitor/*) into js/capacitor.js — a self-contained classic
 // IIFE script, minified, keep-name so index.html can reference it with
-// ?v=38 like the other keep-name scripts. The output is written to
+// ?v=39 like the other keep-name scripts. The output is written to
 // .bundle/ AND to the repo root: the root copy is GENERATED (never edit it
 // by hand), committed so the root e2e run and plain static serving work
 // without a build step. manifest.files['js/capacitor.js'] maps to itself.
@@ -192,7 +199,7 @@ for (const rel of COPY_AS_IS) {
     'startQuiz',
     'computeStreak',
     'quizStart',
-    "import('./js/atlas.js?v=38')",
+    "import('./js/atlas.js?v=39')",
     'SNAKES',
   ];
   // esbuild normalises string quotes to double quotes when minifying, so

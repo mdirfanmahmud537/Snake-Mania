@@ -385,7 +385,9 @@ for (const stagingRow of rows) {
     if (c.continent && mapped.continents.indexOf(c.continent) === -1) mapped.continents.push(c.continent);
   });
   if (!mapped.image && imageBySlug[dbRow.id]) {
-    mapped.image = imageBySlug[dbRow.id].url;
+    // CSP img-src is https-only; 35 GBIF/Field Museum seed URLs are http://
+    // and would be blocked as mixed content, so packs carry https://.
+    mapped.image = String(imageBySlug[dbRow.id].url).replace(/^http:\/\//i, 'https://');
     mapped.imageCredit = imageBySlug[dbRow.id].credit;
     mapped.imageLicense = imageBySlug[dbRow.id].license;
     mapped.imageSource = imageBySlug[dbRow.id].source;
@@ -522,7 +524,7 @@ for (const fam of manifestFamilies) {
     if (r.displayNameIsScientific) checkNullNames++;
     if (r.countries && r.countries.length) checkWithCountries++;
     if (r.conservation) checkWithConservation++;
-    if (r.image) checkWithImage++;
+    if (r.image) { checkWithImage++; if (/^http:\/\//i.test(r.image)) fail('http:// image URL in pack (CSP-blocked): ' + r.id); }
     if (r.countries && r.countries.indexOf('Bangladesh') !== -1) checkBangladesh++;
     if (r.id === 'epictia-tenella') checkEpictiaTenellaCountries = (r.countries || []).length;
     // Venom honesty (seeds 006+008e+010+011 mirrors): an inferred rating is

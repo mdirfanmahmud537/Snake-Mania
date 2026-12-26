@@ -56,7 +56,7 @@ const LASTMOD = (process.env.RELEASE_DATE || '2026-12-26').trim();
 if (!/^\d{4}-\d{2}-\d{2}$/.test(LASTMOD)) {
   throw new Error('generate_species_pages: RELEASE_DATE must be YYYY-MM-DD — got: ' + LASTMOD);
 }
-const VERSION = '38'; // asset cache-busting ?v= — must match index.html + sw.js
+const VERSION = '39'; // asset cache-busting ?v= — must match index.html + sw.js
 
 // --- Load data.js (same approach as the jsdom test suites) -----------------
 const ctx = {};
@@ -141,7 +141,7 @@ function uniqueDescription(s) {
 
 // --- Page template ----------------------------------------------------------
 function renderPage(s, desc) {
-  const url = `${BASE}/species/${s.slug}.html`;
+  const url = `${BASE}/species/${s.slug}`;
   const title = `${s.name} (${s.scientific}) — Snake Mania Premium`;
   const isIllustration = s.mediaType === 'illustration';
   const photo = s.image ? thumbUrl(s.image, 500) : null;
@@ -254,7 +254,7 @@ ${related.length ? `<div class="sp-section"><h2>RELATED SPECIES</h2><div class="
 </div>
 </article>
 </div></main>
-<footer><div class="container copyright">© 2026 Snake Mania Premium · Developed by Md Irfan Mahmud · v8.0.33 · Educational use only</div></footer>
+<footer><div class="container copyright">© 2026 Snake Mania Premium · Developed by Md Irfan Mahmud · v8.0.34 · Educational use only</div></footer>
 <script defer src="../js/i18n.js?v=${VERSION}"></script>
 <script defer src="../js/language-selector.js?v=${VERSION}"></script>
 </body>
@@ -308,28 +308,28 @@ for (const f of fs.readdirSync(outDir)) {
 // template species/index.html is a single URL, not one per species.)
 const otherPages = [
   { loc: '', priority: '1.0', changefreq: 'monthly' },
-  { loc: 'privacy.html', priority: '0.3', changefreq: 'yearly' },
-  { loc: 'sources.html', priority: '0.5', changefreq: 'monthly' },
-  { loc: 'guidelines.html', priority: '0.3', changefreq: 'yearly' },
-  { loc: 'install.html', priority: '0.5', changefreq: 'monthly' },
+  { loc: 'privacy', priority: '0.3', changefreq: 'yearly' },
+  { loc: 'sources', priority: '0.5', changefreq: 'monthly' },
+  { loc: 'guidelines', priority: '0.3', changefreq: 'yearly' },
+  { loc: 'install', priority: '0.5', changefreq: 'monthly' },
   // Public Snake Universe pages (indexable; account/private pages above
   // stay out). Keep this list in sync with the pages' robots meta.
-  { loc: 'battle.html', priority: '0.6', changefreq: 'monthly' },
-  { loc: 'venom-lab.html', priority: '0.6', changefreq: 'monthly' },
-  { loc: 'evolution.html', priority: '0.6', changefreq: 'monthly' },
-  { loc: 'museum.html', priority: '0.6', changefreq: 'monthly' },
-  { loc: 'time-machine.html', priority: '0.6', changefreq: 'monthly' },
-  { loc: 'ecosystem.html', priority: '0.6', changefreq: 'monthly' },
-  { loc: 'myths.html', priority: '0.6', changefreq: 'monthly' },
-  { loc: 'passport.html', priority: '0.6', changefreq: 'monthly' },
-  { loc: 'ai-scanner.html', priority: '0.4', changefreq: 'monthly' },
-  { loc: 'anatomy.html', priority: '0.6', changefreq: 'monthly' },
-  { loc: 'leaderboard.html', priority: '0.5', changefreq: 'monthly' },
-].filter((p) => p.loc === '' || fs.existsSync(path.join(ROOT, p.loc)));
+  { loc: 'battle', priority: '0.6', changefreq: 'monthly' },
+  { loc: 'venom-lab', priority: '0.6', changefreq: 'monthly' },
+  { loc: 'evolution', priority: '0.6', changefreq: 'monthly' },
+  { loc: 'museum', priority: '0.6', changefreq: 'monthly' },
+  { loc: 'time-machine', priority: '0.6', changefreq: 'monthly' },
+  { loc: 'ecosystem', priority: '0.6', changefreq: 'monthly' },
+  { loc: 'myths', priority: '0.6', changefreq: 'monthly' },
+  { loc: 'passport', priority: '0.6', changefreq: 'monthly' },
+  { loc: 'ai-scanner', priority: '0.4', changefreq: 'monthly' },
+  { loc: 'anatomy', priority: '0.6', changefreq: 'monthly' },
+  { loc: 'leaderboard', priority: '0.5', changefreq: 'monthly' },
+].filter((p) => p.loc === '' || fs.existsSync(path.join(ROOT, p.loc + '.html')));
 
 const urls = otherPages.map((p) => `  <url>\n    <loc>${BASE}/${p.loc}</loc>\n    <lastmod>${LASTMOD}</lastmod>\n    <changefreq>${p.changefreq}</changefreq>\n    <priority>${p.priority}</priority>\n  </url>`);
 for (const s of SNAKES) {
-  urls.push(`  <url>\n    <loc>${BASE}/species/${s.slug}.html</loc>\n    <lastmod>${LASTMOD}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.8</priority>\n  </url>`);
+  urls.push(`  <url>\n    <loc>${BASE}/species/${s.slug}</loc>\n    <lastmod>${LASTMOD}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.8</priority>\n  </url>`);
 }
 // Every checklist species gets a sitemap URL (2026-12-22, user report:
 // species "missing"/404). The 326 profiled keep static pages above; the
@@ -353,7 +353,7 @@ if (fs.existsSync(stagingPath)) {
 } else {
   const sitemapPath = path.join(ROOT, 'sitemap.xml');
   const existing = fs.existsSync(sitemapPath) ? fs.readFileSync(sitemapPath, 'utf8') : '';
-  checklistSlugs = [...existing.matchAll(/species\/index\.html\?slug=([a-z0-9-]+)/g)].map((m) => m[1]);
+  checklistSlugs = [...existing.matchAll(/species\/(?:index\.html)?\?slug=([a-z0-9-]+)/g)].map((m) => m[1]);
   console.error('WARNING: staging_4252.json not found (not committed to the repo) — ' +
     'reusing ' + checklistSlugs.length + ' checklist slugs from the committed sitemap.xml.');
   if (checklistSlugs.length === 0) {
@@ -371,7 +371,7 @@ for (const slug of checklistSlugs) {
   if (profiledSlugs.has(slug) || seenChecklist.has(slug)) continue;
   seenChecklist.add(slug);
   const sp = { slug };
-  urls.push(`  <url>\n    <loc>${BASE}/species/index.html?slug=${sp.slug}</loc>\n    <lastmod>${LASTMOD}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.6</priority>\n  </url>`);
+  urls.push(`  <url>\n    <loc>${BASE}/species/?slug=${sp.slug}</loc>\n    <lastmod>${LASTMOD}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.6</priority>\n  </url>`);
   checklistUrls++;
 }
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`;
