@@ -1,5 +1,11 @@
 # Changelog — Snake Mania Premium
 
+## v8.0.40 — PWA / Android APK packaging
+- Manifest: relative start_url/scope/id (`./`) so the same build installs correctly under GitHub Pages `/Snake-Mania/`, Cloudflare root and Capacitor; standalone + maskable icons, dark theme.
+- Service worker core shell precache + stale-while-revalidate assets (fonts/SVG runtime-cached via allowlist).
+- Standalone mode hides install buttons; safe-area padding; 44px mobile tap targets.
+- "Get the Android App" card with one-tap PWA install and configurable GitHub Releases APK slot (empty until an APK is published).
+
 ## v8.0.39 — 2026-12-26 (trait identifier + data clarity)
 - AI Scanner page converted to honest Visual Trait Snake Identifier (Beta): region/colour/pattern/head-shape/habitat filters over 326 profiled species, profile-text matching, not-a-medical-diagnosis disclaimer; homepage Trait Identifier (Beta) link/badge.
 - Full Profile / Checklist Entry / Venom Unverified badges on cards and modal; All Checklist Species vs Full Profiles Only scope chips (DB + offline pack + local).

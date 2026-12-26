@@ -1520,3 +1520,17 @@ html[lang="bn"] body{font-family:"Noto Sans Bengali","Hind Siliguri",system-ui,s
 .trait-card{border:1px solid var(--line);border-radius:14px;padding:14px;background:#241b15;color:#f7ead2;text-decoration:none}
 .trait-card img{width:100%;height:130px;object-fit:cover;border-radius:10px}
 .trait-card h3{margin:10px 0 4px}.trait-card p{margin:4px 0}
+
+/* v8.0.40 PWA/APK standalone polish */
+.app-download-card{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap;border:1px solid var(--line);border-radius:22px;padding:28px;margin:48px auto;background:linear-gradient(135deg,rgba(224,122,74,.14),rgba(36,27,21,.65))}
+.app-download-card h2{margin:6px 0}.app-download-card p{max-width:560px}
+.app-download-actions{display:flex;gap:12px;flex-wrap:wrap}
+@media(display-mode:standalone){#installBtn,#installBtnCard{display:none!important}}
+@media(max-width:760px){
+  body{padding-top:env(safe-area-inset-top,0px)}
+  .site-header{padding-top:env(safe-area-inset-top,0px)}
+  .site-footer{padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+  button,.btn,.main-nav a,.mobile-nav a,.footer-links a,.chip,select,input[type="search"],input[type="text"]{min-height:44px}
+  .mobile-nav a,.menu-toggle,.lang-selector-btn{min-width:44px}
+  .app-download-card{margin:32px 16px;padding:22px}
+}

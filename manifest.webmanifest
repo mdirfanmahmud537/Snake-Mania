@@ -1,1 +1,66 @@
-{"background_color":"#171310","categories":["education","reference","lifestyle"],"description":"All 4,252 living snake species across 33 families — 326 fully profiled (324 with a verified image), 3,223 checklist species with a verified photo and 1,029 checklist species not yet, venom guide, compare, quiz and world atlas. Developed by Md Irfan Mahmud.","display":"standalone","icons":[{"purpose":"any","sizes":"192x192","src":"icon-192.png","type":"image/png"},{"purpose":"any","sizes":"512x512","src":"icon-512.png","type":"image/png"},{"purpose":"maskable","sizes":"512x512","src":"icon-maskable-512.png","type":"image/png"},{"purpose":"any","sizes":"180x180","src":"apple-touch-icon.png","type":"image/png"}],"id":".","lang":"en","name":"Snake Mania Premium — The Living Snake Encyclopedia","orientation":"portrait-primary","scope":".","shortcuts":[{"name":"Explore species","url":"./#explore"},{"name":"World Atlas","url":"./#atlas"},{"name":"Snake Quiz","url":"./#quiz"},{"name":"Dashboard","url":"./dashboard.html"}],"start_url":".","theme_color":"#171310"}
+{
+  "background_color": "#171310",
+  "categories": [
+    "education",
+    "reference",
+    "lifestyle"
+  ],
+  "description": "All 4,252 living snake species across 33 families — 326 fully profiled (324 with a verified image), 3,223 checklist species with a verified photo and 1,029 checklist species not yet, venom guide, compare, quiz and world atlas. Developed by Md Irfan Mahmud.",
+  "display": "standalone",
+  "icons": [
+    {
+      "purpose": "any",
+      "sizes": "192x192",
+      "src": "icon-192.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "any",
+      "sizes": "512x512",
+      "src": "icon-512.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "maskable",
+      "sizes": "512x512",
+      "src": "icon-maskable-512.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "any",
+      "sizes": "180x180",
+      "src": "apple-touch-icon.png",
+      "type": "image/png"
+    }
+  ],
+  "id": "./",
+  "lang": "en",
+  "name": "Snake Mania Premium — The Living Snake Encyclopedia",
+  "orientation": "portrait-primary",
+  "scope": "./",
+  "shortcuts": [
+    {
+      "name": "Explore species",
+      "url": "./#explore"
+    },
+    {
+      "name": "World Atlas",
+      "url": "./#atlas"
+    },
+    {
+      "name": "Snake Quiz",
+      "url": "./#quiz"
+    },
+    {
+      "name": "Dashboard",
+      "url": "./dashboard.html"
+    }
+  ],
+  "start_url": "./",
+  "theme_color": "#171310",
+  "short_name": "Snake Mania",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ]
+}

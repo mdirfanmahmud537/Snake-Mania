@@ -100,7 +100,7 @@ async function run() {
   try { manifest = JSON.parse(read('manifest.webmanifest')); check('manifest.webmanifest parses as JSON', true); }
   catch (e) { check('manifest.webmanifest parses as JSON', false, e.message); }
   if (manifest) {
-    check('manifest start_url "." / scope "." / display standalone', manifest.start_url === '.' && manifest.scope === '.' && manifest.display === 'standalone');
+    check('manifest start_url "." / scope "." / display standalone', manifest.start_url === './' && manifest.scope === './' && manifest.display === 'standalone');
     check('manifest theme/background #171310', manifest.theme_color === '#171310' && manifest.background_color === '#171310');
     const iconsOk = manifest.icons.every((ic) => fs.existsSync(path.join(DIR, ic.src)));
     check('all manifest icons exist on disk (' + manifest.icons.length + ')', iconsOk, manifest.icons.map((i) => i.src).join(', '));
@@ -130,6 +130,7 @@ async function run() {
   check('script.js hides install button when already installed (standalone check)', script.includes("display-mode: standalone") && script.includes('appinstalled'));
   check('script.js online/offline indicator wired (updateNet + events)', script.includes('function updateNet()') && script.includes("addEventListener('online'") && script.includes("addEventListener('offline'") && script.includes('updateNet();'));
   check('index.html has install button + net status + manifest link', indexHtml.includes('id="installBtn"') && indexHtml.includes('id="netStatus"') && indexHtml.includes('manifest.webmanifest'));
+  check('Get Android App card + APK slot + standalone hide + safe-area/tap targets', indexHtml.includes('id="get-app"') && indexHtml.includes('id="apkDownloadBtn"') && script.includes('ANDROID_APK') && read('style.css').includes('@media(display-mode:standalone)') && read('style.css').includes('safe-area-inset-top') && read('style.css').includes('min-height:44px'));
   const installHtml = read('install.html');
   // Phase 3 (CSP): the install wiring moved from an inline <script> into
   // js/install-page.js, which install.html loads.
