@@ -104,27 +104,27 @@ async function run() {
   // hashed names and build_dist rewrites only the current ?v=, so the
   // profile scripts 404ed on Cloudflare. Every ?v= in the dynamic
   // template, static species pages and top-level HTML must be current.
-  const CURRENT_V = '39';
+  const CURRENT_V = '40';
   const template = fs.readFileSync(path.join(DIR, 'species', 'index.html'), 'utf8');
   const templateVs = [...template.matchAll(/\?v=(\d+)/g)].map((m) => m[1]);
   c.check('species/index.html assets all use current ?v=' + CURRENT_V,
     templateVs.length >= 6 && templateVs.every((v) => v === CURRENT_V), templateVs.join(','));
-  c.check('species/index.html footer is v8.0.34', template.includes('v8.0.34'));
+  c.check('species/index.html footer is v8.0.35', template.includes('v8.0.35'));
   const topHtml = fs.readdirSync(DIR).filter((f) => f.endsWith('.html'));
   const speciesHtmlFiles = fs.readdirSync(path.join(DIR, 'species')).filter((f) => f.endsWith('.html'));
   const staleV = [];
   for (const f of topHtml) {
     const html = fs.readFileSync(path.join(DIR, f), 'utf8');
-    if (/\?v=(?!39\b)\d+/.test(html)) staleV.push(f);
+    if (/\?v=(?!40\b)\d+/.test(html)) staleV.push(f);
   }
   for (const f of speciesHtmlFiles) {
     const html = fs.readFileSync(path.join(DIR, 'species', f), 'utf8');
-    if (/\?v=(?!39\b)\d+/.test(html)) staleV.push('species/' + f);
+    if (/\?v=(?!40\b)\d+/.test(html)) staleV.push('species/' + f);
   }
   c.check('no stale ?v= in species/top-level HTML', staleV.length === 0, staleV.slice(0, 5).join(', '));
   const staleFooter = speciesHtmlFiles.filter((f) => f !== 'index.html' &&
-    !fs.readFileSync(path.join(DIR, 'species', f), 'utf8').includes('v8.0.34'));
-  c.check('all 326 static species footers are v8.0.34', staleFooter.length === 0,
+    !fs.readFileSync(path.join(DIR, 'species', f), 'utf8').includes('v8.0.35'));
+  c.check('all 326 static species footers are v8.0.35', staleFooter.length === 0,
     staleFooter.slice(0, 5).join(', '));
   // auth.js must resolve supabase.js relative to itself, not the page.
   const authSrc = fs.readFileSync(path.join(DIR, 'supabase', 'auth.js'), 'utf8');

@@ -39,10 +39,10 @@ async function run() {
 
   // 2. Fonts & icons
   const fontUrl = 'family=Noto+Sans+Bengali';
-  c.check('Noto Bengali/Devanagari/Arabic/Nastaliq Urdu loaded (index + style.css)',
+  c.check('Noto Bengali/Devanagari/Arabic/Nastaliq Urdu loaded (index font-loader, no @import in style.css)',
     index.includes(fontUrl) && index.includes('family=Noto+Sans+Devanagari')
     && index.includes('family=Noto+Sans+Arabic') && index.includes('family=Noto+Nastaliq+Urdu')
-    && css.includes(fontUrl));
+    && !css.includes('@import'));
   c.check('Noto families in the global --sans/--serif fallback stacks',
     css.includes("--sans:'DM Sans','Noto Sans Bengali','Noto Sans Devanagari','Noto Sans Arabic','Noto Nastaliq Urdu'")
     && css.includes("'Playfair Display',Georgia,'Noto Sans Bengali'"));

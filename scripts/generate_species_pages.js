@@ -198,6 +198,11 @@ function renderPage(s, desc) {
 <title>${esc(title)}</title>
 <link rel="canonical" href="${esc(url)}">
 <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Noto+Nastaliq+Urdu:wght@400;600;700&family=Noto+Sans+Arabic:wght@400;600;700&family=Noto+Sans+Bengali:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap">
+<script src="../js/font-loader.js"></script>
+<noscript><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Noto+Nastaliq+Urdu:wght@400;600;700&family=Noto+Sans+Arabic:wght@400;600;700&family=Noto+Sans+Bengali:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet"></noscript>
 <link rel="stylesheet" href="../style.css?v=${VERSION}">
 <meta property="og:type" content="article">
 <meta property="og:title" content="${esc(title)}">
@@ -254,7 +259,7 @@ ${related.length ? `<div class="sp-section"><h2>RELATED SPECIES</h2><div class="
 </div>
 </article>
 </div></main>
-<footer><div class="container copyright">© 2026 Snake Mania Premium · Developed by Md Irfan Mahmud · v8.0.34 · Educational use only</div></footer>
+<footer><div class="container copyright">© 2026 Snake Mania Premium · Developed by Md Irfan Mahmud · v8.0.35 · Educational use only</div></footer>
 <script defer src="../js/i18n.js?v=${VERSION}"></script>
 <script defer src="../js/language-selector.js?v=${VERSION}"></script>
 </body>
