@@ -1,5 +1,12 @@
 # Changelog — Snake Mania Premium
 
+## v8.0.34 — 2026-12-26 (deeper bug-audit round, local, not pushed)
+- Canonical/SEO: canonical/OG/JSON-LD/sitemap URLs extensionless (Cloudflare direct 200, no .html 308); checklist sitemap + 404 redirect now /species/?slug= (one hop shorter); CSP hash recomputed. Guessed checklist .html URL still 404+JS redirect (no stubs/worker — decision).
+- i18n: locale generator source synced with current scope phrasing (319+3,933=4,252, 326 incl. 7 legacy) so regeneration no longer reverts non-English locales; fallback guards.
+- Auth/a11y/perf: auth/session/form fixes and accessibility/performance safe wins from audit (see push manifest).
+- New bugs: atlas continent filter country-mapping, inferred counts exclude species-sourced, "No venom" filter verified-only, http photo CSP upgrade, quiz repeats, search-suggest race, compare/detail unknown handling.
+- Tests 1091/0; dist build clean.
+
 ## v8.0.33 — 2026-12-26 (deep bug-audit round, local)
 - Numbers/scope: Venom Lab species-level sourced 320 → 374; homepage/sources scope phrasing (319 checklist-profiled + 3,933 checklist-only = 4,252; 326 incl. 7 legacy); manifest photo scope 3,223 + 1,029; pack manifest venom fields explicit (374 total).
 - Core: live site-stats now apply (frozen-object bug); localStorage quota fallback; escaped DB image URLs; Bangla/alt-name local search; unknown-venom sort last; malformed-row normalization; quiz local-date streak/daily, no-repeat sampling, Perfect requires no skips; auth resend-after-reset fixed.

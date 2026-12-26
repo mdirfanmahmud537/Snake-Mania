@@ -152,25 +152,27 @@
     }
     els.forEach(function (el) {
       var key;
+      // A missing/empty translation must never blank the static English
+      // already in the DOM (t() returns '' for unknown keys).
       if ((key = el.getAttribute('data-i18n'))) {
         var val = t(key);
-        if (el.textContent !== val) el.textContent = val;
+        if (val && el.textContent !== val) el.textContent = val;
       }
       if ((key = el.getAttribute('data-i18n-html'))) {
         var html = t(key);
-        if (el.innerHTML !== html) el.innerHTML = html;
+        if (html && el.innerHTML !== html) el.innerHTML = html;
       }
       if ((key = el.getAttribute('data-i18n-placeholder'))) {
         var ph = t(key);
-        if (el.placeholder !== ph) el.placeholder = ph;
+        if (ph && el.placeholder !== ph) el.placeholder = ph;
       }
       if ((key = el.getAttribute('data-i18n-aria-label'))) {
         var al = t(key);
-        if (el.getAttribute('aria-label') !== al) el.setAttribute('aria-label', al);
+        if (al && el.getAttribute('aria-label') !== al) el.setAttribute('aria-label', al);
       }
       if ((key = el.getAttribute('data-i18n-title'))) {
         var ti = t(key);
-        if (el.title !== ti) el.title = ti;
+        if (ti && el.title !== ti) el.title = ti;
       }
     });
   }
@@ -293,9 +295,13 @@
     } catch (e) { /* ignore — local persistence already succeeded */ }
   }
 
+  var setLanguageSeq = 0;
   function setLanguage(code, opts) {
     opts = opts || {};
     if (!LANGS[code]) code = DEFAULT_LANG;
+    // Rapid switches: a slow dictionary fetch must not overwrite a later
+    // choice that already applied (last request wins, not last response).
+    var seq = ++setLanguageSeq;
     var apply = function (dict) {
       if (code !== DEFAULT_LANG) everTranslated = true;
       currentLang = code;
@@ -311,7 +317,11 @@
       return code;
     };
     if (dictCache[code]) return Promise.resolve(apply(dictCache[code]));
-    return loadDict(code).then(apply, function () {
+    return loadDict(code).then(function (dict) {
+      if (seq !== setLanguageSeq) return currentLang;
+      return apply(dict);
+    }, function () {
+      if (seq !== setLanguageSeq) return currentLang;
       // Offline and the dictionary is not cached: stay on the current language.
       if (typeof console !== 'undefined' && console.warn) console.warn('[i18n] could not load locale ' + code + '; keeping ' + currentLang);
       return currentLang;
@@ -323,8 +333,9 @@
     if (!nav) return DEFAULT_LANG;
     var full = nav.replace('_', '-');
     if (LANGS[full]) return full;
-    if (full === 'zh-TW' || full === 'zh-HK' || full === 'zh-MO') return 'zh-CN';
+    if (full === 'zh' || full.indexOf('zh-') === 0) return 'zh-CN';
     var primary = full.split('-')[0];
+    if (primary === 'tl') return 'fil'; // Tagalog browsers report tl; dictionary is fil
     if (LANGS[primary]) return primary;
     return DEFAULT_LANG;
   }

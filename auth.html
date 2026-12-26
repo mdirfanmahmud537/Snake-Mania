@@ -11,8 +11,9 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Noto+Nastaliq+Urdu:wght@400;600;700&family=Noto+Sans+Arabic:wght@400;600;700&family=Noto+Sans+Bengali:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=38">
+<!-- Fonts load via the @import in style.css (identical URL); a second
+     stylesheet link here was a duplicate render-blocking request. -->
+<link rel="stylesheet" href="style.css?v=39">
 <script src="supabase/config.js"></script>
 <script src="js/auth-check.js"></script>
 </head>
@@ -20,43 +21,43 @@
   <a class="skip-link" href="#main">Skip to main content</a>
 <header class="site-header"><div class="container nav-wrap">
   <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 52 52"><path d="M39 9C26 1 9 10 13 22c2 7 13 8 22 13 9 5 2 15-9 12-5-1-8-4-9-8"/><circle cx="39" cy="9" r="4"/></svg></span><span class="brand-text">SNAKE <b>MANIA</b><small>THE LIVING SNAKE ENCYCLOPEDIA</small></span></a>
-  <nav class="main-nav" id="mainNav">
+  <nav class="main-nav" id="mainNav" aria-label="Main navigation">
     <a href="index.html" data-i18n="nav.encyclopedia">Encyclopedia</a><a href="dashboard.html" data-i18n="nav.dashboard">Dashboard</a><a href="community.html" data-i18n="nav.community">Community</a><a href="admin.html" data-i18n="nav.admin">Admin</a>
   </nav>
   <div data-lang-selector></div>
   <button class="menu-toggle" id="menuToggle" type="button" aria-controls="mainNav" aria-expanded="false" aria-label="Menu"><svg class="icon icon-burger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><svg class="icon icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
 </div></header>
 
-<main id="main" class="container auth-page">
+<main id="main" class="container auth-page" tabindex="-1">
   <div class="section-kicker">Your Account</div>
   <h1>Welcome back, <em>explorer.</em></h1>
   <p class="lede">Sign in to sync your favourites, collections and quiz progress across devices. No account? The encyclopedia works fully as a guest — your data stays in this browser.</p>
 
   <!-- Unconfigured: honest state, no fake forms -->
   <div class="auth-state" id="unconfiguredState" hidden>
-    <h2>Accounts are not connected yet</h2>
+    <h2 tabindex="-1">Accounts are not connected yet</h2>
     <p class="auth-note">Supabase has not been configured for this site, so sign-in is unavailable right now. Nothing is faked — the encyclopedia, favourites and quiz all work as a guest. To connect accounts, follow <a href="SETUP_GUIDE.md">SETUP_GUIDE.md</a>.</p>
     <p class="u-mt16"><a class="btn btn-primary" href="index.html">Back to the encyclopedia</a></p>
   </div>
 
   <!-- Recovery: set a new password (shown when the URL carries type=recovery) -->
   <div class="auth-state" id="recoveryState" hidden>
-    <h2>Set a new password</h2>
+    <h2 tabindex="-1">Set a new password</h2>
     <p class="auth-note">You followed a password-reset link. Choose a new password (min 8 characters).</p>
     <form id="recoveryForm" class="auth-form u-mt16" novalidate>
       <label for="recoveryPassword">NEW PASSWORD</label>
-      <span class="auth-pw-wrap"><input id="recoveryPassword" type="password" autocomplete="new-password" required minlength="8" placeholder="New password"><button type="button" data-show-pw="recoveryPassword" aria-label="Show password" data-i18n="auth.showPassword">Show</button></span>
+      <span class="auth-pw-wrap"><input id="recoveryPassword" type="password" autocomplete="new-password" aria-describedby="recoveryError" required minlength="8" placeholder="New password"><button type="button" data-show-pw="recoveryPassword" aria-controls="recoveryPassword" aria-pressed="false" aria-label="Show password" data-i18n="auth.showPassword">Show</button></span>
       <label for="recoveryPassword2">REPEAT NEW PASSWORD</label>
-      <input id="recoveryPassword2" type="password" autocomplete="new-password" required minlength="8" placeholder="Repeat new password">
-      <p class="auth-error" id="recoveryError" hidden></p>
-      <p class="auth-ok" id="recoveryOk" hidden>Password updated — taking you back to the encyclopedia…</p>
+      <input id="recoveryPassword2" type="password" autocomplete="new-password" aria-describedby="recoveryError" required minlength="8" placeholder="Repeat new password">
+      <p class="auth-error" id="recoveryError" role="alert" hidden></p>
+      <p class="auth-ok" id="recoveryOk" role="status" hidden>Password updated — taking you back to the encyclopedia…</p>
       <button class="btn btn-primary" type="submit">Update password</button>
     </form>
   </div>
 
   <!-- Verification success (shown when the URL carries a signup/email token) -->
   <div class="auth-state" id="verifiedState" hidden>
-    <h2>✓ Email verified</h2>
+    <h2 tabindex="-1">✓ Email verified</h2>
     <p class="auth-ok" id="verifiedText">Your email is verified and you are signed in. Taking you back to the encyclopedia…</p>
     <p class="u-mt16"><a class="btn btn-primary" href="index.html">Continue to the encyclopedia</a> <a class="btn btn-outline" href="dashboard.html">Go to my dashboard</a></p>
   </div>
@@ -64,42 +65,42 @@
   <!-- Normal auth forms -->
   <div class="auth-card" id="authCard">
     <div class="auth-tabs" role="tablist" aria-label="Account actions">
-      <button type="button" class="auth-tab active" data-auth-tab="signin" role="tab" aria-selected="true" data-i18n="auth.signIn">Sign in</button>
-      <button type="button" class="auth-tab" data-auth-tab="signup" role="tab" aria-selected="false" data-i18n="auth.createAccount">Create account</button>
-      <button type="button" class="auth-tab" data-auth-tab="forgot" role="tab" aria-selected="false" data-i18n="auth.forgotPassword">Forgot password</button>
+      <button type="button" class="auth-tab active" id="authTabSignin" data-auth-tab="signin" role="tab" aria-selected="true" aria-controls="authSigninForm" tabindex="0" data-i18n="auth.signIn">Sign in</button>
+      <button type="button" class="auth-tab" id="authTabSignup" data-auth-tab="signup" role="tab" aria-selected="false" aria-controls="authSignupForm" tabindex="-1" data-i18n="auth.createAccount">Create account</button>
+      <button type="button" class="auth-tab" id="authTabForgot" data-auth-tab="forgot" role="tab" aria-selected="false" aria-controls="authForgotForm" tabindex="-1" data-i18n="auth.forgotPassword">Forgot password</button>
     </div>
-    <form id="authSigninForm" class="auth-form" novalidate>
-      <label for="authSigninEmail" data-i18n="auth.email">EMAIL</label><input id="authSigninEmail" type="email" autocomplete="email" required placeholder="you@example.com">
-      <label for="authSigninPassword" data-i18n="auth.password">PASSWORD</label><span class="auth-pw-wrap"><input id="authSigninPassword" type="password" autocomplete="current-password" required placeholder="Your password"><button type="button" data-show-pw="authSigninPassword" aria-label="Show password" data-i18n="auth.showPassword">Show</button></span>
-      <p class="auth-error" id="authSigninError" hidden></p>
+    <form id="authSigninForm" class="auth-form" role="tabpanel" aria-labelledby="authTabSignin" novalidate>
+      <label for="authSigninEmail" data-i18n="auth.email">EMAIL</label><input id="authSigninEmail" type="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" aria-describedby="authSigninError" required placeholder="you@example.com">
+      <label for="authSigninPassword" data-i18n="auth.password">PASSWORD</label><span class="auth-pw-wrap"><input id="authSigninPassword" type="password" autocomplete="current-password" aria-describedby="authSigninError" required placeholder="Your password"><button type="button" data-show-pw="authSigninPassword" aria-controls="authSigninPassword" aria-pressed="false" aria-label="Show password" data-i18n="auth.showPassword">Show</button></span>
+      <p class="auth-error" id="authSigninError" role="alert" hidden></p>
       <button class="btn btn-primary" type="submit" data-i18n="auth.signIn">Sign in</button>
     </form>
-    <form id="authSignupForm" class="auth-form" hidden novalidate>
+    <form id="authSignupForm" class="auth-form" role="tabpanel" aria-labelledby="authTabSignup" hidden novalidate>
       <label for="authSignupName" data-i18n="auth.displayName">DISPLAY NAME</label><input id="authSignupName" type="text" autocomplete="name" maxlength="60" placeholder="e.g. Irfan">
-      <label for="authSignupEmail" data-i18n="auth.email">EMAIL</label><input id="authSignupEmail" type="email" autocomplete="email" required placeholder="you@example.com">
-      <label for="authSignupPassword">PASSWORD (MIN 8 CHARACTERS)</label><span class="auth-pw-wrap"><input id="authSignupPassword" type="password" autocomplete="new-password" required minlength="8" placeholder="Choose a password"><button type="button" data-show-pw="authSignupPassword" aria-label="Show password" data-i18n="auth.showPassword">Show</button></span>
-      <p class="auth-error" id="authSignupError" hidden></p>
+      <label for="authSignupEmail" data-i18n="auth.email">EMAIL</label><input id="authSignupEmail" type="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" aria-describedby="authSignupError" required placeholder="you@example.com">
+      <label for="authSignupPassword">PASSWORD (MIN 8 CHARACTERS)</label><span class="auth-pw-wrap"><input id="authSignupPassword" type="password" autocomplete="new-password" aria-describedby="authSignupError" required minlength="8" placeholder="Choose a password"><button type="button" data-show-pw="authSignupPassword" aria-controls="authSignupPassword" aria-pressed="false" aria-label="Show password" data-i18n="auth.showPassword">Show</button></span>
+      <p class="auth-error" id="authSignupError" role="alert" hidden></p>
       <button class="btn btn-primary" type="submit" data-i18n="auth.createAccount">Create account</button>
-      <p class="auth-note">Email delivery is limited right now (no custom mail server is configured yet), so verification and reset emails may not arrive — Google sign-in is the reliable way in. Your account is created with the basic member role — roles are never chosen at signup.</p>
+      <p class="auth-note">Email delivery is limited right now (no custom mail server is configured yet), so verification and reset emails may not arrive<span data-google-only> — Google sign-in is the reliable way in</span>. Your account is created with the basic member role — roles are never chosen at signup.</p>
     </form>
-    <form id="authForgotForm" class="auth-form" hidden novalidate>
-      <label for="authForgotEmail" data-i18n="auth.email">EMAIL</label><input id="authForgotEmail" type="email" autocomplete="email" required placeholder="you@example.com">
-      <p class="auth-error" id="authForgotError" hidden></p>
+    <form id="authForgotForm" class="auth-form" role="tabpanel" aria-labelledby="authTabForgot" hidden novalidate>
+      <label for="authForgotEmail" data-i18n="auth.email">EMAIL</label><input id="authForgotEmail" type="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" aria-describedby="authForgotError" required placeholder="you@example.com">
+      <p class="auth-error" id="authForgotError" role="alert" hidden></p>
       <button class="btn btn-primary" type="submit" data-i18n="auth.sendResetLink">Send reset link</button>
       <p class="auth-note">The reset link takes you back here to set a new password.</p>
     </form>
     <div id="authCheckEmail" hidden>
-      <p class="auth-ok" id="authCheckEmailText" data-i18n="auth.checkEmail">Check your email for the link.</p><button class="btn btn-outline" id="authResendBtn" type="button">Resend verification email</button><p class="auth-error" id="authResendError" hidden></p>
+      <p class="auth-ok" id="authCheckEmailText" role="status" tabindex="-1" data-i18n="auth.checkEmail">Check your email for the link.</p><button class="btn btn-outline" id="authResendBtn" type="button">Resend verification email</button><p class="auth-error" id="authResendError" role="status" hidden></p>
     </div>
     <p class="auth-divider" data-i18n="auth.or" data-google-only>— or —</p>
     <button class="btn btn-outline auth-google" id="authGoogleBtn" type="button" data-i18n="auth.googleContinue">Continue with Google</button>
-    <p class="auth-error" id="authGoogleError" hidden></p>
+    <p class="auth-error" id="authGoogleError" role="alert" hidden></p>
     <p class="auth-note u-mt14" data-google-only>Google sign-in is available. By signing in you agree to the <a href="privacy.html">privacy policy</a> and <a href="guidelines.html">community guidelines</a>.</p>
   </div>
 
   <!-- Already signed in -->
   <div class="auth-state" id="signedInState" hidden>
-    <h2>You are signed in</h2>
+    <h2 tabindex="-1">You are signed in</h2>
     <p class="auth-ok" id="signedInText"></p>
     <p class="u-mt16"><a class="btn btn-primary" href="dashboard.html">Go to my dashboard</a> <a class="btn btn-outline" href="index.html">Back to the encyclopedia</a> <button class="btn btn-outline" id="authPageSignOut" type="button" data-i18n="dynamic.authForm.signOut">Sign out</button></p>
   </div>
@@ -112,11 +113,11 @@
 </div></footer>
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
-<script defer src="js/i18n.js?v=38"></script>
-<script defer src="js/language-selector.js?v=38"></script>
-<script src="supabase/supabase.js"></script>
-<script src="supabase/site_config.js"></script>
-<script src="supabase/auth.js"></script>
-<script src="js/auth-page.js?v=38"></script>
+<script defer src="js/i18n.js?v=39"></script>
+<script defer src="js/language-selector.js?v=39"></script>
+<script defer src="supabase/supabase.js"></script>
+<script defer src="supabase/site_config.js"></script>
+<script defer src="supabase/auth.js"></script>
+<script defer src="js/auth-page.js?v=39"></script>
 </body>
 </html>

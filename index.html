@@ -19,8 +19,8 @@
   <noscript><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Noto+Nastaliq+Urdu:wght@400;600;700&family=Noto+Sans+Arabic:wght@400;600;700&family=Noto+Sans+Bengali:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet"></noscript>
   <!-- data.js (583 KB, 326 fully profiled species) must parse before the first cards render,
        so start fetching it during head parse instead of at the end of body. -->
-  <link rel="preload" as="script" href="data.js?v=38">
-  <link rel="stylesheet" href="style.css?v=38">
+  <link rel="preload" as="script" href="data.js?v=39">
+  <link rel="stylesheet" href="style.css?v=39">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -51,7 +51,7 @@
   </header>
 
   <div id="offlineBanner" class="offline-banner" role="status" hidden>Offline / live database unavailable — showing static curated data read-only. Posting and account sync are paused until reconnected.</div>
-  <main id="main">
+  <main id="main" tabindex="-1">
     <section class="hero-section">
       <div class="hero-grid container">
         <div class="hero-copy reveal">
@@ -109,7 +109,7 @@
     </section>
 
 
-    <section class="atlas-section container reveal" id="atlas"><div class="section-kicker">WORLD ATLAS</div><div class="intro-layout"><div><h2 data-i18n-html="sections.atlas">Explore the <em>world map.</em></h2></div><div class="intro-text"><p data-i18n="editorial.atlasText">Country boundaries are coloured by how many species in this collection are recorded there. Tap a country — or its dot — to see its snakes. Boundaries are approximate, not verified range boundaries.</p><p class="atlas-scope" id="atlasScope">Showing the 326 profiled species</p><div class="atlas-actions"><button class="btn btn-primary" id="bangladeshBtn" type="button"><span aria-hidden="true">🇧🇩</span> <span data-i18n="atlas.exploreBangladesh">Explore Bangladesh (34 curated species)</span></button> <button class="btn btn-outline" id="atlasChecklistBtn" type="button" aria-pressed="false">Checklist recorded countries (4,245 species)</button></div></div></div>
+    <section class="atlas-section container reveal" id="atlas"><div class="section-kicker">WORLD ATLAS</div><div class="intro-layout"><div><h2 data-i18n-html="sections.atlas">Explore the <em>world map.</em></h2></div><div class="intro-text"><p data-i18n="editorial.atlasText">Country boundaries are coloured by how many species in this collection are recorded there. Tap a country — or its dot — to see its snakes. Boundaries are approximate, not verified range boundaries.</p><p class="atlas-scope" id="atlasScope" data-i18n-skip>Showing the 326 profiled species</p><div class="atlas-actions"><button class="btn btn-primary" id="bangladeshBtn" type="button"><span aria-hidden="true">🇧🇩</span> <span data-i18n="atlas.exploreBangladesh">Explore Bangladesh (34 curated species)</span></button> <button class="btn btn-outline" id="atlasChecklistBtn" type="button" aria-pressed="false" data-i18n-skip>Checklist recorded countries (4,245 species)</button></div></div></div>
       <div class="atlas-filters" role="group" aria-label="Filter map markers by venom"><button class="atlas-filter active" type="button" data-venom="all" data-i18n="atlas.allSnakes">All snakes</button><button class="atlas-filter" type="button" data-venom="venomous" data-i18n="atlas.venomous">Venomous</button><button class="atlas-filter" type="button" data-venom="non" data-i18n="atlas.nonVenomous">Non-venomous</button></div>
       <div class="atlas-controls"><label><span data-i18n="atlas.mapMode">MAP MODE</span> <select id="atlasMode" aria-label="Map colour mode" disabled><option value="total" data-i18n="atlas.totalSpecies">Total species</option><option value="venomous" data-i18n="atlas.venomousSpecies">Venomous species</option><option value="mild" data-i18n="atlas.mildSpecies">Mildly venomous species</option><option value="non" data-i18n="atlas.nonVenomousSpecies">Non-venomous species</option><option value="endangered">At risk (CR, EN, VU)</option><option value="unknown">Venom status unverified</option><option value="inferred">Inferred venom rating</option><option value="nophoto">No verified photograph yet</option><option value="distribution" data-i18n="atlas.distribution">Country distribution</option></select></label><label><span data-i18n="atlas.continent">CONTINENT</span> <select id="atlasContinent" aria-label="Filter map by continent" disabled><option value="all" data-i18n="atlas.allContinents">All continents</option><option value="Africa">Africa</option><option value="Asia">Asia</option><option value="Europe">Europe</option><option value="North America">North America</option><option value="South America">South America</option><option value="Oceania">Oceania</option></select></label><button class="btn btn-outline atlas-btn" id="atlasReset" type="button" disabled>⟲ <span data-i18n="atlas.resetView">Reset view</span></button></div>
       <div class="atlas-layout"><div class="map-wrap"><div id="map" aria-label="World map of snake species by country"></div><button class="btn btn-outline atlas-btn map-fs-btn" id="atlasFullscreen" type="button" aria-pressed="false" disabled>⤢ <span data-i18n="atlas.fullscreen">Fullscreen</span></button><div id="atlasLegend" class="atlas-legend" aria-live="polite"></div><p class="map-note">Boundaries: Natural Earth (public domain) · Profiled mode counts the 326 fully profiled species; checklist mode counts recorded-country links for 4,245 checklist species. Neither is complete natural occurrence. Country-level data only — approximate, not verified range boundaries.</p></div>
@@ -172,13 +172,13 @@
       <p class="footer-tag">4,252 checklist species · 326 fully profiled · 33 families · Every continent except Antarctica · Curiosity, backed by science.</p>
       <div class="footer-emblems"><span>ELAPIDAE</span><span>VIPERIDAE</span><span>COLUBRIDAE</span><span>PYTHONIDAE</span><span>BOIDAE</span><span>TYPHLOPIDAE</span><span>SEA SNAKES</span><span>BLIND SNAKES</span></div>
     </div>
-<div class="container copyright">© 2026 Snake Mania Premium · v8.0.33 · Educational use only</div></footer>
+<div class="container copyright">© 2026 Snake Mania Premium · v8.0.34 · Educational use only</div></footer>
 
   <dialog id="detailDialog" class="detail-dialog" aria-labelledby="detailTitle"><button type="button" class="dialog-close" id="closeDialog" aria-label="Close details">×</button><div id="detailContent"></div></dialog>
   <div class="compare-bar" id="compareBar" hidden><div class="compare-bar-inner"><span class="compare-bar-label">⚖ Compare</span><span id="comparePicked"></span><button class="btn btn-primary" id="compareGo" type="button" disabled>Compare now</button><button class="btn btn-outline" id="compareClear" type="button">Clear</button></div></div>
   <dialog id="compareDialog" class="detail-dialog compare-dialog" aria-labelledby="compareTitle"><button type="button" class="dialog-close" id="closeCompare" aria-label="Close comparison">×</button><div id="compareContent"></div></dialog>
   <dialog id="quizDialog" class="detail-dialog quiz-dialog" aria-labelledby="quizTitle"><button type="button" class="dialog-close" id="closeQuiz" aria-label="Close quiz">×</button><div id="quizContent"></div></dialog>
-  <dialog id="photoLightbox" class="detail-dialog photo-lightbox" aria-labelledby="lightboxCaption"><button type="button" class="dialog-close" id="closeLightbox" aria-label="Close full image">×</button><figure class="lightbox-figure"><img id="lightboxImg" alt=""><div id="lightboxPlaceholder" class="photo-placeholder lightbox-placeholder"><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M40 12c-16-10-35 9-20 19l17 8c12 8-9 17-21 7" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><circle cx="40" cy="12" r="5" fill="currentColor"/></svg><span>No verified photograph yet</span></div><figcaption id="lightboxCaption"></figcaption></figure></dialog>
+  <dialog id="photoLightbox" class="detail-dialog photo-lightbox" aria-labelledby="lightboxCaption"><button type="button" class="dialog-close" id="closeLightbox" aria-label="Close full image">×</button><figure class="lightbox-figure"><img id="lightboxImg" alt="" decoding="async"><div id="lightboxPlaceholder" class="photo-placeholder lightbox-placeholder"><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M40 12c-16-10-35 9-20 19l17 8c12 8-9 17-21 7" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><circle cx="40" cy="12" r="5" fill="currentColor"/></svg><span>No verified photograph yet</span></div><figcaption id="lightboxCaption"></figcaption></figure></dialog>
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
   <div id="srAnnouncer" class="sr-only" aria-live="polite" role="status"></div>
   <!-- The atlas is self-hosted and lazy-loaded (js/atlas.js): local Leaflet
@@ -196,9 +196,9 @@
   <script defer src="supabase/site_config.js"></script>
   <script defer src="supabase/config.js"></script>
   <script defer src="supabase/auth.js"></script>
-  <script defer src="supabase/sync.js?v=38"></script>
-  <script defer src="supabase/pagination.js?v=38"></script>
-  <script defer src="js/capacitor.js?v=38"></script>
+  <script defer src="supabase/sync.js?v=39"></script>
+  <script defer src="supabase/pagination.js?v=39"></script>
+  <script defer src="js/capacitor.js?v=39"></script>
   <dialog id="authDialog" class="detail-dialog auth-dialog" aria-labelledby="authDialogTitle"><button type="button" class="dialog-close" id="closeAuth" aria-label="Close sign in">×</button>
     <div class="detail-info auth-info">
       <span class="detail-status">YOUR ACCOUNT</span>
@@ -242,10 +242,10 @@
   </dialog>
   <nav class="mobile-nav" aria-label="Quick navigation"><a href="#explore"><span aria-hidden="true">🔍</span><span data-i18n="nav.explore">Explore</span></a><a href="#atlas"><span aria-hidden="true">🗺️</span><span data-i18n="nav.atlas">Atlas</span></a><a href="#quiz"><span aria-hidden="true">🧠</span><span data-i18n="nav.quiz">Quiz</span></a><a href="dashboard.html"><span aria-hidden="true">📇</span><span data-i18n="nav.dashboard">Dashboard</span></a><a href="community.html"><span aria-hidden="true">👥</span><span data-i18n="nav.community">Community</span></a></nav>
   <!-- Native i18n (V8.0): local dictionaries replace Google Translate. -->
-  <script defer src="js/i18n.js?v=38"></script>
-  <script defer src="js/language-selector.js?v=38"></script>
-  <script defer src="js/site-stats.js?v=38"></script>
-  <script defer src="data.js?v=38"></script>
-  <script defer src="script.js?v=38"></script>
+  <script defer src="js/i18n.js?v=39"></script>
+  <script defer src="js/language-selector.js?v=39"></script>
+  <script defer src="js/site-stats.js?v=39"></script>
+  <script defer src="data.js?v=39"></script>
+  <script defer src="script.js?v=39"></script>
 </body>
 </html>

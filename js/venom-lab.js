@@ -96,7 +96,7 @@
 
   function speciesLink(s) {
     var a = el('a', '', s.name + ' (' + s.scientific + ') · ' + stars(s.rating));
-    a.href = 'species/' + s.slug + '.html';
+    a.href = 'species/' + encodeURIComponent(s.slug) + '.html';
     return a;
   }
 
@@ -210,11 +210,11 @@
         if (r[0] === 'Profile') {
           var ca = document.createElement('td');
           var la = el('a', '', 'Open ' + a.name + ' profile ↗');
-          la.href = 'species/' + a.slug + '.html';
+          la.href = 'species/' + encodeURIComponent(a.slug) + '.html';
           ca.append(la);
           var cb = document.createElement('td');
           var lb = el('a', '', 'Open ' + b.name + ' profile ↗');
-          lb.href = 'species/' + b.slug + '.html';
+          lb.href = 'species/' + encodeURIComponent(b.slug) + '.html';
           cb.append(lb);
           tr.append(ca, cb);
         } else {

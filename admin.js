@@ -13,9 +13,13 @@
   function timeAgo(iso) {
     const d = new Date(iso); if (isNaN(d)) return '';
     const s = Math.floor((Date.now() - d.getTime()) / 1000);
-    if (s < 3600) return Math.max(1, Math.floor(s / 60)) + 'm ago';
-    if (s < 86400) return Math.floor(s / 3600) + 'h ago';
-    return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+    const lang = (window.SnakeMeniaI18n && window.SnakeMeniaI18n.getLanguage ? window.SnakeMeniaI18n.getLanguage() : 'en-GB');
+    try {
+      const rtf = new Intl.RelativeTimeFormat(lang, { numeric: 'auto' });
+      if (s < 3600) return rtf.format(-Math.max(1, Math.floor(s / 60)), 'minute');
+      if (s < 86400) return rtf.format(-Math.floor(s / 3600), 'hour');
+    } catch (e) { /* fall through to absolute date */ }
+    return d.toLocaleDateString(lang, { day: 'numeric', month: 'short', year: 'numeric' });
   }
 
   let toastTimer = null;

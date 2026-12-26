@@ -25,14 +25,18 @@
   function timeAgo(iso) {
     const d = new Date(iso); if (isNaN(d)) return '';
     const s = Math.floor((Date.now() - d.getTime()) / 1000);
-    if (s < 60) return 'just now';
-    if (s < 3600) return Math.floor(s / 60) + 'm ago';
-    if (s < 86400) return Math.floor(s / 3600) + 'h ago';
-    return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+    const lang = (window.SnakeMeniaI18n && window.SnakeMeniaI18n.getLanguage ? window.SnakeMeniaI18n.getLanguage() : 'en-GB');
+    try {
+      const rtf = new Intl.RelativeTimeFormat(lang, { numeric: 'auto' });
+      if (s < 60) return rtf.format(0, 'second');
+      if (s < 3600) return rtf.format(-Math.floor(s / 60), 'minute');
+      if (s < 86400) return rtf.format(-Math.floor(s / 3600), 'hour');
+    } catch (e) { /* fall through to absolute date */ }
+    return d.toLocaleDateString(lang, { day: 'numeric', month: 'short', year: 'numeric' });
   }
   function fmtTime(iso) {
     const d = new Date(iso); if (isNaN(d)) return '';
-    return d.toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    return d.toLocaleString((window.SnakeMeniaI18n && window.SnakeMeniaI18n.getLanguage ? window.SnakeMeniaI18n.getLanguage() : 'en-GB'), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
   }
 
   let toastTimer = null;

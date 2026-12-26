@@ -19,7 +19,7 @@
 # WebSocket on wss://wmoublutvtsfwfudvejl.supabase.co.
 
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-GtVRJF5d8UfIurXBZlPF/Nnu06sI19OmoYNcMVAnvTU='; style-src 'self' https://fonts.googleapis.com 'sha256-u92cYyNlZNadwkE5ulJbfC8HX4U/iw97KEPUaliGC20='; img-src 'self' https: data: blob:; font-src https://fonts.gstatic.com; connect-src 'self' https://wmoublutvtsfwfudvejl.supabase.co wss://wmoublutvtsfwfudvejl.supabase.co https://api.inaturalist.org https://en.wikipedia.org https://*.wikimedia.org; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-0sZrcAw8r20c9Lm7s7XbqXmgIhsPY7m/Tc3PCbbuwb0='; style-src 'self' https://fonts.googleapis.com 'sha256-u92cYyNlZNadwkE5ulJbfC8HX4U/iw97KEPUaliGC20='; img-src 'self' https: data: blob:; font-src https://fonts.gstatic.com; connect-src 'self' https://wmoublutvtsfwfudvejl.supabase.co wss://wmoublutvtsfwfudvejl.supabase.co https://api.inaturalist.org https://en.wikipedia.org https://*.wikimedia.org; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()

@@ -21,9 +21,9 @@
 // COUNTRY_GEO) — the documented fallback for small countries/islands.
 'use strict';
 
-const GEOJSON_URL = new URL('../data/countries-110m.geojson?v=38', import.meta.url).href;
-const LEAFLET_JS = new URL('../assets/leaflet/leaflet.js?v=38', import.meta.url).href;
-const LEAFLET_CSS = new URL('../assets/leaflet/leaflet.css?v=38', import.meta.url).href;
+const GEOJSON_URL = new URL('../data/countries-110m.geojson?v=39', import.meta.url).href;
+const LEAFLET_JS = new URL('../assets/leaflet/leaflet.js?v=39', import.meta.url).href;
+const LEAFLET_CSS = new URL('../assets/leaflet/leaflet.css?v=39', import.meta.url).href;
 
 const MODES = {
   total: { label: 'Total snake species', value: (st) => st.total },
@@ -182,12 +182,23 @@ function buildMap(map, geo, deps, boundariesFailed) {
     });
   }
   state.allNames = Object.keys(deps.COUNTRY_GEO);
-  deps.SNAKES.forEach((s) => {
-    (s.countries || []).forEach((c) => {
-      const set = state.countryContinents[c] || (state.countryContinents[c] = new Set());
-      (s.continents || []).forEach((k) => set.add(k));
+  // Country -> continent(s) must come from the country mapping, NOT from
+  // species' continents[]: a wide-ranging species recorded in Bangladesh
+  // also carries Oceania/Africa/... in its own continents, which made
+  // almost every country "visible" under every continent filter.
+  // Checklist-only countries get their continent in setDataset().
+  if (deps.COUNTRY_CONTINENTS) {
+    Object.entries(deps.COUNTRY_CONTINENTS).forEach(([name, continents]) => {
+      state.countryContinents[name] = new Set(continents || []);
     });
-  });
+  } else {
+    deps.SNAKES.forEach((s) => {
+      (s.countries || []).forEach((c) => {
+        const set = state.countryContinents[c] || (state.countryContinents[c] = new Set());
+        (s.continents || []).forEach((k) => set.add(k));
+      });
+    });
+  }
 
   // Feature join + boundary layer live in addBoundaries() below, so the
   // GeoJSON-failure retry can add boundaries to this live map later.

@@ -83,7 +83,7 @@
         g.species.forEach(function (sp) {
           var li = document.createElement('li');
           var a = el('a', 'tree-species-btn', sp.name);
-          a.href = 'species/' + sp.slug + '.html';
+          a.href = 'species/' + encodeURIComponent(sp.slug) + '.html';
           a.title = sp.scientific + ' — ' + sp.status;
           li.append(a);
           ul.append(li);

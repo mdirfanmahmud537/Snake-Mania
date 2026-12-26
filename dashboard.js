@@ -635,7 +635,7 @@
       deletionRequestId = req.id;
       deletionActions = el('div', 'row-actions');
       if (req.status === 'requested') {
-        status.textContent = 'Deletion requested on ' + new Date(req.requested_at).toLocaleDateString() + '. Confirm it below to proceed — until you confirm, nothing is deleted.';
+        status.textContent = 'Deletion requested on ' + new Date(req.requested_at).toLocaleDateString((window.SnakeMeniaI18n && window.SnakeMeniaI18n.getLanguage ? window.SnakeMeniaI18n.getLanguage() : 'en-GB'), { day: 'numeric', month: 'short', year: 'numeric' }) + '. Confirm it below to proceed — until you confirm, nothing is deleted.';
         deletionActions.append(
           deletionActionBtn('Confirm deletion', 'btn btn-outline btn-small danger', async function () {
             if (!window.confirm('Confirm account deletion? Your private data (profile, favourites, collections, journal, messages, follows, quiz data) will be deleted permanently. Your public posts and comments are kept, anonymized as “Deleted user”. This cannot be undone.')) return;

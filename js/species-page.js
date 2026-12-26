@@ -68,14 +68,18 @@
     var root = $('spContent');
     if (!root) return;
     var status = window.SnakeManiaStats ? window.SnakeManiaStats.statusLabel(s) : (s.status || 'Venom status unverified');
-    var photo = s.image || null;
+    // Only http(s) photos, upgraded to https (CSP img-src is https-only;
+    // 35 GBIF rows carry http:// URLs). Anything else shows the honest
+    // no-photo placeholder instead of a blocked/unsafe img src.
+    var photo = s.image ? safeUrl(String(s.image).replace(/^http:\/\//i, 'https://')) : null;
+    if (photo === '#') photo = null;
     var credit = s.imagePhotographer
       ? (s.mediaType === 'illustration' ? 'Illustration: ' : 'Photo: ') + (s.imagePhotographer || (s.mediaType === 'illustration' ? 'Artist unknown' : 'Photographer unknown')) + (s.imageLicense ? ' · Licence: ' + s.imageLicense : '')
       : (s.imageCredit || '');
     // Venom seed 006: seed 006 sets rating/status but deliberately leaves
     // venom (type) NULL, so an inferred-venomous species has no venom types
     // yet — it must say "type not yet verified", never "No venom".
-    var venomTags = s.venomUnknown ? ['Venom status unverified'] : (s.venom.length ? s.venom : (s.rating > 0 ? ['Venom type not yet verified'] : (confidence(s).kind === 'inferred' ? ['Likely no venom — inferred, not species-verified'] : ['No venom'])));
+    var venomTags = (s.venomUnknown || s.rating === null || s.rating === undefined) ? ['Venom status unverified'] : ((Array.isArray(s.venom) && s.venom.length) ? s.venom : (s.rating > 0 ? ['Venom type not yet verified'] : (confidence(s).kind === 'inferred' ? ['Likely no venom — inferred, not species-verified'] : ['No venom'])));
     var countries = (s.countries || []).length
       ? s.countries.join(', ')
       : 'Distribution not yet verified — see the Reptile Database link below.';
@@ -99,12 +103,12 @@
     var desc = $('spMetaDesc');
     if (desc) desc.setAttribute('content', note.replace(/\s+/g, ' ').trim().slice(0, 155));
     var canon = $('spCanonical');
-    if (canon) canon.setAttribute('href', 'https://snake-menia.pages.dev/species/index.html?slug=' + encodeURIComponent(s.slug || s.id));
+    if (canon) canon.setAttribute('href', 'https://snake-menia.pages.dev/species/?slug=' + encodeURIComponent(s.slug || s.id));
     var ld = {
       '@context': 'https://schema.org', '@type': 'Taxon',
       name: s.name, scientificName: s.scientific, family: s.family,
       additionalType: 'https://schema.org/Animal',
-      url: 'https://snake-menia.pages.dev/species/index.html?slug=' + encodeURIComponent(s.slug || s.id), description: note,
+      url: 'https://snake-menia.pages.dev/species/?slug=' + encodeURIComponent(s.slug || s.id), description: note,
     };
     if (photo) ld.image = photo;
     var ldEl = $('spJsonLd');
@@ -184,7 +188,7 @@
       '</div>' +
       '<div class="sp-section"><h2>VENOM / TOXIN PROFILE</h2><p class="sp-countries">' + venomTags.map(esc).join(' · ') + '</p></div>' +
       (refs ? '<div class="sp-section sp-refs"><h2>SCIENTIFIC REFERENCES</h2>' + refs + '</div>' : '') +
-      '<div class="sp-actions"><a href="../index.html#species/' + esc(s.slug) + '">Open interactive profile ↗</a><a class="ghost" href="../#explore">Browse all species</a></div>' +
+      '<div class="sp-actions"><a href="../index.html#species/' + encodeURIComponent(s.slug || s.id || '') + '">Open interactive profile ↗</a><a class="ghost" href="../#explore">Browse all species</a></div>' +
       '<p class="sp-warning">Educational summary only. Venom composition and clinical effects vary. Do not identify or handle a snake based on this profile.' +
       (s.lastReviewed ? ' Last reviewed ' + esc(s.lastReviewed) + '.' : '') +
       ' Verification: ' + esc(s.verification || 'editorial') + ' (editorial summary, not an official toxicity ranking).</p>';
@@ -201,7 +205,7 @@
         if (!rows.length) return;
         var sec = el('div', 'sp-section');
         sec.innerHTML = '<h2>RELATED SPECIES</h2><div class="sp-related">' +
-          rows.map(function (r) { return '<a href="./index.html?slug=' + esc(r.slug) + '">' + esc(r.name) + '</a>'; }).join('') +
+          rows.map(function (r) { return '<a href="./?slug=' + encodeURIComponent(r.slug || r.id || '') + '">' + esc(r.name) + '</a>'; }).join('') +
           '</div>';
         var actions = info.querySelector('.sp-actions');
         if (actions) info.insertBefore(sec, actions);
@@ -216,10 +220,13 @@
       return;
     }
     var P = window.SnakeMeniaPagination;
-    if (!P || !P.isConfigured()) {
+    if (!P || !P.fetchSpeciesById) {
       showMessage('Live database not connected', 'This species page reads from the live Snake Mania database, which is not connected in this browser right now. The <a href="../#explore">curated library</a> works without it.');
       return;
     }
+    // No isConfigured() gate here: fetchSpeciesById serves a downloaded
+    // offline pack before touching the network, so a pack species must
+    // open even when Supabase is unconfigured/unreachable.
     var timeout = new Promise(function (resolve) { setTimeout(function () { resolve({ ok: false, reason: 'timeout' }); }, 10000); });
     Promise.race([P.fetchSpeciesById(slug), timeout]).then(function (r) {
       if (!r.ok) {

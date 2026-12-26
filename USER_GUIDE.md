@@ -105,15 +105,20 @@ here claims encryption the site does not have.
   labelled historical illustrations; Flowerpot Snake and Silver Boa
   have none anywhere we could verify, and say so honestly) with
   taxonomy, countries, habitats, diets, size, activity and venom
-  information. The rest are checklist records: venom status is
-  family/genus-inferred for 1,538 (labelled inferred), species-level
-  sourced for 6, and **not yet verified for 2,389**
-  (shown as "Venom unknown", never hidden); **3,230 species rows have a
-  verified photo and 1,029 do not yet**; checklist-only species now carry common names (3,556 of 3,933),
-  recorded countries (3,926) and IUCN conservation categories (3,169)
+  information. Across the 4,252 checklist species, venom status is
+  verified for the 319 fully profiled checklist species, species-level
+  sourced for 374 more, family/genus-inferred for 3,260 more (labelled
+  inferred), and **not yet verified for 299**
+  (shown as "Venom unknown", never hidden;
+  1,810 venomous + 2,143 non-venomous + 299 unknown = 4,252);
+  **3,223 checklist species have a verified photo and 1,029 do not yet**;
+  checklist-only species carry common names (3,556 of 3,933),
+  recorded countries (3,926 of 3,933) and IUCN conservation categories
+  (3,169 of 3,933)
   from the Reptile Database, IUCN Red List and other verified sources;
-  the rest stay unknown (377 no common name, 7 no recorded country,
-  764 with no IUCN assessment — shown as "Not evaluated").
+  across the full checklist the rest stay unknown (377 no common name,
+  7 no recorded country, 764 with no IUCN assessment — shown as
+  "Not evaluated").
   Country lists are recorded-in summaries, not
   verified per-country occurrence records. Venom information is an
   editorial summary, not an official toxicity ranking — do not identify
