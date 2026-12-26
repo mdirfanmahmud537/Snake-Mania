@@ -1,5 +1,10 @@
 # Changelog — Snake Mania Premium
 
+## v8.0.39 — 2026-12-26 (trait identifier + data clarity)
+- AI Scanner page converted to honest Visual Trait Snake Identifier (Beta): region/colour/pattern/head-shape/habitat filters over 326 profiled species, profile-text matching, not-a-medical-diagnosis disclaimer; homepage Trait Identifier (Beta) link/badge.
+- Full Profile / Checklist Entry / Venom Unverified badges on cards and modal; All Checklist Species vs Full Profiles Only scope chips (DB + offline pack + local).
+- Recently Viewed fully collapsed with no vertical space when empty; smooth reveal with horizontal cards after first view.
+
 ## v8.0.38 — 2026-12-26 (UI layout/localization)
 - Hero: Bengali number/word spacing, archive label above illustration, CTA flex-wrap/gap.
 - Cards equal-height flex column with actions pinned bottom; modal sticky media + metadata chips; quiz mode gap; snakebite 3x2 desktop grid.

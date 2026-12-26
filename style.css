@@ -1501,3 +1501,22 @@ main[tabindex="-1"]:focus{outline:none}
 html[lang="hi"] body,html[lang="ne"] body{font-family:"Noto Sans Devanagari","Nirmala UI",system-ui,sans-serif}
 html[lang="ar"] body,html[lang="ur"] body{font-family:"Noto Naskh Arabic","Segoe UI",Tahoma,system-ui,sans-serif}
 html[lang="bn"] body{font-family:"Noto Sans Bengali","Hind Siliguri",system-ui,sans-serif}
+
+/* v8.0.39 trait identifier, profile badges, recently viewed */
+.profile-badge{display:inline-flex;margin:6px 6px 2px 0;padding:3px 8px;border-radius:999px;border:1px solid;font-size:11px;font-weight:800}
+.profile-full{color:#14251a;background:var(--lime);border-color:var(--lime)}
+.profile-checklist{color:#e8d5b5;border-color:rgba(242,213,160,.35);background:rgba(242,213,160,.08)}
+.profile-venom-unknown{color:#ffb4a2;border-color:rgba(255,140,105,.5);background:rgba(255,120,80,.1)}
+.detail-profile-badges{display:flex;flex-wrap:wrap;gap:2px;margin:4px 0}
+.scope-filters{display:inline-flex;flex-wrap:wrap;gap:8px}
+#recently[hidden],.recent-section.recent-empty{display:none!important;margin:0!important;padding:0!important;content-visibility:hidden}
+.recent-section.recent-visible{animation:recentReveal .45s ease both}
+@keyframes recentReveal{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.recent-section.recent-visible{animation:none}}
+.trait-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin:24px 0}
+.trait-form label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:800;letter-spacing:.08em}
+.trait-form select{padding:12px;background:#2a1e13;border:1px solid var(--line);border-radius:10px;color:#f7ead2}
+.trait-results{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-top:18px}
+.trait-card{border:1px solid var(--line);border-radius:14px;padding:14px;background:#241b15;color:#f7ead2;text-decoration:none}
+.trait-card img{width:100%;height:130px;object-fit:cover;border-radius:10px}
+.trait-card h3{margin:10px 0 4px}.trait-card p{margin:4px 0}

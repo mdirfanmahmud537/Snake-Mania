@@ -288,6 +288,7 @@
       country: String(opts.country || ''),
       venomType: String(opts.venomType || ''),
       photo: (opts.photo === 'has' || opts.photo === 'none') ? opts.photo : '',
+      profileScope: opts.profileScope === 'full' ? 'full' : 'all',
       sort: String(opts.sort || 'az')
     };
   }
@@ -466,6 +467,7 @@
     // be presented as having no venom.
     if (o.venomType === '__none__' && !(r.rating === 0 && !r.venomBasis && !(r.venom || []).length)) return false;
     if (o.venomType && o.venomType !== '__none__' && (r.venom || []).indexOf(o.venomType) === -1) return false;
+    if (o.profileScope === 'full' && !(r.note && r.habitat)) return false;
     if (o.photo === 'has' && !r.image) return false;
     if (o.photo === 'none' && r.image) return false;
     if (o.country) {
@@ -617,6 +619,7 @@
     else if (o.venomType) q = q.contains('venom', [o.venomType]);
     if (o.country) q = q.eq('species_countries.country_code', o.country);
     if (o.photo === 'none') q = q.is('species_images', null);
+    if (o.profileScope === 'full') q = q.not('note', 'is', null).not('habitat', 'is', null);
     // Every sort ends in the unique id: common_name repeats and is NULL for
     // checklist rows, so without it range pages can repeat/skip rows
     // between requests (Postgres gives no order within ties).
@@ -653,7 +656,7 @@
     var cached = getCachedPage(o);
     if (cached) return cached;
     // A downloaded offline pack serves a single-family browse without network.
-    if (o.family && !o.search && !o.country && !o.category && !o.rating && !o.venomType && !o.photo) {
+    if (o.family && !o.search && !o.country && !o.category && !o.rating && !o.venomType && !o.photo && o.profileScope !== 'full') {
       var slug = slugifyFamily(o.family);
       var packRows = getPackRows(slug);
       if (packRows) {

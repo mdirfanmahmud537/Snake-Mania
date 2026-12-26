@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; img-src 'self' https: data: blob:; font-src https://fonts.gstatic.com; connect-src 'self' https://wmoublutvtsfwfudvejl.supabase.co wss://wmoublutvtsfwfudvejl.supabase.co https://api.inaturalist.org https://en.wikipedia.org https://*.wikimedia.org; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'">
-<title>AI Snake Identification — Coming Soon · Snake Mania Premium</title>
-<meta name="description" content="AI snake identification is coming soon. No validated snake-identification model exists yet, so this page identifies nothing and shows no fake results.">
+<title>Visual Trait Snake Identifier (Beta) · Snake Mania Premium</title>
+<meta name="description" content="Trait-based snake guide (Beta): filter fully profiled species by region, colour, pattern, head shape and habitat. Not a medical diagnosis tool; no validated ML model.">
 <link rel="canonical" href="https://snake-menia.pages.dev/ai-scanner">
 <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -14,88 +14,41 @@
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Noto+Nastaliq+Urdu:wght@400;600;700&family=Noto+Sans+Arabic:wght@400;600;700&family=Noto+Sans+Bengali:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap">
 <script src="js/font-loader.js"></script>
 <noscript><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Noto+Nastaliq+Urdu:wght@400;600;700&family=Noto+Sans+Arabic:wght@400;600;700&family=Noto+Sans+Bengali:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="style.css?v=43">
+<link rel="stylesheet" href="style.css?v=44">
 
   <meta property="og:url" content="https://snake-menia.pages.dev/ai-scanner">
   <meta property="og:image" content="https://snake-menia.pages.dev/og-image.png">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="AI Snake Identification — Coming Soon · Snake Mania Premium">
-  <meta property="og:description" content="AI snake identification is coming soon. No validated snake-identification model exists yet, so this page identifies nothing and shows no fake results.">
+  <meta property="og:title" content="Visual Trait Snake Identifier (Beta) · Snake Mania Premium">
+  <meta property="og:description" content="Trait-based snake guide (Beta): filter fully profiled species by region, colour, pattern, head shape and habitat. Not a medical diagnosis tool; no validated ML model.">
 </head>
 <body class="page-ai-scanner">
   <a class="skip-link" href="#main">Skip to main content</a>
 <header class="site-header"><div class="container nav-wrap">
   <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 52 52"><path d="M39 9C26 1 9 10 13 22c2 7 13 8 22 13 9 5 2 15-9 12-5-1-8-4-9-8"/><circle cx="39" cy="9" r="4"/></svg></span><span class="brand-text">SNAKE <b>MANIA</b><small>THE LIVING SNAKE ENCYCLOPEDIA</small></span></a>
   <nav class="main-nav" id="mainNav" aria-label="Main navigation">
-    <a href="index.html">Encyclopedia</a><a href="ai-scanner.html" aria-current="page">AI Scanner</a><a href="anatomy.html">Anatomy</a><a href="leaderboard.html">Leaderboard</a><a href="dashboard.html">Dashboard</a><a href="community.html">Community</a><a href="privacy.html">Privacy</a>
+    <a href="index.html">Encyclopedia</a><a href="ai-scanner.html" aria-current="page">Trait Identifier (Beta)</a><a href="anatomy.html">Anatomy</a><a href="leaderboard.html">Leaderboard</a><a href="dashboard.html">Dashboard</a><a href="community.html">Community</a><a href="privacy.html">Privacy</a>
   </nav><div data-lang-selector></div>
   <button class="menu-toggle" id="menuToggle" type="button" aria-controls="mainNav" aria-expanded="false" aria-label="Menu"><svg class="icon icon-burger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><svg class="icon icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
 </div></header>
 
 <main id="main" class="container doc-wrap" tabindex="-1">
-  <div class="section-kicker">Phase 6 · AI identification</div>
-  <h1>Identify a snake<br>from a <em>photo.</em></h1>
-  <p>Point the camera at a snake, or upload a photo, and a future identification model will suggest the most likely species. That is the plan — it is not what this page does today.</p>
-
-  <div class="status-banner" role="status"><b>COMING SOON — NO VALIDATED MODEL YET.</b><br>
-  There is no validated snake-identification model in this project: no model file, no training data, no inference endpoint. This page therefore <b>cannot identify any snake</b> and will never show you a species name, a confidence score, or an accuracy claim. Anything that looks like an identification result here would be fake — so there is none.</div>
-
-  <div class="safety-box"><b>Stay safe:</b> never approach, capture or handle a snake you cannot identify with certainty — and never treat an AI guess as a safety verdict, even once this feature exists. Keep your distance, keep pets and children away, and if someone is bitten, call local emergency services immediately and note the snake's appearance from a safe distance.</div>
-
-  <h2>Try it — honestly</h2>
-  <p>The camera and upload inputs below already exist so the flow can be tested end to end. Choosing a photo does <b>not</b> identify it: the photo stays on your device, is not sent anywhere, and pressing Identify explains why no result can be produced yet.</p>
-
-  <form class="ai-form" id="aiForm">
-    <div>
-      <label for="aiPhoto">Upload a photo</label>
-      <input id="aiPhoto" type="file" accept="image/*">
-    </div>
-    <div>
-      <label for="aiCamera">Or take a photo with your camera</label>
-      <input id="aiCamera" type="file" accept="image/*" capture="environment">
-    </div>
-    <p class="ai-hint" id="aiHint"></p>
-    <div><button class="btn btn-primary" id="aiIdentifyBtn" type="submit">Identify this snake</button></div>
+  <div class="section-kicker">Visual Trait Snake Identifier · Beta</div>
+  <h1>Filter snakes by<br><em>visible traits.</em></h1>
+  <p>Choose what you can see from a safe distance. This trait-based guide filters the <b>326 fully profiled species</b> using words already in their profiles — it does not analyse a photo and there is no validated model behind it.</p>
+  <div class="status-banner" role="status"><b>TRAIT-BASED GUIDE — NOT A MEDICAL DIAGNOSIS TOOL.</b><br>Results are possible matches only, never an identification or safety verdict. Colour, pattern and head-shape matching uses profile text, so a species with no matching words will not appear. Never approach, capture or handle a snake based on this page.</div>
+  <div class="safety-box"><b>Stay safe:</b> keep your distance, keep pets and children away, and if someone is bitten call local emergency services immediately (999 in Bangladesh) and go to hospital. Note the snake's appearance only from a safe distance.</div>
+  <form class="trait-form" id="traitForm">
+    <label>REGION<select id="traitRegion"><option value="">Any region</option><option>Asia</option><option>Africa</option><option>Europe</option><option>North America</option><option>South America</option><option>Oceania</option><option>Sea</option></select></label>
+    <label>PRIMARY COLOUR<select id="traitColor"><option value="">Any colour</option><option value="green">Green</option><option value="brown">Brown</option><option value="black">Black</option><option value="yellow">Yellow / gold</option><option value="red">Red</option><option value="grey">Grey / gray</option><option value="olive">Olive</option><option value="blue">Blue</option></select></label>
+    <label>PATTERN<select id="traitPattern"><option value="">Any pattern</option><option value="banded">Banded</option><option value="striped">Striped</option><option value="blotched">Blotched / spotted</option><option value="solid">Solid / plain</option></select></label>
+    <label>HEAD SHAPE<select id="traitHead"><option value="">Any head shape</option><option value="triangular">Triangular</option><option value="hooded">Hooded</option><option value="narrow">Narrow / pointed</option><option value="rounded">Rounded / blunt</option></select></label>
+    <label>HABITAT<select id="traitHabitat"><option value="">Any habitat</option><option value="forest">Forest</option><option value="grassland">Grassland / savanna</option><option value="desert">Desert / arid</option><option value="wetland">Wetland / water</option><option value="mountain">Mountain</option><option value="coastal">Coastal / marine</option></select></label>
   </form>
-  <div id="aiPreview" aria-live="polite"></div>
-  <div id="aiResult" aria-live="polite">
-    <div class="ai-refusal">
-      <h3>No result yet</h3>
-      <p>Nothing has been identified. A result will only ever appear here once a validated model is integrated — with its top matches, a calibrated confidence score, and a hard “unverified — do not handle the snake” warning.</p>
-    </div>
-  </div>
-
-  <h2>How it will work</h2>
-  <p>The pipeline is designed and documented; only the first step has a working UI. The rest waits for a validated model — a separate project of data collection, validation and expert review.</p>
-  <ol class="pipeline">
-    <li><b>1 · Camera / photo upload</b><span class="stage-status">UI BUILT</span><p>Accept a photo from the camera or the gallery. The photo stays on the device until a model endpoint exists.</p></li>
-    <li><b>2 · Preprocessing</b><span class="stage-status">DESIGNED</span><p>Crop and resize for the model, and strip EXIF/location data before anything leaves the device.</p></li>
-    <li><b>3 · Model endpoint</b><span class="stage-status">BLOCKED</span><p>No validated snake-identification model exists. Blocked until one is trained, validated and expert-reviewed.</p></li>
-    <li><b>4 · Result UI</b><span class="stage-status">DESIGNED</span><p>Top matches with calibrated confidence, a prominent “unverified — do not handle the snake” warning, and a link to the matching species pages.</p></li>
-    <li><b>5 · Human-review queue</b><span class="stage-status">DESIGNED</span><p>Every identification is flagged for expert review. Unknown or low-confidence photos are shown as “unknown species”, never forced into a guess.</p></li>
-  </ol>
-
-  <h2>What a future result will contain</h2>
-  <p>This is the integration contract for the future model — a design document, not a live result. A model plugs in at <code>window.SnakeMeniaAI.MODEL_ENDPOINT</code> (currently <code>null</code>) and must return results in this shape:</p>
-  <div class="schema">{
-  "status": "identified | unknown | unavailable",
-  "matches": [
-    { "speciesSlug": "…", "commonName": "…",
-      "scientificName": "…", "confidence": 0.0–1.0,
-      "calibrated": true, "basis": "visual-match" }
-  ],
-  "warning": "UNVERIFIED — do not approach, capture or handle the snake.",
-  "humanReview": true,
-  "disclaimer": "AI identification is never a safety verdict."
-}</div>
-  <p>Rules the future model must follow: confidence is shown only where it is meaningfully calibrated; an unknown species is reported as unknown; location may filter candidates but never invents a species; every result carries the unverified warning and goes to the human-review queue.</p>
-
-  <h2>What is not here</h2>
-  <ul>
-    <li>No model, no training data, no inference code, no LiteRT / on-device dependency.</li>
-    <li>No identification history — there is nothing to store yet, and no history table exists.</li>
-    <li>No accuracy number. Any accuracy claim today would be invented.</li>
-  </ul>
+  <p id="traitCount" aria-live="polite"></p>
+  <div class="trait-results" id="traitResults"></div>
+  <h2>How matching works</h2>
+  <p>Region and habitat use the profiled range/habitat fields. Colour, pattern and head shape match descriptive words in the species name and profile text only — no trait is invented, and “no matches” means no profiled species matched those words, not that no such snake exists.</p>
   <p><a href="index.html">← Back to the encyclopedia</a></p>
 </main>
 
@@ -105,8 +58,9 @@
   <a href="index.html">Back to encyclopedia ↑</a>
 </div></footer>
 
-<script defer src="js/ai-scanner.js?v=43"></script>
-<script defer src="js/i18n.js?v=43"></script>
-<script defer src="js/language-selector.js?v=43"></script>
+<script defer src="data.js?v=44"></script>
+<script defer src="js/ai-scanner.js?v=44"></script>
+<script defer src="js/i18n.js?v=44"></script>
+<script defer src="js/language-selector.js?v=44"></script>
 </body>
 </html>
