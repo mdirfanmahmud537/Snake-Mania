@@ -56,7 +56,7 @@ const LASTMOD = (process.env.RELEASE_DATE || '2026-12-26').trim();
 if (!/^\d{4}-\d{2}-\d{2}$/.test(LASTMOD)) {
   throw new Error('generate_species_pages: RELEASE_DATE must be YYYY-MM-DD — got: ' + LASTMOD);
 }
-const VERSION = '39'; // asset cache-busting ?v= — must match index.html + sw.js
+const VERSION = '40'; // asset cache-busting ?v= — must match index.html + sw.js
 
 // --- Load data.js (same approach as the jsdom test suites) -----------------
 const ctx = {};
