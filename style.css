@@ -1447,7 +1447,7 @@ main[tabindex="-1"]:focus{outline:none}
 .nav-more{position:relative}.nav-more-btn{background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:.5rem}.nav-more-menu{position:absolute;right:0;top:100%;background:#241a12;border:1px solid #ffffff22;border-radius:12px;padding:.5rem;display:flex;flex-direction:column;min-width:160px;z-index:50}.nav-more-menu[hidden]{display:none}.nav-more-menu a{padding:.45rem .6rem}
 @media(max-width:760px){.nav-more-menu{position:static}}
 
-/* v8.0.36 mobile header 320/375/414: menu no longer crowds MANIA,
+/* v8.0.37 mobile header 320/375/414: menu no longer crowds MANIA,
    status dot fully visible (not cut). */
 @media(max-width:480px){
   .site-header .nav-wrap{gap:4px}
@@ -1464,3 +1464,8 @@ main[tabindex="-1"]:focus{outline:none}
   .brand-text{font-size:11px}
   .site-header .lang-selector-current{display:none}
 }
+
+.icon-pin{width:14px;height:14px;vertical-align:-2px}.family-art .card-icon{width:49px;height:49px}.venom-symbol .card-icon{width:28px;height:28px}
+.photo.loading{background:linear-gradient(100deg,#241a12 40%,#342619 50%,#241a12 60%);background-size:200% 100%;animation:skeletonPulse 1.4s ease-in-out infinite}
+.photo img:not([src]){opacity:0}.photo img{transition:opacity .35s ease}
+@media(prefers-reduced-motion:reduce){.photo.loading{animation:none}}

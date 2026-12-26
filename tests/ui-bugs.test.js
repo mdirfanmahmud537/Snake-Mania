@@ -118,6 +118,11 @@ async function run() {
   c.check('small-text floor: no font-size below 11px in style.css (incl. font shorthand)',
     smallFonts.length === 0, smallFonts.map((m) => m[0]).join(', '));
 
+  c.check('More dropdown toggles, outside-click and Escape close', read('js/nav-toggle.js').includes("closest('.nav-more')") && read('js/nav-toggle.js').includes("aria-expanded")); 
+  c.check('search suggest closes on Enter/clear/outside', script.includes("e.key==='Enter'") && script.includes("addEventListener('search'") && script.includes("closest('#searchSuggest')"));
+  c.check('missing glyph icons replaced with SVG', !script.includes('⌖') && script.includes('icon-pin') && !index.includes('family-art">✧') && !index.includes('venom-symbol">⌁'));
+  c.check('card photos lazy, 300px observer, skeleton', script.includes("rootMargin:'300px'") && script.includes("img.loading='lazy'") && css.includes('.photo.loading'));
+  c.check('anchor jump reveals section immediately', script.includes('revealTarget') && script.includes("querySelectorAll('.reveal')"));
   console.log(`\nUI bugs: ${c.pass} passed, ${c.fail} failed`);
   return { pass: c.pass, fail: c.fail };
 }

@@ -1303,7 +1303,7 @@ async function run() {
         // a fixed window. The assertion below is UNCHANGED: the 2nd load
         // must show the new data. If the cache never updates, this times
         // out and the check fails with that diagnosis.
-        const dataUrl = copyBase + '/data.js?v=40';
+        const dataUrl = copyBase + '/data.js?v=42';
         let revalidated = false;
         try {
           await pwaPage.waitForFunction(async (u) => {
@@ -1526,12 +1526,12 @@ async function run() {
       await offPage.waitForTimeout(2500); // let the SW install + precache
       await offCtx.setOffline(true);
       const cached = await offPage.evaluate(async () => {
-        const urls = ['./js/atlas.js?v=40', './assets/leaflet/leaflet.js?v=40', './assets/leaflet/leaflet.css?v=40', './data/countries-110m.geojson?v=40'];
+        const urls = ['./js/atlas.js?v=42', './assets/leaflet/leaflet.js?v=42', './assets/leaflet/leaflet.css?v=42', './data/countries-110m.geojson?v=42'];
         const ok = {};
         for (const u of urls) {
           try { ok[u] = (await fetch(u)).ok; } catch (e) { ok[u] = false; }
         }
-        const geo = await fetch('./data/countries-110m.geojson?v=40').then((r) => r.json()).catch(() => null);
+        const geo = await fetch('./data/countries-110m.geojson?v=42').then((r) => r.json()).catch(() => null);
         return { ok, features: geo ? geo.features.length : 0, paths: document.querySelectorAll('.leaflet-overlay-pane path').length };
       });
       check('atlas: offline fetch of atlas assets succeeds from cache', Object.values(cached.ok).every(Boolean), JSON.stringify(cached.ok));
