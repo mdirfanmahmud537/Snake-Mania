@@ -47,7 +47,7 @@ async function run() {
     read('manifest.webmanifest').includes('4,252 living snake species') && !sw.includes('Snake Menia needs')
     && sw.includes("CACHE_VERSION = 'v8.0.41'") && JSON.parse(read('package.json')).version === '8.0.41');
   c.check('v8.0.41 checklist .html redirect: Pages Function + SW follow',
-    read('functions/species/[[path]].js').includes("'/species/?slug='")
+    read('_redirects').includes('/species/:slug.html /species/?slug=:slug 302') && read('_redirects').indexOf('/species/king-cobra.html /species/king-cobra 302') < read('_redirects').indexOf('/species/:slug.html') && read('functions/species/[[path]].js').includes("'/species/?slug='")
     && read('functions/species/[[path]].js').includes('ASSETS.fetch')
     && sw.includes("redirect: 'follow'") && sw.includes('response.redirected')
     && !sw.includes('const response = await fetch(request);'));
