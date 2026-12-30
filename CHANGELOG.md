@@ -1,5 +1,8 @@
 # Changelog — Snake Mania Premium
 
+## v8.0.42 — 2026-12-30 (species placeholder layout)
+- Checklist species pages with no verified photograph: placeholder panel no longer inherits absolute positioning, so it sits in the photo column instead of covering the breadcrumb/header.
+
 ## v8.0.40 — PWA / Android APK packaging
 - Manifest: relative start_url/scope/id (`./`) so the same build installs correctly under GitHub Pages `/Snake-Mania/`, Cloudflare root and Capacitor; standalone + maskable icons, dark theme.
 - Service worker core shell precache + stale-while-revalidate assets (fonts/SVG runtime-cached via allowlist).
